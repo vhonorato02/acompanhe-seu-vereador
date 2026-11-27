@@ -80,7 +80,7 @@ jobs:
           echo "used=1" >> "$GITHUB_OUTPUT"
           echo "Deploy hook called."
 
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         if: steps.hook.outputs.used != '1'
         with:
           ref: main
