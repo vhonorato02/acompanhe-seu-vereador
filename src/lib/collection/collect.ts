@@ -268,7 +268,7 @@ async function collectType(
   const seen = new Set<string>();
 
   for (let pageNumber = 1; pageNumber <= MAX_PAGES; pageNumber++) {
-    const raw = await client.get(call, { type: contract, pagina: pageNumber });
+    const raw = await client.get(call, { tipo: contract, pagina: pageNumber });
     const extras = unknownKeys("proposal", raw);
     if (extras.length) warnings.push(`${call}/${contract}: campos novos na API: ${extras.join(", ")}`);
     const parsed = proposalsResponse.safeParse(raw);

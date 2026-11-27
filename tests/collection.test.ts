@@ -35,6 +35,8 @@ class FakeApi implements CouncilApi {
     if (call === "vereadores") return members();
     if (call === "proposicoes_tipos") return [{ contract: "Requerimentos", titulo: "Requerimentos", link: `${OFFICIAL}/proposicoes/Requerimentos` }];
     if (call === "legislacoes_tipos") return [{ contract: "Leis-Ordinarias", titulo: "Leis Ordinárias", link: `${OFFICIAL}/legislacao/Leis-Ordinarias` }];
+    const expected = call === "proposicoes" ? "Requerimentos" : "Leis-Ordinarias";
+    if (params.tipo !== expected) return [];
     const source = call === "proposicoes" ? this.props : this.measures;
     const sorted = [...source].sort((a, b) => b.data.localeCompare(a.data));
     const page = Number(params.pagina);
