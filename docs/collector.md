@@ -253,9 +253,10 @@ interval between requests, a run lasts at least about one second per request.
 ## Running it
 
 ```sh
-npm run collect                          # sample mode, no network
-CAMARA_API_TOKEN='<key>' npm run collect # incremental or full
-CAMARA_API_TOKEN='<key>' COLLECT_FULL=1 npm run collect
+npm run collect                  # sample mode, no network
+read -rs CAMARA_API_TOKEN && export CAMARA_API_TOKEN
+npm run collect                  # incremental or full
+COLLECT_FULL=1 npm run collect   # forced full collection
 ```
 
 After a run, `public/dados/manifesto.json` shows the mode, warnings and totals.

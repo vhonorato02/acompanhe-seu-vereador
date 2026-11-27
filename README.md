@@ -68,7 +68,8 @@ in the shell that runs the collector. The collector is a plain Node.js script
 and does not read `.env` files:
 
 ```sh
-export CAMARA_API_TOKEN='<key>'
+read -rs CAMARA_API_TOKEN    # paste the key; it is not echoed or kept in history
+export CAMARA_API_TOKEN
 npm run collect
 ```
 
