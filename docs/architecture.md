@@ -100,7 +100,13 @@ of the same deployment. Monitoring compares the two.
 ### `/api/busca?q=`
 
 Returns search suggestions for a query of 2 to 120 characters, with
-`Cache-Control: private, no-store`. The handler does not log or store queries.
+`Cache-Control: private, no-store`. The query string is validated by a strict
+schema: a `q` longer than 120 characters or any other parameter is answered
+with `400` and `{"error":"invalid_query"}`. A query shorter than 2 characters
+returns an empty result. Each client address may make 120 requests per minute
+per function instance; further requests get `429` with `Retry-After`. Every
+response carries `RateLimit-Limit`, `RateLimit-Remaining` and
+`RateLimit-Reset`. The handler does not log or store queries or addresses.
 
 ### `/citar.txt`
 
@@ -121,7 +127,8 @@ carries `X-Robots-Tag: noindex, nofollow`.
 | `X-Content-Type-Options`     | `nosniff`                                          |
 | `Referrer-Policy`            | `strict-origin-when-cross-origin`                  |
 | `X-Frame-Options`            | `DENY`                                             |
-| `Permissions-Policy`         | `camera=(), microphone=(), geolocation=()`         |
+| `Permissions-Policy`         | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()` |
+| `X-Permitted-Cross-Domain-Policies` | `none`                                      |
 | `Strict-Transport-Security`  | `max-age=63072000; includeSubDomains`              |
 | `Cross-Origin-Opener-Policy` | `same-origin`                                      |
 
@@ -130,14 +137,27 @@ In production builds a Content Security Policy is added:
 ```
 default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
 img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self';
-frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none';
+worker-src 'self'
 ```
 
 The policy allows no third-party origin. The site loads no external fonts,
 scripts, analytics or images; portraits are copied into the deployment by the
 collector. `'unsafe-inline'` is required for the inline theme script that
 prevents a flash of the wrong colour scheme and for the scripts Next.js
-inlines. The `X-Powered-By` header is disabled.
+inlines. A nonce-based policy would make every page dynamic; the portal
+renders no user-supplied markup, so the static build is kept. The
+`X-Powered-By` header is disabled.
+
+## Error reporting
+
+`src/instrumentation.ts` implements `onRequestError`. Every unhandled server
+error is written to the runtime log as one JSON line with `event`
+`request_failed`, the method, the path without its query string, the route,
+the Vercel request identifier, the error digest, name and message. Clients
+receive Next.js's generic error page, never a stack trace. Rate-limit
+rejections are logged once per client and window as `rate_limited`, without
+the address.
 
 ## Service worker
 

@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { CouncilClient, CollectionError } from "@/lib/council/client";
+import { CHALLENGE_COOLDOWN_MS, CouncilClient, CollectionError } from "@/lib/council/client";
 
 function client(responses: Array<{ status: number; body: string; retryAfter?: string } | Error>) {
   const urls: string[] = [];
   const pauses: number[] = [];
   const c = new CouncilClient({
-    token: "SEGREDO",
+    token: "SECRET",
     sleep: async (ms) => {
       pauses.push(ms);
     },
     fetchImpl: async (url) => {
       urls.push(url);
       const r = responses.shift();
-      if (!r) throw new Error("sem resposta");
+      if (!r) throw new Error("no response queued");
       if (r instanceof Error) throw r;
       return { status: r.status, text: async () => r.body, headers: { get: (k: string) => (k.toLowerCase() === "retry-after" ? (r.retryAfter ?? null) : null) } };
     },
@@ -20,12 +20,12 @@ function client(responses: Array<{ status: number; body: string; retryAfter?: st
   return { c, urls, pauses: pauses };
 }
 
-describe("CamaraClient", () => {
+describe("CouncilClient", () => {
   it("returns the JSON and sends the token in the query", async () => {
     const { c, urls } = client([{ status: 200, body: "[]" }]);
     await expect(c.get("vereadores")).resolves.toEqual([]);
     expect(urls[0]).toContain("call=vereadores");
-    expect(urls[0]).toContain("keysoft=SEGREDO");
+    expect(urls[0]).toContain("keysoft=SECRET");
   });
 
   it("treats a 200 with an empty body as an error (the API answers this way without a token)", async () => {
@@ -33,10 +33,22 @@ describe("CamaraClient", () => {
     await expect(c.get("vereadores")).rejects.toMatchObject({ kind: "empty" });
   });
 
-  it("stops at the anti-bot challenge without retrying", async () => {
-    const { c, urls } = client([{ status: 200, body: "<title>Bot Verification</title>" }]);
+  it("cools down after an anti-bot challenge and fails when it persists", async () => {
+    const challenge = { status: 200, body: "<title>Bot Verification</title>" };
+    const { c, urls, pauses } = client([challenge, challenge, challenge]);
     await expect(c.get("vereadores")).rejects.toMatchObject({ kind: "blocked" });
-    expect(urls).toHaveLength(1);
+    expect(urls).toHaveLength(3);
+    expect(pauses).toEqual(expect.arrayContaining([...CHALLENGE_COOLDOWN_MS]));
+    expect(c.challenges).toBe(3);
+  });
+
+  it("recovers when the challenge clears and slows its pace afterwards", async () => {
+    const { c, urls, pauses } = client([{ status: 200, body: "<title>Bot Verification</title>" }, { status: 200, body: "[3]" }]);
+    const before = c.intervalMs;
+    await expect(c.get("vereadores")).resolves.toEqual([3]);
+    expect(urls).toHaveLength(2);
+    expect(pauses).toContain(CHALLENGE_COOLDOWN_MS[0]);
+    expect(c.intervalMs).toBeGreaterThan(before);
   });
 
   it("retries only network failures and 5xx, with growing backoff", async () => {
@@ -53,16 +65,16 @@ describe("CamaraClient", () => {
 
   it("the error message does not contain the token", async () => {
     const { c } = client([{ status: 200, body: "" }]);
-    await expect(c.get("vereadores")).rejects.toSatisfy((e: unknown) => !String((e as Error).message).includes("SEGREDO"));
+    await expect(c.get("vereadores")).rejects.toSatisfy((e: unknown) => !String((e as Error).message).includes("SECRET"));
   });
   it("does not reveal the token when a network failure includes the URL", async () => {
     const { c } = client([
-      new Error("fetch https://host/?keysoft=SEGREDO failed"),
-      new Error("fetch https://host/?keysoft=SEGREDO failed"),
-      new Error("fetch https://host/?keysoft=SEGREDO failed"),
+      new Error("fetch https://host/?keysoft=SECRET failed"),
+      new Error("fetch https://host/?keysoft=SECRET failed"),
+      new Error("fetch https://host/?keysoft=SECRET failed"),
     ]);
     await expect(c.get("vereadores")).rejects.toSatisfy(
-      (e: unknown) => e instanceof Error && !e.message.includes("SEGREDO"),
+      (e: unknown) => e instanceof Error && !e.message.includes("SECRET"),
     );
   });
 

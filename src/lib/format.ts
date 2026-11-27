@@ -1,14 +1,10 @@
+import { LONG_MONTHS, MONTHS } from "@/lib/content/calendar";
 const dateTime = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "long",
   timeStyle: "short",
   timeZone: "America/Sao_Paulo",
 });
 const number = new Intl.NumberFormat("pt-BR");
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-const LONG_MONTHS = [
-  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
-];
 
 export function publicationDate(value: string): string {
   const [d] = value.split(" ");
@@ -48,4 +44,13 @@ export function plural(x: number, singular: string, many: string): string {
 
 export function longDate(day: string): string {
   return new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
+}
+
+export function displayHost(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+}
+
+export function monthYear(day: string): string {
+  const [a, m] = day.split("-");
+  return `${monthName(Number(m), true)} de ${a}`;
 }

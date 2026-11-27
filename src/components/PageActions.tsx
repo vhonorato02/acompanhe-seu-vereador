@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { UI } from "@/lib/content/ui";
 import { Icon } from "./Icon";
 
 export function PageActions({ title, text }: { title: string; text?: string }) {
@@ -10,8 +11,8 @@ export function PageActions({ title, text }: { title: string; text?: string }) {
     const url = window.location.href;
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: title, text: text, url });
-        setStatus("Compartilhado");
+        await navigator.share({ title, text, url });
+        setStatus(UI.share.shared);
         return;
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
@@ -20,21 +21,21 @@ export function PageActions({ title, text }: { title: string; text?: string }) {
     if (navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(url);
-        setStatus("Link copiado");
+        setStatus(UI.share.copied);
         return;
       } catch {
-        setStatus("Use a barra do navegador para copiar");
+        setStatus(UI.share.manual);
         return;
       }
     }
-    setStatus("Use a barra do navegador para copiar");
+    setStatus(UI.share.manual);
   }
 
   return (
     <div className="page-actions">
       <button type="button" className="button-pill" onClick={() => void share()}>
         <Icon name="share" size={16} />
-        Compartilhar
+        {UI.share.action}
       </button>
       {status && (
         <span className="small soft" role="status" aria-live="polite">

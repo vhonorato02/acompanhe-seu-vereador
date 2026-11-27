@@ -1,4 +1,4 @@
-import { normalizeText } from "./derive";
+import { normalizeText } from "@/lib/data/derive";
 
 export interface Topic {
   slug: string;

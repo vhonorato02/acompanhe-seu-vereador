@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { listUrl } from "@/lib/data/query";
 import type { YearRange } from "@/lib/data/profile";
+import { MEMBER_DASHBOARD } from "@/lib/content/member-dashboard";
 import { n, monthName } from "@/lib/format";
 
 export function MemberDashboard({
@@ -29,45 +30,42 @@ export function MemberDashboard({
 
   return (
     <section aria-labelledby="dashboard-title">
-      <h2 id="dashboard-title" style={{ marginBottom: "1rem" }}>
-        Ano a ano
+      <h2 id="dashboard-title" className="space-bottom">
+        {MEMBER_DASHBOARD.title}
       </h2>
-      <div className="segmented" role="group" aria-label="Período">
+      <div className="segmented" role="group" aria-label={MEMBER_DASHBOARD.period}>
         {years.map((r) => (
           <button key={r.year} type="button" aria-pressed={selected === r.year} onClick={() => setSelected(r.year)}>
             {r.year}
           </button>
         ))}
         <button type="button" aria-pressed={selected === null} onClick={() => setSelected(null)}>
-          Tudo
+          {MEMBER_DASHBOARD.all}
         </button>
       </div>
 
       <div className="panel-grid">
-      <div className="panel">
+        <div className="panel">
         <div className="total-large">
           <Link href={listUrl("/proposicoes", f)}>{n(current.total)}</Link>
           <span className="soft">
-            {current.total === 1 ? "proposição" : "proposições"}
-            {selected === null ? " na legislatura" : ` em ${selected}`}, com autoria ou coautoria
+            {MEMBER_DASHBOARD.total(current.total, selected)}
           </span>
         </div>
 
         {selected === null && (
-          <p className="small soft" style={{ marginTop: "0.75rem" }}>
-            Selecione um ano acima para acompanhar a frequência mês a mês.
-          </p>
+          <p className="small soft space-top-sm">{MEMBER_DASHBOARD.pickYear}</p>
         )}
         {selected !== null && (
           <>
-            <div className="months" role="list" aria-label={`Por mês de publicação em ${selected}`}>
+            <div className="months" role="list" aria-label={MEMBER_DASHBOARD.byMonth(selected)}>
               {current.byMonth.map((c, i) => {
                 const month = i + 1;
                 const height = `${Math.round((c / maxMonth) * 100)}%`;
-                const label = `${monthName(month, true)}: ${n(c)} ${c === 1 ? "proposição" : "proposições"}`;
+                const label = MEMBER_DASHBOARD.month(monthName(month, true), n(c), c);
                 return c > 0 ? (
                   <Link key={month} role="listitem" className="month" href={listUrl("/proposicoes", { ...f, month })} aria-label={label}>
-                    <span className="bar" style={{ height: height }} />
+                    <span className="bar" style={{ height }} />
                   </Link>
                 ) : (
                   <span key={month} role="listitem" className="month empty" aria-label={label}>
@@ -81,15 +79,13 @@ export function MemberDashboard({
                 <span key={i}>{monthName(i + 1).slice(0, 1).toUpperCase()}</span>
               ))}
             </div>
-            <p className="small soft" style={{ marginTop: "0.5rem" }}>
-              Por mês de publicação na Câmara. Selecione uma coluna para abrir os registros.
-            </p>
+            <p className="small soft space-top-xs">{MEMBER_DASHBOARD.monthHint}</p>
           </>
         )}
       </div>
 
       <div className="panel">
-        <h3>Por tipo</h3>
+        <h3>{MEMBER_DASHBOARD.byType}</h3>
         <ul className="composition">
           {current.byType.map((t) => (
             <li key={t.type}>
@@ -106,7 +102,7 @@ export function MemberDashboard({
             </li>
           ))}
         </ul>
-        {current.byType.length === 0 && <p className="soft">Nenhuma proposição neste período.</p>}
+        {current.byType.length === 0 && <p className="soft">{MEMBER_DASHBOARD.empty}</p>}
       </div>
       </div>
     </section>

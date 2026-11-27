@@ -17,6 +17,7 @@ commands.
 | [data-format.md](data-format.md) | Public files and fields: the open-data contract. |
 | [operations.md](operations.md) | Workflows, secrets, failures, rollback, audits. |
 | [development.md](development.md) | Project rules, where changes go, tests. |
+| [security.md](security.md) | Threat model, controls, evidence and accepted risks. |
 | [audit.md](audit.md) | Open findings and the action plan for each. |
 
 ## Reference
@@ -25,9 +26,9 @@ commands.
 | -------- | -------- |
 | [reference/council-api.md](reference/council-api.md) | The Municipal Council's API and its quirks. |
 | [reference/interface-principles.md](reference/interface-principles.md) | Interface, wording and accessibility rules. |
-| [reference/power-bi-reconciliation.md](reference/power-bi-reconciliation.md) | Comparison with the earlier Power BI report. |
 | [decisions/](decisions/README.md) | Lasting decisions and their reasons. |
 
 ## Security
 
-- [Security policy](../.github/SECURITY.md)
+- [Security policy](../.github/SECURITY.md): reporting a vulnerability.
+- [security.md](security.md): controls and evidence.

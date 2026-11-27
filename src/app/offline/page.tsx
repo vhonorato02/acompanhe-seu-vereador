@@ -1,20 +1,11 @@
 import type { Metadata } from "next";
+import { OFFLINE, OfflineContent } from "@/lib/content/pages/system";
 
 export const metadata: Metadata = {
-  title: "Sem conexão",
+  ...OFFLINE,
   robots: { index: false },
 };
 
 export default function Offline() {
-  return (
-    <div className="prose">
-      <h1>Sem conexão</h1>
-      <p className="lede">
-        Você está sem internet. Para ver os documentos da Câmara, conecte o aparelho novamente.
-      </p>
-      <p>
-        Quando a conexão voltar, <a href="">recarregue a página</a>.
-      </p>
-    </div>
-  );
+  return <OfflineContent />;
 }

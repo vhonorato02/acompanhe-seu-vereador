@@ -1,35 +1,28 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { RecordListPage } from "@/components/RecordListPage";
+import { MEASURES, MeasuresIntro } from "@/lib/content/pages/records";
 import { dataset } from "@/lib/data/load";
+import { monthYear } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Leis e normas",
-  description: "Leis, resoluções e decretos legislativos publicados pela Câmara de Pindamonhangaba nesta legislatura.",
+  title: MEASURES.title,
+  description: MEASURES.description,
   alternates: { canonical: "/normas" },
 };
 
-export default async function Measures({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function Measures({ searchParams }: Props) {
   const d = dataset();
   return (
     <RecordListPage
       d={d}
       base="/normas"
-      title="Leis e normas"
+      title={MEASURES.heading}
       records={d.measures}
       group="measure"
       searchParams={await searchParams}
-      intro={
-        <p className="soft">
-          Leis ordinárias, leis complementares, resoluções e decretos legislativos publicados desde 2025. Quando a ementa menciona o projeto
-          de origem (como “Projeto de Lei nº 148/2026”), o vínculo aparece também no perfil parlamentar de seus autores.{" "}
-          <Link href="/metodologia#leis">Critério de vínculo</Link>.
-        </p>
-      }
+      intro={<MeasuresIntro since={monthYear(d.scope.start)} />}
     />
   );
 }

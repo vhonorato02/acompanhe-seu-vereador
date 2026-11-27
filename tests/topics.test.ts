@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { topicsOf } from "@/lib/data/topics";
+import { topicsOf } from "@/lib/content/topics";
 
 describe("topics: false positives from the real corpus", () => {
   it("'posterior' is not a street light", () => {

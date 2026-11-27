@@ -69,7 +69,7 @@ A manifest with `"modo": "amostra"` does not describe real council activity.
 | `tipo`              | string          | Type contract, as in `tipos.json` (for example `Requerimentos`).                 |
 | `titulo`            | string          | Official title, for example `REQUERIMENTO N.º 2490/2026`.                        |
 | `numero`            | integer or null | Number parsed from the title. `null` when the title has no `nº N/AAAA` pattern.  |
-| `ano`               | integer or null | Year parsed from the title. May differ from the year of `data`.                  |
+| `ano`               | integer or null | Year parsed from the title. May differ from the year of `data`. The site's year filter uses `ano`, or the year of `data` when `ano` is `null`. |
 | `ementa`            | string          | Official summary. HTML entities decoded, line breaks normalised to `\n`.         |
 | `autoria`           | string          | Authorship as published, names separated by `;`.                                 |
 | `autores`           | string[]        | `autoria` split into names.                                                      |

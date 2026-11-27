@@ -1,6 +1,7 @@
-import { normalizeText } from "./derive";
+import { normalizeText, referenceYear } from "./derive";
 import { deriveFields } from "./enrichment";
-import { RECIPIENTS } from "./extraction";
+import { RECIPIENTS } from "@/lib/content/categories";
+import { QUERY_MAX_LENGTH } from "./limits";
 import type { LegislativeRecord } from "./types";
 
 const VALID_RECIPIENTS = new Set<string>([...RECIPIENTS.map((d) => d.slug), "outros"]);
@@ -40,10 +41,10 @@ function searchText(r: LegislativeRecord): string {
 export function filterRecords<T extends LegislativeRecord>(records: readonly T[], f: Filters, ctx: QueryContext = {}): T[] {
   const terms = f.q ? normalizeText(f.q).split(" ").filter(Boolean) : [];
   const enacted = ctx.enacted;
-  if (f.law && !enacted) throw new Error("O filtro 'lei' precisa do conjunto de projetos ligados a leis (Contexto.viraramLei).");
+  if (f.law && !enacted) throw new Error("The law filter needs QueryContext.enacted.");
   return records.filter((r) => {
     if (f.type && r.type !== f.type) return false;
-    if (f.year !== undefined && r.year !== f.year) return false;
+    if (f.year !== undefined && referenceYear(r) !== f.year) return false;
     if (f.month !== undefined && Number(r.publishedAt.slice(5, 7)) !== f.month) return false;
     if (f.author && !r.memberAuthors.includes(f.author)) return false;
     if (f.coauthor && !r.memberAuthors.includes(f.coauthor)) return false;
@@ -134,7 +135,7 @@ export function readFilters(
   const month = Number(single("mes"));
   const author = single("autor");
   const coauthor = single("coautor");
-  const q = single("q")?.slice(0, 120).trim();
+  const q = single("q")?.slice(0, QUERY_MAX_LENGTH).trim();
   const slug = (k: string) => {
     const v = single(k);
     return v && /^[a-z0-9-]{2,80}$/.test(v) ? v : undefined;

@@ -93,10 +93,10 @@ describe("full collection", () => {
   });
 
   it("the same id repeated by the API becomes one record (the last version wins)", async () => {
-    const props = [item(10, "2026-10-01"), { ...item(10, "2026-10-01"), ementa: "versão corrigida" }, item(12, "2026-06-01")];
+    const props = [item(10, "2026-10-01"), { ...item(10, "2026-10-01"), ementa: "corrected version" }, item(12, "2026-06-01")];
     const d = await collectDataset(base(new FakeApi(props, [law(7000, "2026-05-01")], 10)));
     expect(d.proposals.filter((r) => r.id === "10")).toHaveLength(1);
-    expect(d.proposals.find((r) => r.id === "10")?.summary).toBe("versão corrigida");
+    expect(d.proposals.find((r) => r.id === "10")?.summary).toBe("corrected version");
   });
 });
 
@@ -114,9 +114,9 @@ describe("incremental collection", () => {
 
   it("within the 45-day overlap, a source correction replaces the cached version", async () => {
     await collectDataset(base(new FakeApi(initialProps(), [law(7000, "2026-05-01")])));
-    const corrected = initialProps().map((p) => (p.link.endsWith("/10#pesquisa") ? { ...p, ementa: "ementa corrigida" } : p));
+    const corrected = initialProps().map((p) => (p.link.endsWith("/10#pesquisa") ? { ...p, ementa: "corrected summary" } : p));
     const d = await collectDataset(base(new FakeApi(corrected, [law(7000, "2026-05-01")]), { now: DAY("2026-11-10") }));
-    expect(d.proposals.find((r) => r.id === "10")?.summary).toBe("ementa corrigida");
+    expect(d.proposals.find((r) => r.id === "10")?.summary).toBe("corrected summary");
   });
 
   it("after 30 days it runs a full collection and notices records removed by the Câmara", async () => {
@@ -127,12 +127,14 @@ describe("incremental collection", () => {
     expect(d.proposals.map((r) => r.id)).not.toContain("14");
   });
 
-  it("a corrupted cache does not break: it becomes a full collection with a warning", async () => {
+  it("a corrupted cache does not break: it becomes a full collection and is only logged", async () => {
     await mkdir(path.join(root, ".next/cache/acompanhe"), { recursive: true });
     await writeFile(path.join(root, ".next/cache/acompanhe/collection.json"), '{"versao":1,"completoEm":"2026-11-01","proposicoes":{"x":{"itens":{"1":{"data":"lixo"}}}}}');
-    const d = await collectDataset(base(new FakeApi(initialProps(), [law(7000, "2026-05-01")])));
+    const lines: string[] = [];
+    const d = await collectDataset(base(new FakeApi(initialProps(), [law(7000, "2026-05-01")]), { log: (l) => lines.push(l) }));
     expect(d.run.mode).toBe("full");
-    expect(d.run.warnings.join(" ")).toMatch(/Cache de coleta ilegível/);
+    expect(d.run.warnings.join(" ")).not.toMatch(/cache/i);
+    expect(lines.join(" ")).toMatch(/cache/i);
   });
 });
 
@@ -149,7 +151,7 @@ describe("failures never become a new snapshot", () => {
     await expect(collectDataset(base(api, { now: DAY("2026-11-10"), ...extra }))).rejects.toMatchObject({ kind });
     expect(await readFile(path.join(root, "data/generated/dataset.json"), "utf8")).toBe(before.dataset);
     expect(await readFile(path.join(root, "public/dados/manifesto.json"), "utf8")).toBe(before.manifest);
-    expect((await readdir(root)).filter((f) => f.startsWith(".coleta-tmp"))).toEqual([]);
+    expect((await readdir(root)).filter((f) => f.startsWith(".collection-tmp"))).toEqual([]);
   }
 
   it("missing token in production", async () => {
@@ -170,7 +172,7 @@ describe("failures never become a new snapshot", () => {
 
   it("anti-bot challenge or HTTP error from the client", async () => {
     const api = new FakeApi(initialProps(), [law(7000, "2026-05-01")]);
-    api.fail = (call) => (call === "legislacoes" ? new CollectionError("Desafio anti-robô", "blocked") : undefined);
+    api.fail = (call) => (call === "legislacoes" ? new CollectionError("Anti-bot challenge", "blocked") : undefined);
     await expectFailurePreserving(api, "blocked");
   });
 
@@ -200,8 +202,16 @@ describe("failures never become a new snapshot", () => {
     expect(api.calls.filter((c) => c.startsWith("proposicoes:")).length).toBe(2);
   });
 
-  it("preserves the published snapshot when baseline totals are unavailable", async () => {
-    await expect(collectDataset(base(new FakeApi(initialProps(), [law(7000, "2026-05-01")]), { lastPublished: async () => null }))).rejects.toThrow(/published manifest/);
+  it("preserves the published snapshot when baseline totals cannot be read", async () => {
+    const lastPublished = async (): Promise<never> => {
+      throw new Error("HTTP 503");
+    };
+    await expectFailurePreserving(new FakeApi(initialProps(), [law(7000, "2026-05-01")]), "plausibility", { lastPublished });
+  });
+
+  it("publishes the first snapshot when no manifest exists yet", async () => {
+    const d = await collectDataset(base(new FakeApi(initialProps(), [law(7000, "2026-05-01")]), { lastPublished: async () => "absent" as const }));
+    expect(d.proposals.length).toBeGreaterThan(0);
   });
 });
 
@@ -209,11 +219,11 @@ describe("photos", () => {
   it("an invalid photo becomes a warning and the page shows only the name", async () => {
     const d = await collectDataset(base(new FakeApi(initialProps(), [law(7000, "2026-05-01")]), {
       downloadPhoto: async () => {
-        throw new Error("Assinatura de imagem incompatível");
+        throw new Error("Image signature mismatch");
       },
     }));
     expect(d.members.every((v) => v.photo === null)).toBe(true);
-    expect(d.run.warnings.some((a) => a.includes("Foto de"))).toBe(true);
+    expect(d.run.warnings.some((a) => /foto de/i.test(a))).toBe(true);
   });
 
   it("a valid photo is published under /fotos and reused from cache on the next collection", async () => {
@@ -237,6 +247,6 @@ describe("development sample", () => {
     await writeFile(path.join(root, "fixtures/camara-amostra.json"), fx);
     const d = await collectDataset({ root, production: false, log: () => undefined });
     expect(d.run.mode).toBe("sample");
-    expect(d.run.warnings[0]).toMatch(/amostra/);
+    expect(d.run.warnings).toEqual([]);
   });
 });

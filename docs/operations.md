@@ -128,7 +128,7 @@ keeps serving. Work through these steps in order.
    | Kind           | Usual cause                                   | Action |
    | -------------- | --------------------------------------------- | ------ |
    | `empty`        | Token missing, expired or revoked.            | Check `CAMARA_API_TOKEN`; rotate it if needed. |
-   | `blocked`      | Anti-bot challenge at the council's server.   | Wait for the next scheduled attempt. If it persists for a day, contact the council's IT department. |
+   | `blocked`      | Anti-bot challenge at the council's server, still present after two cool-downs (90 s and 240 s). | Wait for the next scheduled attempt, 3 hours later. If every attempt in a day is blocked, ask the council's IT department to allow the collector's `User-Agent` (see [collector.md](collector.md#api-client)). |
    | `http`, `network` | Council server unavailable.                | Wait. The scheduler retries every 3 hours. |
    | `format`       | The API changed its response format.          | Compare a response with `src/lib/council/schema.ts` and update the schema in a pull request. |
    | `plausibility` | Totals fell, a page loop, or an empty type.   | Check the council's website. If the drop is real, see [Totals check](collector.md#totals-check). |
@@ -169,11 +169,13 @@ If a published deployment is wrong (incorrect data, broken page):
    `src/lib/site.ts`.
 2. Create a Vercel project from the fork, production branch `main`, and set
    `CAMARA_API_TOKEN` in the Production environment.
-3. The first production build fails the [totals check](collector.md#totals-check),
-   because `SITE.url` does not yet serve a manifest. Make a one-time commit
-   that passes `lastPublished: undefined` to `collectDataset` in
-   `scripts/collect.ts`, deploy, confirm the manifest is live and not
-   `amostra`, and revert that commit immediately.
+3. Deploy. While `SITE.url` answers `404` for `/dados/manifesto.json`, or
+   serves a manifest in `amostra` mode, the build treats the run as the first
+   publication: it logs
+   `[collect] No published manifest yet: first publication of this instance, totals check skipped.`
+   and publishes. Any other failure to read the manifest stops the build (see
+   [Totals check](collector.md#totals-check)). Confirm that the manifest is
+   live and that `execucao.modo` is not `amostra`.
 4. Optionally create a Vercel deploy hook for `main` and store it as the
    `VERCEL_DEPLOY_HOOK_URL` repository secret.
 5. Enable GitHub Actions and run `refresh-data` and `data-watch` once by hand.
@@ -224,11 +226,3 @@ in Portuguese, with:
 Every personal-data hit needs a human decision: whether the summary is
 withheld (see [data-format.md](data-format.md#withheld-summaries)) is an
 editorial choice of the Observatory, not of the script.
-
-### `npm run reconcile:powerbi [file]`
-
-Compares counts per member and per type in `file` (default
-`public/dados/proposicoes.json`) with the figures of the earlier Power BI
-report, which was maintained by hand, for 2025 and for 2026 up to 2026-08-24. It prints a Markdown
-table. Differences are explained in
-[reference/power-bi-reconciliation.md](reference/power-bi-reconciliation.md).

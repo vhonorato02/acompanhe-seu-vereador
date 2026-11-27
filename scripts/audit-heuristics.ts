@@ -4,7 +4,7 @@ import { WITHHELD_KEYS } from "../src/lib/content/omissions";
 import { decodeEntities } from "../src/lib/data/derive";
 import { byNeighborhood } from "../src/lib/data/analysis";
 import { deriveFields } from "../src/lib/data/enrichment";
-import { TOPICS } from "../src/lib/data/topics";
+import { TOPICS } from "@/lib/content/topics";
 import { readPublicRecord, type PublicRecord } from "../src/lib/collection/exports";
 import type { LegislativeRecord } from "../src/lib/data/types";
 import { SITE } from "../src/lib/site";

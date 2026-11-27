@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "./Icon";
+import { NEIGHBORHOOD_LIST, NoNeighborhood } from "@/lib/content/neighborhood-list";
 import { n } from "@/lib/format";
+import { QUERY_MAX_LENGTH } from "@/lib/data/limits";
 
 function norm(s: string) {
   return s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
-export function NeighborhoodList({ neighborhoods }: { neighborhoods: Array<{ slug: string; name: string; n: number }> }) {
+export function NeighborhoodList({ neighborhoods, min }: { neighborhoods: ReadonlyArray<{ slug: string; name: string; n: number }>; min: number }) {
   const [q, setQ] = useState("");
   const [order, setOrder] = useState<"citacoes" | "az">("citacoes");
   const max = Math.max(1, ...neighborhoods.map((b) => b.n));
@@ -23,23 +25,23 @@ export function NeighborhoodList({ neighborhoods }: { neighborhoods: Array<{ slu
     <>
       <div className="search">
         <label htmlFor="neighborhood-filter" className="sr-only">
-          Procurar bairro
+          {NEIGHBORHOOD_LIST.search}
         </label>
         <div className="search-field">
           <Icon name="search" />
-          <input id="neighborhood-filter" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o nome do seu bairro" autoComplete="off" maxLength={120} />
+          <input id="neighborhood-filter" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={NEIGHBORHOOD_LIST.placeholder} autoComplete="off" maxLength={QUERY_MAX_LENGTH} />
         </div>
       </div>
-      <div className="tags" role="group" aria-label="Ordenar">
+      <div className="tags" role="group" aria-label={NEIGHBORHOOD_LIST.order}>
         <button type="button" className="chip" aria-pressed={order === "citacoes"} onClick={() => setOrder("citacoes")}>
-          Mais citados
+          {NEIGHBORHOOD_LIST.byCount}
         </button>
         <button type="button" className="chip" aria-pressed={order === "az"} onClick={() => setOrder("az")}>
-          A a Z
+          {NEIGHBORHOOD_LIST.alphabetical}
         </button>
       </div>
-      <p className="soft small" aria-live="polite" style={{ margin: "1rem 0 0.75rem" }}>
-        {n(list.length)} {list.length === 1 ? "bairro" : "bairros"}
+      <p className="result-count" aria-live="polite">
+        <strong>{n(list.length)}</strong> {NEIGHBORHOOD_LIST.count(list.length)}
       </p>
       <ul className="bars">
         {list.map((b) => (
@@ -54,11 +56,7 @@ export function NeighborhoodList({ neighborhoods }: { neighborhoods: Array<{ slu
           </li>
         ))}
       </ul>
-      {list.length === 0 && (
-        <p className="note" style={{ marginTop: "1rem" }}>
-          Nenhum bairro com esse nome aparece pelo menos três vezes. Tente a <Link href={`/proposicoes?q=${encodeURIComponent(q.trim())}`}>busca no texto</Link>.
-        </p>
-      )}
+      {list.length === 0 && <NoNeighborhood query={q} min={min} />}
     </>
   );
 }

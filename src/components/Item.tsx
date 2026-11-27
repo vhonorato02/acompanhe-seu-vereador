@@ -3,6 +3,7 @@ import { Icon } from "./Icon";
 import { Avatar } from "./MemberPortrait";
 import { MEMBER_ALIASES } from "@/lib/content/aliases";
 import { displayLabel, recordTitle } from "@/lib/content/types";
+import { UI } from "@/lib/content/ui";
 import { normalizeText } from "@/lib/data/derive";
 import { shortDate } from "@/lib/format";
 import type { LegislativeRecord, CouncilMember } from "@/lib/data/types";
@@ -23,7 +24,7 @@ export function Item({ r, bySlug }: { r: LegislativeRecord; bySlug: ReadonlyMap<
           {shortDate(r.publishedAt)}
         </time>
       </div>
-      <p className="item-summary">{r.summary ? displayLabel(r.summary) : <span className="soft">Sem ementa publicada.</span>}</p>
+      <p className="item-summary">{r.summary ? displayLabel(r.summary) : <span className="soft">{UI.noSummary}</span>}</p>
       <div className="item-footer">
         {members.length > 0 && (
           <span className="avatars">
@@ -35,13 +36,13 @@ export function Item({ r, bySlug }: { r: LegislativeRecord; bySlug: ReadonlyMap<
         <span>
           {members.map((v, i) => (
             <span key={v.slug}>
-              {i > 0 && (i === members.length - 1 && others.length === 0 ? " e " : ", ")}
+              {i > 0 && (i === members.length - 1 && others.length === 0 ? UI.and : ", ")}
               <Link href={`/vereadores/${v.slug}`}>{v.name}</Link>
             </span>
           ))}
           {others.length > 0 && (
             <span>
-              {members.length > 0 && (others.length === 1 ? " e " : ", ")}
+              {members.length > 0 && (others.length === 1 ? UI.and : ", ")}
               {others.join(", ")}
             </span>
           )}

@@ -34,6 +34,8 @@
   color: var(--on-green);
 }
 .chip .avatar {
+  width: 1.5rem;
+  height: 1.5rem;
   margin-left: -0.45rem;
 }
 .filter-bar,
@@ -47,6 +49,9 @@
   margin-inline: calc(var(--gutter) * -1);
   padding: 0.25rem var(--gutter);
   list-style: none;
+}
+.rail-compact {
+  margin-bottom: 0.5rem;
 }
 .filter-bar::-webkit-scrollbar,
 .rail::-webkit-scrollbar,
@@ -68,6 +73,9 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.75rem;
+}
+.tags.tight {
+  margin-top: 0.25rem;
 }
 .tags:empty {
   display: none;

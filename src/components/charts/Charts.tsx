@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { MonthlyCount } from "@/lib/data/analysis";
-import { GROUPS, type RecordGroup } from "@/lib/data/extraction";
+import { GROUPS } from "@/lib/content/categories";
+import { CHART } from "@/lib/content/charts";
+import type { RecordGroup } from "@/lib/data/extraction";
 import { n, monthName } from "@/lib/format";
 
 export const GROUP_COLOR: Record<RecordGroup, string> = {
@@ -15,8 +17,9 @@ function pct(part: number, whole: number) {
 }
 
 function monthLabel(month: string, long = false) {
-  const [a, m] = month.split("-");
-  return `${monthName(Number(m), long)}${long ? ` de ${a}` : ""}`;
+  const [year = "", m = ""] = month.split("-");
+  const name = monthName(Number(m), long);
+  return long ? CHART.monthOf(name, year) : name;
 }
 
 export function ColumnChart({
@@ -39,9 +42,9 @@ export function ColumnChart({
   const max = maxScale ?? Math.max(1, ...data.map((d) => d.total));
   return (
     <figure className="chart">
-      <div className="columns" style={{ height: height }} role="list" aria-label={title}>
+      <div className="columns" style={{ height }} role="list" aria-label={title}>
         {data.map((d) => {
-          const label = `${monthLabel(d.month, true)}: ${n(d.total)} ${d.total === 1 ? "proposição" : "proposições"}`;
+          const label = `${monthLabel(d.month, true)}: ${n(d.total)} ${CHART.proposals(d.total)}`;
           const content = (
             <>
               <span className="col-stack" style={{ height: `${pct(d.total, max)}%` }}>
@@ -55,7 +58,7 @@ export function ColumnChart({
               </span>
               {annotations[d.month] && <span className="col-note">{annotations[d.month]}</span>}
               <span className="tooltip" aria-hidden="true">
-                <strong>{n(d.total)}</strong> em {monthLabel(d.month, true)}
+                <strong>{n(d.total)}</strong> {CHART.in} {monthLabel(d.month, true)}
               </span>
             </>
           );
@@ -79,7 +82,7 @@ export function ColumnChart({
       {stacked && <Legend />}
       <DataTable
         title={title}
-        columns={stacked ? ["Mês", "Total", ...GROUPS.map((g) => g.name)] : ["Mês", "Total"]}
+        columns={stacked ? [CHART.month, CHART.total, ...GROUPS.map((g) => g.name)] : [CHART.month, CHART.total]}
         rows={data.map((d) => [monthLabel(d.month, true), d.total, ...(stacked ? GROUPS.map((g) => d.byGroup[g.slug]) : [])])}
       />
     </figure>
@@ -122,7 +125,7 @@ export function Proportion({
               <span className="swatch" style={{ background: GROUP_COLOR[p.slug] }} aria-hidden="true" />
               <span className="pr-name">{p.name}</span>
               <span className="pr-num">
-                {n(p.n)} <span className="soft">({pct(p.n, total) < 1 ? "menos de 1%" : `${Math.round(pct(p.n, total))}%`})</span>
+                {n(p.n)} <span className="soft">({pct(p.n, total) < 1 ? CHART.lessThanOne : `${Math.round(pct(p.n, total))}%`})</span>
               </span>
             </>
           );
@@ -183,7 +186,7 @@ export function BarChart({
             </ul>
             {k < items.length && (
               <details className="more-bars">
-                <summary>Mostrar mais {items.length - k}</summary>
+                <summary>{CHART.showMore(items.length - k)}</summary>
                 <ul className="bars">{items.slice(k).map(line)}</ul>
               </details>
             )}
@@ -202,7 +205,7 @@ export function BarChart({
 export function Sparkline({ values, height = 28 }: { values: number[]; height?: number }) {
   const max = Math.max(1, ...values);
   return (
-    <span className="sparkline" style={{ height: height }} aria-hidden="true">
+    <span className="sparkline" style={{ height }} aria-hidden="true">
       {values.map((v, i) => (
         <span key={i} style={{ height: `${Math.max(4, pct(v, max))}%` }} />
       ))}
@@ -213,8 +216,7 @@ export function Sparkline({ values, height = 28 }: { values: number[]; height?: 
 export function DataTable({ title, columns, rows }: { title: string; columns: string[]; rows: Array<Array<string | number>> }) {
   return (
     <details className="as-table">
-      <summary>Ver como tabela</summary>
-      { }
+      <summary>{CHART.asTable}</summary>
       <div className="table-scroll" tabIndex={0} role="region" aria-label={title}>
         <table className="data-table">
           <caption className="sr-only">{title}</caption>

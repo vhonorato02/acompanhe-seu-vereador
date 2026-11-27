@@ -1,11 +1,13 @@
 import { slugify } from "./derive";
 import { deriveFields } from "./enrichment";
-import { RECIPIENTS, GROUPS, originatingBill, type RecordGroup } from "./extraction";
+import { GROUPS, RECIPIENTS } from "@/lib/content/categories";
+import { originatingBill, type RecordGroup } from "./extraction";
 import { countBy, type QueryContext, type Filters } from "./query";
-import { TOPICS } from "./topics";
+import { TOPICS } from "@/lib/content/topics";
 import type { Dataset, EnactedMeasure, LegislativeRecord } from "./types";
 
 export const MIN_NEIGHBORHOOD = 3;
+export const MIN_MEMBER_NEIGHBORHOOD = 2;
 const BILLS = ["Projetos-de-Lei-Ordinaria", "Projetos-de-Lei-Complementar"];
 
 export interface Count {

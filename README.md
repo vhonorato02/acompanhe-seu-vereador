@@ -38,7 +38,7 @@ documentation are written in English.
 
 | Tool    | Version                   | Notes                                       |
 | ------- | ------------------------- | ------------------------------------------- |
-| Node.js | 24.x (see `.nvmrc`)       | Enforced through `engines` in package.json. |
+| Node.js | 26.x (see `.nvmrc`)       | Enforced through `engines` in package.json. |
 | npm     | the one shipped with Node | Install with `npm ci` only.                 |
 | Git     | any recent version        | `verify:tree` reads `git ls-files`.         |
 
@@ -107,7 +107,6 @@ Site identity (name, maintainer, contact, CNPJ, address and links) lives in
 | `npm run e2e:server`        | Serves the build on port 3100 for end-to-end tests.                                        |
 | `npm run audit:production`  | Downloads the published data and checks its internal consistency.                          |
 | `npm run audit:heuristics`  | Reviews text classification and personal-data patterns in published data.                  |
-| `npm run reconcile:powerbi` | Compares 2025 counts with the historical Power BI report.                                  |
 | `npm run verify:tree`       | Checks tracked files: UTF-8, valid JSON, PNG headers and relative links in Markdown files. |
 
 ## Repository layout

@@ -11,6 +11,7 @@ Source files:
 | ----------------------------------- | -------------------------------------------------------- |
 | `scripts/collect.ts`                | Command-line entry point: environment, client, exit code. |
 | `src/lib/collection/collect.ts`     | The pipeline (`collectDataset`).                         |
+| `src/lib/collection/scope.ts`       | Collection period, legislation types, refresh windows.   |
 | `src/lib/collection/staged-files.ts`| All-or-nothing file publication.                         |
 | `src/lib/collection/exports.ts`     | Public JSON and CSV files.                               |
 | `src/lib/council/client.ts`         | HTTP client for the council API.                         |
@@ -175,19 +176,16 @@ untouched.
 ## Totals check
 
 In production, after collecting, the collector downloads the manifest of the
-deployment currently serving the site (10-second timeout) and compares totals.
-The run stops if:
+deployment currently serving the site (15-second timeout) and compares totals.
 
-- the manifest cannot be read, is a sample manifest or has no numeric totals;
-- the number of proposals or of enacted measures fell by more than 10% while
-  the published number was above 20.
+| Published manifest                              | Result |
+| ----------------------------------------------- | ------ |
+| `404`, or a manifest in `amostra` mode           | First publication: the check is skipped and the log says so. |
+| Readable, with numeric totals                   | The run stops if proposals or enacted measures fell by more than 10% while the published number was above 20. |
+| Any other HTTP status, network failure, invalid JSON or totals that are not numbers | The run stops with the kind `plausibility`. |
 
-The first condition has a consequence for new installations: a production
-build cannot succeed until `SITE.url` already serves a non-sample manifest.
-The check has no override. Bringing up a new instance therefore needs a
-one-time change that skips it, reverted immediately afterwards. A fork must
-also change `SITE.url` in `src/lib/site.ts`, or it will compare itself with
-this portal.
+The check has no override. A fork must change `SITE.url` in
+`src/lib/site.ts`, or it will compare itself with this portal.
 
 ## Refusal conditions
 
@@ -197,7 +195,7 @@ is published.
 | Kind           | Condition                                                                            |
 | -------------- | ------------------------------------------------------------------------------------ |
 | `empty`        | No token in production. Empty response body (usually an invalid token).             |
-| `blocked`      | The response contains an anti-bot challenge (`Bot Verification` or `lsrecap`).       |
+| `blocked`      | The response still contains an anti-bot challenge (`Bot Verification` or `lsrecap`) after three attempts. |
 | `http`         | Any status other than 200, after retries for 429 and 5xx.                            |
 | `network`      | Timeout, DNS or connection failure after three attempts.                             |
 | `format`       | A response is not JSON or does not match its schema; a link leaves the official domain; two members share a slug. |
@@ -212,21 +210,26 @@ is published.
 
 ## Warnings
 
-Warnings do not stop the run. They are written in Portuguese because they are
+Warnings do not stop the run. Each one names a problem in the published data
+and the action that solves it. They are written in Portuguese because they are
 shown to readers on the methodology page (`/metodologia`) and published in
-`execucao.avisos`. Monitoring opens an
-issue when the published manifest carries any warning (see
-[operations.md](operations.md)).
+`execucao.avisos`. Monitoring opens an issue while the published manifest
+carries any warning and closes it on the first clean run (see
+[operations.md](operations.md#freshness-monitoring)). The texts live in
+`COLLECTION_WARNINGS` (`src/lib/content/collection.ts`); repeated warnings are
+published once.
 
-| Warning                                                      | Meaning and action                                                      |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `Dados de amostra: build sem token. Não usar em produção.`   | Sample build. Never deploy it.                                          |
-| `<call>: campos novos na API: <fields>`                      | The API added fields. Review `schema.ts`; the new data is ignored.      |
-| `registro sem id numérico no link ignorado`                  | A record had no identifier and was skipped. Check it on the council site. |
-| `Cache de coleta ilegível...`                                | The cache was discarded; this run was full.                             |
-| `<nome> não tem nenhuma proposição ligada ao nome...`        | A member matched no authorship. Usually a new parliamentary name: add it to `aliases.ts`. |
-| `<n> registros com data de publicação no futuro...`          | Dates more than one day ahead. Check them at the source.                 |
-| `Foto de <nome> indisponível na fonte oficial...`            | Portrait rejected; see [Portraits](#4-portraits).                       |
+| Key                    | Condition                                                         | Action |
+| ---------------------- | ----------------------------------------------------------------- | ------ |
+| `newFields`            | The API sent fields that `schema.ts` does not know.               | Review them and add them to `src/lib/council/schema.ts`. Until then they are ignored. |
+| `memberWithoutRecords` | A member in office matched no authorship.                         | Usually a new parliamentary name: add the spelling to `src/lib/content/aliases.ts`. |
+| `futureDates`          | Records published more than one day in the future.                | Check them at the source and report them to the council. |
+| `recordWithoutId`      | A record had no numeric identifier in its link and was skipped.   | Report it to the council. |
+| `photoUnavailable`     | A portrait was rejected (see [Portraits](#4-portraits)).          | Check the photo address on the council's site. |
+
+Conditions that do not affect the published data are only logged with the
+`[collect]` prefix: a run in sample mode, and a cache that is unreadable or
+has an outdated shape, which turns the run into a full collection.
 
 ## API client
 
@@ -236,10 +239,16 @@ issue when the published manifest carries any warning (see
   with `keysoft=<token>` and `call=<name>` in the query string;
 - waits at least 1 second between requests (1.1 seconds by default);
 - refuses redirects and aborts a request after 40 seconds;
-- makes up to three attempts, retrying only network errors, HTTP 429 and
-  HTTP 5xx; a 429 waits for `Retry-After` (30 seconds when absent, at most
-  60 seconds), other retries back off 2 and 4 seconds plus jitter;
-- identifies itself with the user agent
+- makes up to three attempts, retrying only network errors, HTTP 429, HTTP
+  5xx and anti-bot challenges;
+- after a 429 waits for `Retry-After` (30 seconds when absent, at most
+  60 seconds); after a network error or 5xx backs off 2 and 4 seconds plus up
+  to 0.5 second of jitter;
+- after an anti-bot challenge waits 90 and then 240 seconds and doubles the
+  interval between requests for the rest of the run, up to 8.8 seconds. The
+  challenge is never solved or bypassed;
+- identifies itself with the user agent built in `src/lib/site.ts` from the
+  organization, the contact address and the repository:
   `AcompanheSeuVereador/<version> (Observatorio Social do Brasil - Pindamonhangaba; <contact e-mail>; +<repository>)`.
 
 The token travels in the URL, as the API requires. Error messages name the

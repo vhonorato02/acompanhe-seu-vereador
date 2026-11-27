@@ -24,6 +24,17 @@ const base: LegislativeRecord[] = [
   record({ id: "3", type: "Indicacoes", memberAuthors: ["beto"], summary: "Buraco na rua" }),
   record({ id: "4", memberAuthors: [] }),
 ];
+const undated = [...base, record({ id: "5", memberAuthors: ["ana"], year: null, publishedAt: "2025-03-04 09:00:00" })];
+
+describe("year without a number", () => {
+  it("falls back to the publication year", () => {
+    expect(filterRecords(undated, { year: 2025 }).map((r) => r.id)).toEqual(["2", "5"]);
+    expect(filterRecords(undated, { year: 2026 }).map((r) => r.id)).not.toContain("5");
+  });
+  it("counts it the same way as the list", () => {
+    for (const year of [2025, 2026]) expect(countBy(undated, { year })).toBe(filterRecords(undated, { year }).length);
+  });
+});
 
 describe("number = list", () => {
   const filters = [

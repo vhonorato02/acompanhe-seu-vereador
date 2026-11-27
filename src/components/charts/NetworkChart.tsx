@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { listUrl } from "@/lib/data/query";
+import { NETWORK } from "@/lib/content/charts";
 import { n } from "@/lib/format";
 
 interface NetworkNode {
@@ -29,7 +30,7 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
 
   return (
     <figure className="chart network">
-      <svg viewBox={`0 0 ${W} ${W}`} role="img" aria-label="Rede de coautoria entre os vereadores">
+      <svg viewBox={`0 0 ${W} ${W}`} role="img" aria-label={NETWORK.label}>
         <defs>
           {nodes.map((v) => (
             <clipPath key={v.slug} id={`clip-${v.slug}`}>
@@ -84,7 +85,7 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
           );
         })}
       </svg>
-      <div className="network-buttons" role="group" aria-label="Escolha um vereador">
+      <div className="network-buttons" role="group" aria-label={NETWORK.pick}>
         {nodes.map((v) => (
           <button key={v.slug} type="button" className="chip" aria-pressed={selected === v.slug} onClick={() => setSelected(selected === v.slug ? null : v.slug)}>
             {v.name}
@@ -92,7 +93,7 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
         ))}
         {selected !== null && (
           <button type="button" className="chip" onClick={() => setSelected(null)}>
-            Mostrar todos
+            {NETWORK.all}
           </button>
         )}
       </div>
@@ -100,7 +101,7 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
         {selected && selectedName ? (
           <>
             <p className="network-title">
-              Com quem <strong>{selectedName}</strong> mais assina junto
+              {NETWORK.partners} <strong>{selectedName}</strong> {NETWORK.partnersSuffix}
             </p>
             <ul className="network-list">
               {selectedPairs.slice(0, 5).map((p) => {
@@ -110,7 +111,7 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
                     <Link href={listUrl("/proposicoes", { author: selected, coauthor: other })}>
                       {name(other)}{" "}
                       <span className="soft">
-                        {n(p.n)} {p.n === 1 ? "proposição" : "proposições"}
+                        {n(p.n)} {NETWORK.proposals(p.n)}
                       </span>
                     </Link>
                   </li>
@@ -119,7 +120,7 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
             </ul>
           </>
         ) : (
-          <p className="soft small">Toque num rosto ou num nome para ver com quem a pessoa mais assina junto.</p>
+          <p className="soft small">{NETWORK.hint}</p>
         )}
       </div>
     </figure>

@@ -30,6 +30,10 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+export function referenceYear(r: { year: number | null; publishedAt: string }): number {
+  return r.year ?? Number(r.publishedAt.slice(0, 4));
+}
+
 export function parseNumberAndYear(title: string): { number: number | null; year: number | null } {
   const m = /n\.?\s*[º°o]?\s*([\d.]+)\s*\/\s*(\d{4})/i.exec(title);
   if (!m || m[1] === undefined || m[2] === undefined) return { number: null, year: null };

@@ -18,7 +18,7 @@ import {
   type PublicRecord,
   type PublicType,
 } from "../src/lib/collection/exports";
-import { SITE } from "../src/lib/site";
+import { COLLECTOR_PRODUCT, SITE } from "../src/lib/site";
 
 const CACHE_DIR = path.resolve(process.cwd(), ".tmp-audit/production-data");
 const REPORT_PATH = path.resolve(process.cwd(), ".tmp-audit/production-audit.json");
@@ -41,7 +41,7 @@ async function fetchJsonCached<T>(name: string): Promise<T> {
   }
   const url = `${SITE.url}/dados/${name}`;
   const res = await fetch(url, {
-    headers: { "User-Agent": `AcompanheSeuVereador-Audit/1.0 (+${SITE.repository})` },
+    headers: { "User-Agent": `${COLLECTOR_PRODUCT}-Audit/${SITE.version} (+${SITE.repository})` },
     signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} while downloading ${url}`);

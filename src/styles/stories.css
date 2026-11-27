@@ -89,3 +89,10 @@
   color: var(--green);
   font-weight: 600;
 }
+.derived-label.before-heading {
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+}
+.derived-label.before-heading + h3 {
+  margin-top: 0.35rem;
+}

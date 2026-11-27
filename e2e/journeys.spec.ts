@@ -20,7 +20,7 @@ async function listItems(page: Page) {
 test.describe("citizen journeys", () => {
   test("home → council member → their list → official document @cross", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("vereadores apresentam");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("apresentam na Câmara");
     const card = page.locator(".gallery a.portrait").first();
     const name = (await card.locator(".portrait-name").textContent())?.trim() ?? "";
     await card.click();
@@ -77,7 +77,7 @@ test.describe("citizen journeys", () => {
     await page.goto("/proposicoes?conjunto=1");
     const profile = await page.locator(".feed .item-footer a").first().getAttribute("href");
     await page.goto(profile ?? "/");
-    const fact = page.locator(".fact", { hasText: "assinadas junto" });
+    const fact = page.locator(".fact", { hasText: /assinadas? com outro vereador/ });
     const n = number(await fact.locator("strong a").textContent());
     await fact.getByRole("link").click();
     await expect(page).toHaveURL(/conjunto=1/);
@@ -89,7 +89,7 @@ test.describe("citizen journeys", () => {
 
   test("compare: add, remove, share and go back", async ({ page }) => {
     await page.goto("/comparar");
-    await expect(page.getByText("Toque em dois ou três nomes")).toBeVisible();
+    await expect(page.getByText("Escolha dois ou três nomes acima")).toBeVisible();
     const chips = page.locator(".selector .chip");
     await chips.nth(0).click();
     await expect(page).toHaveURL(/\?v=[a-z-]+$/);
@@ -162,7 +162,7 @@ test.describe("citizen journeys", () => {
 
   test("neighborhoods: index → neighborhood → list with the same number, labeled as derived", async ({ page }) => {
     await page.goto("/bairros");
-    await expect(page.getByText("A Câmara não classifica por bairro")).toBeVisible();
+    await expect(page.getByText("A Câmara não organiza os documentos por bairro")).toBeVisible();
     await page.locator(".bars a").first().click();
     await expect(page.getByText("Bairro identificado no texto da ementa")).toBeVisible();
     const link = page.locator(".prose a[href*='bairro=']").first();
@@ -237,11 +237,16 @@ test.describe("errors and edge cases", () => {
     expect(v?.status()).toBe(404);
   });
 
-  test("search API ignores short queries and caps the result size", async ({ request }) => {
-    const short = await (await request.get("/api/busca?q=a")).json();
-    expect(short).toMatchObject({ total: 0, items: [] });
-    const long = await (await request.get(`/api/busca?q=${"x".repeat(5000)}`)).json();
-    expect((long as { q: string }).q.length).toBeLessThanOrEqual(120);
+  test("search API ignores short queries and rejects invalid input", async ({ request }) => {
+    const short = await request.get("/api/busca?q=a");
+    expect(short.status()).toBe(200);
+    expect(await short.json()).toMatchObject({ total: 0, items: [] });
+    expect(short.headers()["ratelimit-limit"]).toBeTruthy();
+    const long = await request.get(`/api/busca?q=${"x".repeat(5000)}`);
+    expect(long.status()).toBe(400);
+    expect(await long.json()).toEqual({ error: "invalid_query" });
+    const unknown = await request.get("/api/busca?q=rua&debug=1");
+    expect(unknown.status()).toBe(400);
   });
 
   test("invalid URL filters are dropped and do not break the page", async ({ page }) => {

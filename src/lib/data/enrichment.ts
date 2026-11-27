@@ -1,6 +1,6 @@
 import { slugify } from "./derive";
 import { neighborhoodsOf, recipientOf, groupOf, type Recipient, type RecordGroup } from "./extraction";
-import { topicsOf } from "./topics";
+import { topicsOf } from "@/lib/content/topics";
 import type { LegislativeRecord } from "./types";
 
 export interface DerivedData {

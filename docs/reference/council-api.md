@@ -100,14 +100,20 @@ documents.
 - **Anti-bot challenge.** The council's web server can answer with a page
   titled `Bot Verification` (a reCAPTCHA interstitial) instead of the
   requested content. On 2026-11-26 the open-data page itself returned that
-  interstitial to a command-line client. The collector detects the page and
-  stops with the refusal kind `blocked`.
+  interstitial to a command-line client. The challenge is usually lifted
+  after a few minutes without traffic. The collector never tries to solve
+  it: it identifies itself in the `User-Agent`, waits 90 seconds and then
+  240 seconds before the second and third attempts, and doubles the interval
+  between requests (up to 8.8 seconds) for the rest of the run. If the third
+  attempt is also challenged, it stops with the refusal kind `blocked` and
+  the previous deployment keeps serving.
 - **Publication date and title year differ.** A record titled `.../2024` can
   be published in 2025. The portal's scope includes both cases (see
   [../data-format.md](../data-format.md#interpreting-the-data)).
 - **Titles outside the pattern.** Some titles have no `nº N/AAAA`; their
-  `numero` and `ano` are `null`. They count in every total and list but not
-  under a year filter; the methodology page states how many there are.
+  `numero` and `ano` are `null`. They count in every total and list, and the
+  year filter uses the year of their publication date; the methodology page
+  states how many there are.
 - **Corrections.** A record can change or disappear after publication. The
   incremental window and the full collection every 30 days exist for this
   reason.

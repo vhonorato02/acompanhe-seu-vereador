@@ -1,4 +1,5 @@
 import { TYPE_ORDER } from "../content/glossary";
+import { referenceYear } from "./derive";
 import { countBy, filterRecords } from "./query";
 import type { LegislativeRecord } from "./types";
 
@@ -11,7 +12,7 @@ export interface YearRange {
 
 export function yearRanges(records: readonly LegislativeRecord[], author: string): YearRange[] {
   const theirs = filterRecords(records, { author });
-  const years = [...new Set(theirs.map((r) => r.year).filter((a): a is number => a !== null))].sort((a, b) => a - b);
+  const years = [...new Set(theirs.map(referenceYear))].sort((a, b) => a - b);
   const types = [
     ...TYPE_ORDER,
     ...[...new Set(theirs.map((r) => r.type))].filter((t) => !TYPE_ORDER.includes(t)),

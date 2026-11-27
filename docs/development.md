@@ -7,7 +7,7 @@ first.
 ## Working copy
 
 ```sh
-node --version     # must print v24 (see .nvmrc)
+node --version     # must print v26 (see .nvmrc)
 npm ci             # exact versions from package-lock.json
 npm run collect    # sample data when CAMARA_API_TOKEN is unset
 npm run dev
@@ -26,6 +26,7 @@ page and in `manifesto.json` (`"modo": "amostra"`); never deploy one.
 | No comments in `.ts`, `.tsx` and `.mjs` sources, the root configuration files or `public/sw.js`. | Names and tests carry the meaning; prose belongs in `docs/`. |
 | No explicit `any`. | Data from the council is validated with zod and typed from the schema. |
 | No empty `catch` block. | Every failure is handled, reported or rethrown. |
+| Reader-facing text lives only in `src/lib/content/`. Outside it, the lint rejects JSX text, the attributes `aria-label`, `aria-description`, `aria-roledescription`, `aria-valuetext`, `title`, `alt`, `placeholder` and `label` with literal text, the properties `label`, `title`, `description`, `heading`, `caption`, `placeholder` and `alt` with literal text, and any string with an accented letter. Strings compared with `===`, `!==`, `==` or `!=` are exempt, because they are data values, not copy. | One place to review, correct and translate every word the reader sees. Components import constants and small components from `src/lib/content/`. |
 | `package.json` version equals `SITE.version` in `src/lib/site.ts`. | `/api/health` and the data files report the same version. |
 
 Language conventions:

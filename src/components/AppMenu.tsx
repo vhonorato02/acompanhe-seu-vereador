@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "./Icon";
+import { InstallHelp, MENU, MENU_EXPLORE, MENU_INSTITUTIONAL, THEME_OPTIONS } from "@/lib/content/menu";
 import { SITE } from "@/lib/site";
 import { THEME_KEY, setTheme, readTheme, syncThemeMetadata, systemDarkMode, type ThemeMode } from "@/lib/theme";
 
@@ -11,28 +12,6 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
-
-const EXPLORE = [
-  { href: "/comparar", label: "Comparar vereadores", icon: "compare" },
-  { href: "/normas", label: "Leis e normas", icon: "law" },
-  { href: "/proposicoes", label: "Todas as proposições", icon: "doc" },
-] as const;
-
-const INSTITUTIONAL = [
-  { href: "/como-funciona", label: "Como funciona a Câmara", icon: "info" },
-  { href: "/metodologia", label: "Metodologia e limites", icon: "doc" },
-  { href: "/dados", label: "Dados abertos (CSV e JSON)", icon: "install" },
-  { href: "/correcoes", label: "Comunicar erro ou revisão", icon: "request" },
-  { href: "/sobre", label: "Sobre o Observatório", icon: "people" },
-  { href: "/privacidade", label: "Política de privacidade", icon: "law" },
-  { href: "/termos", label: "Termos de uso", icon: "doc" },
-] as const;
-
-const THEME_OPTIONS: ReadonlyArray<{ value: ThemeMode; label: string; icon: "system" | "sun" | "moon" }> = [
-  { value: "system", label: "Automático", icon: "system" },
-  { value: "light", label: "Claro", icon: "sun" },
-  { value: "dark", label: "Escuro", icon: "moon" },
-];
 
 let menuOpen = false;
 let openMenuHandler: (() => void) | null = null;
@@ -63,7 +42,7 @@ export function MenuButton({ variant }: { variant: "header" | "tab" }) {
         <span className="tab-ico">
           <Icon name="menu" />
         </span>
-        Mais
+        {MENU.more}
       </button>
     );
   }
@@ -71,7 +50,7 @@ export function MenuButton({ variant }: { variant: "header" | "tab" }) {
   return (
     <button type="button" className="topbar-menu" aria-haspopup="dialog" aria-expanded={isOpen} onClick={() => openMenuHandler?.()}>
       <Icon name="menu" size={18} />
-      <span>Menu</span>
+      <span>{MENU.open}</span>
     </button>
   );
 }
@@ -173,7 +152,7 @@ export function AppMenuDialog() {
       promptRef.current = null;
       setCanInstall(false);
       setInstalled(true);
-      setNotice("Aplicativo instalado na tela inicial.");
+      setNotice(MENU.installed);
     };
 
     window.addEventListener("beforeinstallprompt", onInstallAvailable);
@@ -203,7 +182,7 @@ export function AppMenuDialog() {
       if (choice.outcome === "accepted") {
         promptRef.current = null;
         setCanInstall(false);
-        setNotice("Instalação iniciada pelo navegador.");
+        setNotice(MENU.installStarted);
       }
       return;
     }
@@ -223,23 +202,23 @@ export function AppMenuDialog() {
     if (navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(url);
-        setNotice("Endereço copiado para a área de transferência.");
+        setNotice(MENU.copied);
         return;
       } catch (err) {
         void err;
-        setNotice("Copie o endereço diretamente da barra do navegador.");
+        setNotice(MENU.copyManually);
         return;
       }
     }
-    setNotice("Copie o endereço diretamente da barra do navegador.");
+    setNotice(MENU.copyManually);
   }
 
   const themeDescription =
     theme === "system"
-      ? `Seguindo o aparelho (atualmente ${systemPrefersDark ? "escuro" : "claro"}).`
+      ? MENU.themeSystem(systemPrefersDark)
       : theme === "light"
-        ? "Tema claro mantido neste navegador."
-        : "Tema escuro mantido neste navegador.";
+        ? MENU.themeLight
+        : MENU.themeDark;
 
   return (
     <dialog ref={dialogRef} className="sheet" aria-labelledby={titleId}>
@@ -252,14 +231,14 @@ export function AppMenuDialog() {
             <p className="sheet-subtitle">{`${SITE.city} · ${SITE.organizationShort}`}</p>
           </div>
         </div>
-        <button type="button" className="sheet-close" onClick={closeMenu} aria-label="Fechar menu" autoFocus>
+        <button type="button" className="sheet-close" onClick={closeMenu} aria-label={MENU.close} autoFocus>
           <Icon name="close" size={20} />
         </button>
       </div>
 
-      <section className="sheet-group" aria-label="Aparência">
-        <h3>Aparência</h3>
-        <div className="theme-grid" role="group" aria-label="Tema visual">
+      <section className="sheet-group" aria-label={MENU.appearance}>
+        <h3>{MENU.appearance}</h3>
+        <div className="theme-grid" role="group" aria-label={MENU.themeGroup}>
           {THEME_OPTIONS.map((op) => (
             <button
               key={op.value}
@@ -276,10 +255,10 @@ export function AppMenuDialog() {
         <p className="theme-caption">{themeDescription}</p>
       </section>
 
-      <section className="sheet-group" aria-label="Explorar">
-        <h3>Explorar</h3>
+      <section className="sheet-group" aria-label={MENU.explore}>
+        <h3>{MENU.explore}</h3>
         <ul className="sheet-list">
-          {EXPLORE.map((item) => (
+          {MENU_EXPLORE.map((item) => (
             <li key={item.href}>
               <Link href={item.href} onClick={closeMenu}>
                 <span className="sheet-item-start">
@@ -293,10 +272,10 @@ export function AppMenuDialog() {
         </ul>
       </section>
 
-      <section className="sheet-group" aria-label="Transparência e metodologia">
-        <h3>Transparência e metodologia</h3>
+      <section className="sheet-group" aria-label={MENU.transparency}>
+        <h3>{MENU.transparency}</h3>
         <ul className="sheet-list">
-          {INSTITUTIONAL.map((item) => (
+          {MENU_INSTITUTIONAL.map((item) => (
             <li key={item.href}>
               <Link href={item.href} onClick={closeMenu}>
                 <span className="sheet-item-start">
@@ -310,15 +289,15 @@ export function AppMenuDialog() {
         </ul>
       </section>
 
-      <section className="sheet-group" aria-label="Ações do aplicativo">
-        <h3>Aplicativo</h3>
+      <section className="sheet-group" aria-label={MENU.appActions}>
+        <h3>{MENU.app}</h3>
         <ul className="sheet-list">
           {!installed && (
             <li>
               <button type="button" className="sheet-action" onClick={() => void install()}>
                 <span className="sheet-item-start">
                   <Icon name="install" size={19} />
-                  <span>{canInstall ? "Instalar aplicativo agora" : "Adicionar à tela inicial"}</span>
+                  <span>{canInstall ? MENU.installNow : MENU.addToHome}</span>
                 </span>
                 <Icon name="arrow" size={16} />
               </button>
@@ -328,18 +307,13 @@ export function AppMenuDialog() {
             <button type="button" className="sheet-action" onClick={() => void share()}>
               <span className="sheet-item-start">
                 <Icon name="share" size={19} />
-                <span>Compartilhar esta página</span>
+                <span>{MENU.share}</span>
               </span>
               <Icon name="arrow" size={16} />
             </button>
           </li>
         </ul>
-        {installHelp && (
-          <p className="sheet-note">
-            <strong>No Android (Chrome ou Edge):</strong> toque no menu do navegador e escolha <em>Instalar aplicativo</em>.{" "}
-            <strong>No iPhone (Safari):</strong> toque em <em>Compartilhar</em> e depois em <em>Adicionar à Tela de Início</em>.
-          </p>
-        )}
+        {installHelp && <InstallHelp />}
         {notice && (
           <p className="sheet-note" role="status" aria-live="polite">
             {notice}

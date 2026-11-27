@@ -5,10 +5,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Feed } from "./Item";
 import { Icon } from "./Icon";
 import { MemberPortrait } from "./MemberPortrait";
+import { NothingFound, SEARCH } from "@/lib/content/search";
 import { n } from "@/lib/format";
 import type { SearchResponse } from "@/lib/data/search";
+import { QUERY_MAX_LENGTH } from "@/lib/data/limits";
 
-export function SearchBox({ initial = "", live = true, label = "Buscar proposições, vereadores ou bairros" }: {
+export function SearchBox({ initial = "", live = true, label = SEARCH.label }: {
   initial?: string;
   live?: boolean;
   label?: string;
@@ -79,27 +81,27 @@ export function SearchBox({ initial = "", live = true, label = "Buscar proposiç
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar bairro, tema ou número"
+            placeholder={SEARCH.placeholder}
             autoComplete="off"
             enterKeyHint="search"
-            maxLength={120}
+            maxLength={QUERY_MAX_LENGTH}
           />
-          <button type="submit">Buscar</button>
+          <button type="submit">{SEARCH.submit}</button>
         </div>
       </form>
 
       {live && term.length >= 2 && (
         <div className={`live-results${loading ? " loading" : ""}`} aria-live="polite">
-          {loading && <p className="soft" role="status">Buscando…</p>}
+          {loading && <p className="soft" role="status">{SEARCH.loading}</p>}
           {error && (
             <p className="soft" role="alert">
-              A busca não respondeu. Toque em Buscar para tentar de novo ou abra a página de proposições.
+              {SEARCH.failed}
             </p>
           )}
           {res && res.q === term && (
             <>
               {res.members.length > 0 && (
-                <ul className="rail" style={{ marginBottom: "0.5rem" }}>
+                <ul className="rail rail-compact">
                   {res.members.map((v) => (
                     <li key={v.slug}>
                       <MemberPortrait v={v} />
@@ -109,24 +111,24 @@ export function SearchBox({ initial = "", live = true, label = "Buscar proposiç
               )}
               <div className="summary">
                 <p>
-                  <strong>{n(res.total)}</strong> {res.total === 1 ? "proposição encontrada" : "proposições encontradas"}
+                  <strong>{n(res.total)}</strong> {SEARCH.found(res.total)}
                   {res.measures > 0 && (
                     <>
-                      {" "}e <Link href={`/normas?q=${encodeURIComponent(term)}`}>{n(res.measures)} {res.measures === 1 ? "lei" : "leis e normas"}</Link>
+                      {SEARCH.and}
+                      <Link href={`/normas?q=${encodeURIComponent(term)}`}>
+                        {n(res.measures)} {SEARCH.measures(res.measures)}
+                      </Link>
                     </>
                   )}
                 </p>
                 {res.total > res.items.length && (
-                  <Link href={`/buscar?q=${encodeURIComponent(term)}`}>Ver todas</Link>
+                  <Link href={`/buscar?q=${encodeURIComponent(term)}`}>{SEARCH.all}</Link>
                 )}
               </div>
               {res.items.length > 0 ? (
                 <Feed items={res.items} members={res.authors} />
               ) : (
-                <p className="soft">
-                  Nada encontrado para “{term}”. Tente uma palavra simples da ementa (como “asfalto” ou “saúde”), o nome de um bairro ou
-                  o número com ano (ex.: 2398/2026).
-                </p>
+                <NothingFound term={term} />
               )}
             </>
           )}

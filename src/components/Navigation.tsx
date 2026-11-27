@@ -2,33 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 import { MenuButton } from "./AppMenu";
+import { NAVIGATION, NAV_TABS, ROUTE_TITLES } from "@/lib/content/menu";
 import { SITE } from "@/lib/site";
 
-const TABS: ReadonlyArray<{ href: string; label: string; icon: IconName; active: (p: string) => boolean }> = [
-  { href: "/", label: "Início", icon: "start", active: (p: string) => p === "/" },
-  { href: "/vereadores", label: "Vereadores", icon: "people", active: (p: string) => p.startsWith("/vereadores") || p.startsWith("/comparar") },
-  { href: "/bairros", label: "Bairros", icon: "map", active: (p: string) => p.startsWith("/bairros") },
-  { href: "/buscar", label: "Buscar", icon: "search", active: (p: string) => p.startsWith("/buscar") || p.startsWith("/proposicoes") || p.startsWith("/normas") },
-];
+const isActive = (tab: (typeof NAV_TABS)[number], p: string) =>
+  tab.prefixes.length === 0 ? p === tab.href : tab.prefixes.some((prefix) => p.startsWith(prefix));
 
 function routeContext(pathname: string): { title: string; fallback: string } {
-  if (pathname.startsWith("/vereadores/")) return { title: "Perfil parlamentar", fallback: "/vereadores" };
-  if (pathname.startsWith("/vereadores")) return { title: "Vereadores", fallback: "/" };
-  if (pathname.startsWith("/comparar")) return { title: "Comparar", fallback: "/vereadores" };
-  if (pathname.startsWith("/bairros/")) return { title: "Bairro", fallback: "/bairros" };
-  if (pathname.startsWith("/bairros")) return { title: "Bairros", fallback: "/" };
-  if (pathname.startsWith("/proposicoes")) return { title: "Proposições", fallback: "/" };
-  if (pathname.startsWith("/normas")) return { title: "Leis e normas", fallback: "/" };
-  if (pathname.startsWith("/como-funciona")) return { title: "Como funciona", fallback: "/" };
-  if (pathname.startsWith("/metodologia")) return { title: "Metodologia", fallback: "/" };
-  if (pathname.startsWith("/dados")) return { title: "Dados abertos", fallback: "/" };
-  if (pathname.startsWith("/correcoes")) return { title: "Correções", fallback: "/" };
-  if (pathname.startsWith("/sobre")) return { title: "Sobre", fallback: "/" };
-  if (pathname.startsWith("/privacidade")) return { title: "Privacidade", fallback: "/" };
-  if (pathname.startsWith("/termos")) return { title: "Termos de uso", fallback: "/" };
-  return { title: SITE.name, fallback: "/" };
+  return ROUTE_TITLES.find((r) => pathname.startsWith(r.prefix)) ?? { title: SITE.name, fallback: "/" };
 }
 
 export function TopBar() {
@@ -50,7 +33,7 @@ export function TopBar() {
       <div className={`topbar-app${subpage ? " is-subpage" : ""}`}>
         {subpage && (
           <>
-            <button type="button" className="topbar-back" onClick={back} aria-label="Voltar">
+            <button type="button" className="topbar-back" onClick={back} aria-label={NAVIGATION.back}>
               <Icon name="back" size={20} />
             </button>
             <span className="topbar-title">{ctx.title}</span>
@@ -75,13 +58,13 @@ export function TopBar() {
 export function TopNavigation() {
   const p = usePathname();
   return (
-    <nav className="topnav" aria-label="Principal">
-      {TABS.map((a) => (
+    <nav className="topnav" aria-label={NAVIGATION.main}>
+      {NAV_TABS.map((a) => (
         <Link
           key={a.href}
           href={a.href}
           aria-current={
-            a.active(p) && !(a.href === "/vereadores" && p.startsWith("/comparar")) && !(a.href === "/buscar" && p.startsWith("/normas"))
+            isActive(a, p) && !(a.href === "/vereadores" && p.startsWith("/comparar")) && !(a.href === "/buscar" && p.startsWith("/normas"))
               ? "page"
               : undefined
           }
@@ -90,10 +73,10 @@ export function TopNavigation() {
         </Link>
       ))}
       <Link href="/comparar" aria-current={p.startsWith("/comparar") ? "page" : undefined}>
-        Comparar
+        {NAVIGATION.compare}
       </Link>
       <Link href="/normas" aria-current={p.startsWith("/normas") ? "page" : undefined}>
-        Leis
+        {NAVIGATION.laws}
       </Link>
     </nav>
   );
@@ -102,11 +85,11 @@ export function TopNavigation() {
 export function TabBar() {
   const p = usePathname();
   return (
-    <nav className="tabbar" aria-label="Atalhos">
+    <nav className="tabbar" aria-label={NAVIGATION.shortcuts}>
       <ul>
-        {TABS.map((a) => (
+        {NAV_TABS.map((a) => (
           <li key={a.href}>
-            <Link href={a.href} aria-current={a.active(p) ? "page" : undefined}>
+            <Link href={a.href} aria-current={isActive(a, p) ? "page" : undefined}>
               <span className="tab-ico">
                 <Icon name={a.icon} />
               </span>

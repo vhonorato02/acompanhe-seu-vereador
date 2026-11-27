@@ -1,5 +1,5 @@
 import "server-only";
-import { context, legislativeFunnel, months, memberPairs, byNeighborhood, byRecipient, byGroup, byMonth, byTopic, enactedBills } from "./analysis";
+import { context, legislativeFunnel, months, memberPairs, byNeighborhood, MIN_MEMBER_NEIGHBORHOOD, byRecipient, byGroup, byMonth, byTopic, enactedBills } from "./analysis";
 import { dataset } from "./load";
 import { countBy, filterRecords, type Filters } from "./query";
 import type { Dataset } from "./types";
@@ -54,7 +54,7 @@ export function memberOverview(slug: string) {
     groups: byGroup(theirs, { author: slug }),
     topics,
     referenceTopic,
-    neighborhoods: byNeighborhood(theirs, { author: slug }, 2),
+    neighborhoods: byNeighborhood(theirs, { author: slug }, MIN_MEMBER_NEIGHBORHOOD),
     recipients: byRecipient(theirs),
     bills,
     enacted,

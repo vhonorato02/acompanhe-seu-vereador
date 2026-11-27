@@ -1,35 +1,27 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { RecordListPage } from "@/components/RecordListPage";
+import { PROPOSALS, ProposalsIntro } from "@/lib/content/pages/records";
 import { dataset } from "@/lib/data/load";
 
 export const metadata: Metadata = {
-  title: "Proposições",
-  description: "Requerimentos, indicações, moções, emendas e projetos apresentados na Câmara de Pindamonhangaba.",
+  title: PROPOSALS.title,
+  description: PROPOSALS.description,
   alternates: { canonical: "/proposicoes" },
 };
 
-export default async function Proposals({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function Proposals({ searchParams }: Props) {
   const d = dataset();
   return (
     <RecordListPage
       d={d}
       base="/proposicoes"
-      title="Buscar proposições"
+      title={PROPOSALS.heading}
       records={d.proposals}
       group="proposal"
       searchParams={await searchParams}
-      intro={
-        <p className="soft">
-          Pesquise por palavra-chave, bairro, número com ano (ex.: 2398/2026) ou sigla do tipo (<code>req</code> para requerimento,{" "}
-          <code>pl</code> para projeto de lei, <code>moção</code>). Inclui iniciativas do Executivo e de comissões.{" "}
-          <Link href="/como-funciona#tipos">Tipos de proposição</Link>.
-        </p>
-      }
+      intro={<ProposalsIntro />}
     />
   );
 }

@@ -14,17 +14,13 @@ import {
   type ApiType,
   type CouncilMemberResponse,
 } from "../council/schema";
+import { DATA_SOURCE, SCOPE_DESCRIPTION, COLLECTION_WARNINGS as W } from "../content/collection";
 import { writeExports } from "./exports";
+import { FULL_REFRESH_DAYS, LEGISLATION_TYPES, OVERLAP_DAYS, SCOPE_START, START_YEAR } from "./scope";
 import { StagedFiles } from "./staged-files";
 import { officialId, memberMap, parseNumberAndYear, toEnactedMeasure, toLegislativeRecord, toMember } from "../data/derive";
 import type { Dataset, CollectionRun, EnactedMeasure, LegislativeRecord, RecordType, CouncilMember } from "../data/types";
 
-export const SCOPE_START = "2025-01-01";
-const START_YEAR = 2025;
-
-export const LEGISLATION_TYPES = ["Leis-Ordinarias", "Leis-Complementares", "Emendas-a-Lei-Organica", "Resolucoes", "Decretos-Legislativos"];
-export const FULL_REFRESH_DAYS = 30;
-export const OVERLAP_DAYS = 45;
 const MAX_PAGES = 1500;
 
 const MAX_DROP = 0.1;
@@ -34,13 +30,20 @@ export interface CouncilApi {
   readonly requests: number;
 }
 
+export interface PublishedTotals {
+  proposals: number;
+  measures: number;
+}
+
+export type PublishedBaseline = PublishedTotals | "absent";
+
 export interface CollectionOptions {
   root: string;
   client?: CouncilApi;
   production: boolean;
   full?: boolean;
   downloadPhoto?: (url: string) => Promise<Buffer>;
-  lastPublished?: () => Promise<{ proposals: number; measures: number } | null>;
+  lastPublished?: () => Promise<PublishedBaseline>;
   now?: () => Date;
   log?: (msg: string) => void;
   pause?: (ms: number) => Promise<void>;
@@ -114,10 +117,9 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
       proposalsByType = Object.fromEntries(Object.entries(fx.proposicoes).map(([k, v]) => [k, proposalsResponse.parse(v).filter(inScope)]));
       measuresByType = Object.fromEntries(Object.entries(fx.legislacoes).map(([k, v]) => [k, proposalsResponse.parse(v).filter(inScope)]));
       mode = "sample";
-      warnings.push("Dados de amostra: build sem token. Não usar em produção.");
     } else {
       const client = o.client;
-      const cache = await readCache(p.cache, warnings);
+      const cache = await readCache(p.cache, log);
       const incremental =
         cache !== null &&
         cache.completedAt !== null &&
@@ -128,7 +130,7 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
 
       const rawMembers = await client.get("vereadores");
       const extras = unknownKeys("member", rawMembers);
-      if (extras.length) warnings.push(`vereadores: campos novos na API: ${extras.join(", ")}`);
+      if (extras.length) warnings.push(W.newFields("vereadores", extras));
       const parsedMembers = membersResponse.safeParse(rawMembers);
       if (!parsedMembers.success) throw new CollectionError("Unexpected response shape for vereadores", "format");
       apiMembers = parsedMembers.data;
@@ -174,40 +176,25 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
       .sort(stableOrder);
     if (proposals.length === 0) throw new CollectionError("No proposals in scope; the collector is broken.", "plausibility");
 
-    if (mode !== "sample" && o.lastPublished) {
-      const before = await o.lastPublished().catch(() => null);
-      if (before === null) throw new CollectionError("Cannot verify totals against the published manifest.", "plausibility");
-      else {
-        for (const [name, current, previous] of [["proposals", proposals.length, before.proposals], ["measures", measures.length, before.measures]] as const) {
-          if (previous > 20 && current < previous * (1 - MAX_DROP)) {
-            throw new CollectionError(`${current} ${name} now against ${previous} in the last publication; a sudden drop means the collector is broken.`, "plausibility");
-          }
-        }
-      }
-    }
+    if (mode !== "sample" && o.lastPublished) await checkAgainstPublished(o.lastPublished, proposals.length, measures.length, log);
 
     for (const v of members) {
       if (!proposals.some((r) => r.memberAuthors.includes(v.slug))) {
-        warnings.push(`${v.name} não tem nenhuma proposição ligada ao nome. Possível troca de nome parlamentar: revisar src/lib/content/aliases.ts.`);
+        warnings.push(W.memberWithoutRecords(v.name));
       }
     }
     const tomorrow = new Date(now().getTime() + 86_400_000).toISOString().slice(0, 10);
     const future = [...proposals, ...measures].filter((r) => r.publishedAt.slice(0, 10) > tomorrow).length;
-    if (future > 0) warnings.push(`${future} registros com data de publicação no futuro: conferir na fonte.`);
+    if (future > 0) warnings.push(W.futureDates(future));
 
     const types: RecordType[] = [
       ...proposalTypes.map((t) => ({ contract: t.contract, title: t.titulo, group: "proposal" as const })),
       ...measureTypes.map((t) => ({ contract: t.contract, title: t.titulo, group: "measure" as const })),
     ];
     const dataset: Dataset = {
-      source: {
-        name: "API de Dados Abertos da Câmara Municipal de Pindamonhangaba",
-        url: "https://www.pindamonhangaba.sp.leg.br/dadosabertos",
-        terms:
-          "Acesso livre para qualquer finalidade, respeitada a legislação. A Câmara responde pelas informações até o momento do acesso; depois da extração, a responsabilidade pelo uso é de quem usa.",
-      },
-      scope: { start: SCOPE_START, description: "Legislatura 2025–2028" },
-      run: { collectedAt: now().toISOString(), mode, requests, durationMs: now().getTime() - start, warnings },
+      source: { ...DATA_SOURCE },
+      scope: { start: SCOPE_START, description: SCOPE_DESCRIPTION },
+      run: { collectedAt: now().toISOString(), mode, requests, durationMs: now().getTime() - start, warnings: [...new Set(warnings)] },
       members,
       types,
       proposals,
@@ -217,7 +204,7 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
     await output.write(p.dataset, JSON.stringify(dataset));
     await writeExports(output, p.data, dataset);
     await output.publish();
-    for (const a of warnings) log(`warning: ${a}`);
+    for (const a of dataset.run.warnings) log(`warning: ${a}`);
     log(`${proposals.length} proposals, ${measures.length} measures, ${members.length} members; ${requests} requests in ${Math.round(dataset.run.durationMs / 1000)} s.`);
     return dataset;
   } catch (e) {
@@ -230,21 +217,46 @@ function stableOrder(a: LegislativeRecord, b: LegislativeRecord): number {
   return b.publishedAt.localeCompare(a.publishedAt) || a.type.localeCompare(b.type) || Number(b.id) - Number(a.id);
 }
 
-async function readCache(file: string, warnings: string[]): Promise<Cache | null> {
+async function checkAgainstPublished(
+  lastPublished: () => Promise<PublishedBaseline>,
+  proposals: number,
+  measures: number,
+  log: (m: string) => void,
+): Promise<void> {
+  let before: PublishedBaseline;
+  try {
+    before = await lastPublished();
+  } catch (e) {
+    throw new CollectionError(`Cannot read the published manifest to verify totals: ${e instanceof Error ? e.message : String(e)}`, "plausibility");
+  }
+  if (before === "absent") {
+    log("No published manifest yet: first publication of this instance, totals check skipped.");
+    return;
+  }
+  for (const [name, current, previous] of [["proposals", proposals, before.proposals], ["measures", measures, before.measures]] as const) {
+    if (previous > 20 && current < previous * (1 - MAX_DROP)) {
+      throw new CollectionError(`${current} ${name} now against ${previous} in the last publication; a sudden drop means the collector is broken.`, "plausibility");
+    }
+  }
+}
+
+async function readCache(file: string, log: (m: string) => void): Promise<Cache | null> {
   let raw: string;
   try {
     raw = await readFile(file, "utf8");
   } catch {
     return null;
   }
+  let parsed: unknown;
   try {
-    const r = cacheSchema.safeParse(JSON.parse(raw));
-    if (r.success) return r.data;
+    parsed = JSON.parse(raw);
   } catch {
-    warnings.push("Cache de coleta ilegível: feita coleta completa.");
+    log("Collection cache is not valid JSON: running a full collection.");
     return null;
   }
-  warnings.push("Cache de coleta ilegível ou em formato antigo: feita coleta completa.");
+  const r = cacheSchema.safeParse(parsed);
+  if (r.success) return r.data;
+  log("Collection cache has an outdated or unknown shape: running a full collection.");
   return null;
 }
 
@@ -270,7 +282,7 @@ async function collectType(
   for (let pageNumber = 1; pageNumber <= MAX_PAGES; pageNumber++) {
     const raw = await client.get(call, { tipo: contract, pagina: pageNumber });
     const extras = unknownKeys("proposal", raw);
-    if (extras.length) warnings.push(`${call}/${contract}: campos novos na API: ${extras.join(", ")}`);
+    if (extras.length) warnings.push(W.newFields(`${call}/${contract}`, extras));
     const parsed = proposalsResponse.safeParse(raw);
     if (!parsed.success) {
       throw new CollectionError(`Unexpected response shape for ${call}/${contract} page ${pageNumber}: ${parsed.error.message.slice(0, 300)}`, "format");
@@ -286,7 +298,7 @@ async function collectType(
     for (const item of page) {
       const id = officialId(item.link);
       if (!id) {
-        warnings.push(`${call}/${contract}: registro sem id numérico no link ignorado (${item.titulo.slice(0, 60)}).`);
+        warnings.push(W.recordWithoutId(`${call}/${contract}`, item.titulo.slice(0, 60)));
         continue;
       }
       if (!seen.has(id)) newOnPage++;
@@ -351,7 +363,7 @@ async function fetchPhoto(
     return `/fotos/${name}`;
   } catch (e) {
     o.log(`photo for ${slug} skipped: ${e instanceof Error ? e.message : String(e)}`);
-    o.warnings.push(`Foto de ${v.nome} indisponível na fonte oficial; a página mostra só o nome.`);
+    o.warnings.push(W.photoUnavailable(v.nome));
     return null;
   }
 }

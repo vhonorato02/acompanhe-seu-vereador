@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { months, memberPairs, byNeighborhood, byGroup, byMonth, byTopic } from "@/lib/data/analysis";
 import { neighborhoodsOf, recipientOf, groupOf, originatingBill } from "@/lib/data/extraction";
 import { countBy } from "@/lib/data/query";
-import { topicsOf } from "@/lib/data/topics";
+import { topicsOf } from "@/lib/content/topics";
 import type { LegislativeRecord } from "@/lib/data/types";
 
 let seq = 0;
