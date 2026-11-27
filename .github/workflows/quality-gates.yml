@@ -1,0 +1,62 @@
+name: quality-gates
+
+on:
+  push:
+    branches: [main, "release/**"]
+    paths-ignore:
+      - .github/scheduled-refresh
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Dependency audit (moderate, high and critical)
+        run: npm audit --audit-level=moderate
+      - name: Secret scan (no API token or key material in the tree)
+        run: |
+          if git grep -nIE "keysoft=[A-Za-z0-9]{8,}|CAMARA_API_TOKEN=[^[:space:]]+|-----BEGIN [A-Z ]*PRIVATE KEY-----" -- . ':!.github/workflows/quality-gates.yml'; then
+            echo "Possible secret committed"; exit 1
+          fi
+      - name: Static lint rules
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit, contract and collector integration tests
+        run: npm test
+      - name: Build with labelled development sample (never deploy this build)
+        run: npm run build
+        env:
+          CI: "true"
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: E2E journeys, accessibility (axe) and SEO on desktop and Android viewports
+        run: npx playwright test --project=desktop-chromium --project=android-412
+        env:
+          CI: "true"
+      - name: Keep screenshots and the E2E report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: e2e-${{ github.sha }}
+          path: e2e-artifacts/
+          retention-days: 14

@@ -1,0 +1,241 @@
+dialog.sheet {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  margin: 0;
+  padding: 0.65rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom));
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  overflow-y: auto;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+@media (min-width: 44rem) {
+  dialog.sheet {
+    margin: auto;
+    inset: 0;
+    max-width: 28rem;
+    border-radius: var(--r-lg);
+    padding: 1.25rem 1.4rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.sheet {
+    transform: translateY(1.25rem);
+  }
+  @media (min-width: 44rem) {
+    dialog.sheet {
+      transform: scale(0.96);
+    }
+  }
+}
+dialog.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transform: none;
+    @starting-style {
+      transform: translateY(1.5rem);
+    }
+    @media (min-width: 44rem) {
+      @starting-style {
+        transform: scale(0.96);
+      }
+    }
+  }
+}
+dialog.sheet:modal {
+  overscroll-behavior: contain;
+}
+dialog.sheet::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: transparent;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  background-color: var(--scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  @starting-style {
+    background-color: transparent;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet,
+  dialog.sheet::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+.sheet-handle {
+  width: 2.25rem;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  margin: 0 auto 0.2rem;
+}
+@media (min-width: 44rem) {
+  .sheet-handle {
+    display: none;
+  }
+}
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.sheet-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.sheet-brand img {
+  flex: none;
+}
+.sheet-header h2 {
+  font-size: 1.0625rem;
+  line-height: 1.15;
+}
+.sheet-subtitle {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  margin-top: 0.1rem;
+}
+.sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--fill);
+  color: var(--ink);
+  cursor: pointer;
+}
+.sheet-close:hover {
+  background: var(--fill-2);
+}
+.sheet-group h3 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  margin-bottom: 0.45rem;
+}
+.sheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--fill);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.sheet-list li + li {
+  border-top: 1px solid var(--line);
+}
+.sheet-list a,
+.sheet-list button.sheet-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.sheet-list a:hover,
+.sheet-list button.sheet-action:hover {
+  background: var(--fill-2);
+  text-decoration: none;
+}
+.sheet-item-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--green);
+}
+.sheet-item-start span {
+  color: var(--ink);
+}
+.sheet-note {
+  margin-top: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r);
+  background: var(--green-tint);
+  border: 1px solid color-mix(in oklab, var(--brand) 38%, transparent);
+  color: var(--ink);
+  font-size: var(--t-small);
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: var(--r);
+  background: var(--fill);
+  border: 1px solid var(--line);
+}
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 3.75rem;
+  padding: 0.55rem 0.35rem;
+  border-radius: calc(var(--r) - 4px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+.theme-option:hover {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--surface) 55%, transparent);
+}
+.theme-option[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  border-color: color-mix(in oklab, var(--brand) 65%, var(--line));
+  box-shadow: var(--shadow-sm);
+}
+.theme-option[aria-pressed="true"] svg {
+  color: var(--green);
+}
+.theme-caption {
+  margin-top: 0.45rem;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}

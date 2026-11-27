@@ -1,0 +1,89 @@
+name: data-watch
+
+on:
+  schedule:
+    - cron: "43 1,9,17 * * *"
+  workflow_dispatch:
+    inputs:
+      max_age_hours:
+        description: "Maximum collection age in hours (0 forces the issue to open, for testing)"
+        default: "26"
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  SITE: https://acompanhe-seu-vereador.vercel.app
+  LABEL: stale-data
+  MAX_AGE_H: ${{ inputs.max_age_hours || '26' }}
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the published manifest and the health endpoint
+        id: check
+        run: |
+          fetch() { curl -sS -m 30 -A "data-watch (+https://github.com/${GITHUB_REPOSITORY})" "$1" || true; }
+          manifest=$(fetch "$SITE/dados/manifesto.json")
+          if ! printf '%s' "$manifest" | jq -e '.execucao.coletadoEm' > /dev/null 2>&1; then
+            sleep 120
+            manifest=$(fetch "$SITE/dados/manifesto.json")
+          fi
+          problems=""
+          if ! printf '%s' "$manifest" | jq -e '.execucao.coletadoEm' > /dev/null 2>&1; then
+            problems="- Não foi possível ler $SITE/dados/manifesto.json (resposta vazia, erro HTTP ou desafio anti-robô)."
+          else
+            collected=$(printf '%s' "$manifest" | jq -r '.execucao.coletadoEm')
+            minutes=$(( ( $(date -u +%s) - $(date -u -d "$collected" +%s) ) / 60 ))
+            hours=$(( minutes / 60 ))
+            warnings=$(printf '%s' "$manifest" | jq -r '.execucao.avisos // [] | .[] | "- Aviso da coleta: " + (if type == "string" then . else tojson end)')
+            echo "Published collection: $collected ($hours h $(( minutes % 60 )) min old)"
+            if [ "$minutes" -gt $(( MAX_AGE_H * 60 )) ]; then
+              problems="- A última coleta publicada é de $collected, há $hours horas (limite: $MAX_AGE_H h). Verifique o workflow refresh-data."
+            fi
+            health=$(fetch "$SITE/api/health")
+            health_ok=$(printf '%s' "$health" | jq -r '.ok // false' 2>/dev/null || echo false)
+            health_collected=$(printf '%s' "$health" | jq -r '.collectedAt // empty' 2>/dev/null || true)
+            if [ "$health_ok" != "true" ] || [ -z "$health_collected" ]; then
+              problems=$(printf '%s\n%s' "$problems" "- O endpoint $SITE/api/health não respondeu com ok: true." | sed '/^$/d')
+            elif [ "$health_collected" != "$collected" ]; then
+              problems=$(printf '%s\n%s' "$problems" "- O endpoint $SITE/api/health informa $health_collected, diferente do manifesto ($collected)." | sed '/^$/d')
+            else
+              echo "Health endpoint OK: $health_collected"
+            fi
+            if [ -n "$warnings" ]; then
+              problems=$(printf '%s\n%s' "$problems" "$warnings" | sed '/^$/d')
+            fi
+          fi
+          {
+            echo "problems<<END_OF_PROBLEMS"
+            echo "$problems"
+            echo "END_OF_PROBLEMS"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PROBLEMS: ${{ steps.check.outputs.problems }}
+        run: |
+          gh label create "$LABEL" --color B60205 --description "Opened by data-watch when published data is stale or carries warnings" --force > /dev/null
+          open=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          if [ -n "$(printf '%s' "$PROBLEMS" | tr -d '[:space:]')" ]; then
+            body=$(printf 'A verificação automática encontrou problemas nos dados publicados em %s:\n\n%s\n\nProcedimento: consulte o último build de produção na Vercel e as execuções do workflow `refresh-data`, conforme `docs/operations.md`.\n\nExecução: %s\n' "$SITE" "$PROBLEMS" "$run_url")
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "$body"
+              echo "Issue #$open updated."
+            else
+              gh issue create --title "Dados publicados desatualizados ou com aviso" --label "$LABEL" --body "$body"
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "A coleta publicada voltou a estar em dia e sem avisos. Execução: $run_url"
+            echo "Issue #$open closed."
+          else
+            echo "Data is current; no issue open."
+          fi

@@ -1,0 +1,199 @@
+.facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 46rem) {
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+.fact {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.38;
+}
+@media (min-width: 46rem) {
+  .fact {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+    padding: 1.15rem 1.2rem;
+    align-content: start;
+  }
+}
+.fact strong {
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+@media (min-width: 46rem) {
+  .fact strong {
+    font-size: 2.25rem;
+  }
+}
+.fact strong a {
+  text-decoration: none;
+}
+.fact span a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--track);
+}
+.segmented button {
+  border: 0;
+  background: transparent;
+  min-height: 2.1rem;
+  padding: 0.3rem 1.1rem;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--green);
+  box-shadow: var(--shadow-sm);
+  font-weight: 650;
+}
+.panel-grid {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+@media (min-width: 60rem) {
+  .panel-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .panel-grid > .panel:first-child {
+    position: sticky;
+    top: 4.5rem;
+  }
+}
+.panel {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+.panel h3 {
+  margin-bottom: 0.5rem;
+}
+.total-large {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.total-large a {
+  font-size: clamp(2.5rem, 2rem + 2.5vw, 3.5rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-decoration: none;
+  align-self: flex-start;
+}
+.months {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  align-items: end;
+  height: 6.5rem;
+  margin-top: 1.25rem;
+}
+.month {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.month .bar {
+  width: 100%;
+  background: var(--bar);
+  border-radius: 4px 4px 0 0;
+}
+a.month:hover .bar,
+.month:focus-visible .bar {
+  background: var(--green);
+}
+.month.empty .bar {
+  background: var(--track);
+}
+.month-labels {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  text-align: center;
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+  margin-top: 0.35rem;
+}
+.composition {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.composition li + li {
+  border-top: 1px solid var(--line);
+}
+.composition a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 1rem;
+  padding: 0.75rem 0;
+  color: var(--ink);
+}
+.composition a:hover {
+  text-decoration: none;
+}
+.composition .label {
+  font-weight: 500;
+}
+.composition .label small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+.composition .num {
+  color: var(--green);
+  font-weight: 600;
+  align-self: start;
+}
+.composition .trail {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+}
+.composition .trail span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--bar);
+}
+.composition a:hover .label {
+  color: var(--green);
+}

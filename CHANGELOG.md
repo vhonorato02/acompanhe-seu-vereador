@@ -1,0 +1,43 @@
+# Histórico de versões
+
+Este arquivo registra as mudanças de cada versão do Acompanhe seu Vereador. O
+projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/): a
+versão principal muda quando um nome de campo, arquivo ou URL pública dos
+dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
+
+## 1.0.0-rc.1 (2026-11-27)
+
+Primeira versão candidata.
+
+### Portal
+
+- Perfis de todos os vereadores em exercício, com o mesmo layout, as mesmas
+  métricas e retratos oficiais nas cores originais.
+- Busca de proposições e normas por texto, tipo, vereador, bairro, assunto e
+  período, com o estado dos filtros na URL.
+- Páginas de bairro, comparação entre vereadores e funil de projeto a lei.
+- Toda contagem leva à lista que a produz, e todo registro leva à página
+  oficial da Câmara.
+- Páginas de metodologia, privacidade, termos de uso e correções.
+- Aplicação web instalável, com funcionamento offline das páginas visitadas.
+- Temas claro, escuro e automático; meta de acessibilidade WCAG 2.2 AA.
+
+### Dados
+
+- Coleta incremental a cada build de produção, com coleta completa pelo menos
+  a cada 30 dias e salvaguardas contra totais implausíveis, mudança de esquema
+  e dados de amostra em produção.
+- Tratamento da verificação anti-robô do servidor da Câmara, com pausas e
+  recusa controlada.
+- Dados abertos em CSV e JSON sob a licença CC BY 4.0, com manifesto, dicionário
+  de campos e guia de citação.
+- Omissão de ementas que expõem dados pessoais sensíveis de particulares.
+
+### Operação e segurança
+
+- Atualização agendada a cada 3 horas quando os dados vencem e monitoramento
+  de frescor três vezes por dia.
+- Cabeçalhos de segurança (CSP, HSTS), validação estrita de entrada, limite de
+  requisições em `/api/busca` e registro de erros sem dados pessoais.
+- Integração contínua com lint, tipos, testes unitários, build e testes de
+  ponta a ponta com axe.

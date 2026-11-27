@@ -1,0 +1,150 @@
+.gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 34rem) {
+  .gallery {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 52rem) {
+  .gallery {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+.portrait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  height: 100%;
+  padding: 0.9rem 0.6rem;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.portrait:hover {
+  border-color: var(--brand);
+  text-decoration: none;
+}
+.portrait-photo {
+  position: relative;
+  width: 100%;
+  max-width: 6.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--fill-2);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line);
+}
+.portrait-photo img {
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+.portrait-name {
+  margin-top: 0.65rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.portrait:hover .portrait-name {
+  color: var(--green);
+}
+.portrait-party {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  margin-top: 0.2rem;
+}
+.rail .portrait {
+  width: 6.25rem;
+  flex: none;
+}
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  background: var(--fill-2);
+  color: var(--ink);
+  flex: none;
+}
+.avatars {
+  display: inline-flex;
+  flex: none;
+}
+.avatars > * + * {
+  margin-left: -0.45rem;
+}
+.avatars .avatar {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+
+.member-cards {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 52rem) {
+  .member-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+}
+.member-card {
+  display: grid;
+  grid-template-columns: 3.75rem 1fr;
+  gap: 0.95rem;
+  align-items: center;
+  padding: 1rem 1.05rem;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.member-card:hover {
+  border-color: var(--brand);
+  text-decoration: none;
+}
+.member-card .photo {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--fill-2);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line);
+}
+.member-card .photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+.member-card .name {
+  display: block;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.member-card:hover .name {
+  color: var(--green);
+}
+.member-card .meta {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  line-height: 1.38;
+  margin-top: 0.1rem;
+}
+.member-card .sparkline {
+  margin-top: 0.45rem;
+}

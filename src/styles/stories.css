@@ -1,0 +1,98 @@
+.story {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 1.35rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+.story + .story {
+  margin-top: 1.25rem;
+}
+.story > .chart {
+  margin-top: 1.25rem;
+}
+.two-columns {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+@media (min-width: 60rem) {
+  .two-columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+}
+.derived-label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.derived-label svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+.prose .derived-label {
+  margin-top: 0.5rem;
+}
+.funnel {
+  margin-top: 1.25rem;
+}
+.funnel-row .labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+}
+.funnel-row .labels a {
+  font-weight: 600;
+}
+.funnel-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--track);
+  margin: 0.6rem 0 0.45rem;
+  overflow: hidden;
+}
+.funnel-bar span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+}
+.partners {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.partners li {
+  border-bottom: 1px solid var(--line);
+}
+.partners a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.partners a:hover .p-name {
+  color: var(--green);
+}
+.partners .p-num {
+  color: var(--green);
+  font-weight: 600;
+}
+.derived-label.before-heading {
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+}
+.derived-label.before-heading + h3 {
+  margin-top: 0.35rem;
+}

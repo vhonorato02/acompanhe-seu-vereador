@@ -1,0 +1,29 @@
+name: Erro nos dados
+description: Algo no portal não bate com o documento oficial da Câmara.
+title: "Erro nos dados: "
+labels: ["correção"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por avisar. Cada aviso é conferido contra o documento oficial.
+
+        **Este aviso é público.** Não escreva CPF, telefone, endereço ou outros dados pessoais. Se o erro envolve você ou outra pessoa citada numa ementa, escreva para pindamonhangaba@osbrasil.org.br em vez de abrir este aviso.
+  - type: input
+    id: page
+    attributes:
+      label: Endereço da página do portal
+      placeholder: https://acompanhe-seu-vereador.vercel.app/vereadores/...
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: O que está errado e o que deveria aparecer
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link do documento oficial (se tiver)
+      placeholder: https://www.pindamonhangaba.sp.leg.br/...

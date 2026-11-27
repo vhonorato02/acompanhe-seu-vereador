@@ -1,0 +1,82 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.35rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip:hover {
+  background: var(--fill);
+  text-decoration: none;
+}
+.chip .count {
+  color: var(--green);
+  font-weight: 600;
+}
+.chip[aria-pressed="true"],
+.chip[aria-current],
+.chip.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--on-green);
+}
+.chip[aria-pressed="true"] .count,
+.chip[aria-current] .count,
+.chip.active .count {
+  color: var(--on-green);
+}
+.chip .avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: -0.45rem;
+}
+.filter-bar,
+.rail,
+.selector,
+.network-buttons {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 0.25rem var(--gutter);
+  list-style: none;
+}
+.rail-compact {
+  margin-bottom: 0.5rem;
+}
+.filter-bar::-webkit-scrollbar,
+.rail::-webkit-scrollbar,
+.selector::-webkit-scrollbar,
+.network-buttons::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 52rem) {
+  .selector,
+  .filter-bar {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.tags.tight {
+  margin-top: 0.25rem;
+}
+.tags:empty {
+  display: none;
+}

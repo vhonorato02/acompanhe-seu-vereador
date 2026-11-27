@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sou citado numa ementa / pedido sobre dados pessoais (LGPD)
+    url: https://acompanhe-seu-vereador.vercel.app/privacidade#direitos
+    about: Não descreva o caso numa issue. Escreva para pindamonhangaba@osbrasil.org.br, como explica a política de privacidade.
+  - name: Falha de segurança
+    url: https://github.com/vhonorato02/acompanhe-seu-vereador/security/policy
+    about: Comunique por e-mail, de forma privada, como explica a política de segurança.
+  - name: Observatório Social do Brasil – Pindamonhangaba
+    url: https://pindamonhangaba.sistemaosb.com.br
+    about: Site institucional, redes e contato do Observatório.

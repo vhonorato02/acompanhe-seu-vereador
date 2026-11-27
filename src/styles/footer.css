@@ -1,0 +1,88 @@
+.note {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: var(--r);
+  padding: 1rem 1.15rem;
+  font-size: 0.9375rem;
+  max-width: none;
+}
+.note strong {
+  font-weight: 600;
+}
+.notice {
+  background: var(--green-tint);
+  border-color: color-mix(in oklab, var(--brand) 40%, var(--line));
+}
+.source {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.source p + p {
+  margin-top: 0.35rem;
+}
+.site-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  padding: 2rem 0 2.25rem;
+}
+.site-footer strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.site-footer a {
+  color: var(--ink-2);
+}
+.site-footer a:hover {
+  color: var(--ink);
+}
+.site-footer .institution {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 40rem) {
+  .site-footer .institution {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 1.5rem;
+  }
+}
+
+.site-footer .logo-osb {
+  display: inline-block;
+  justify-self: start;
+  background: var(--logo-plate);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 0.6rem 0.8rem;
+  line-height: 0;
+}
+.site-footer .logo-osb img {
+  width: 10.5rem;
+  height: auto;
+}
+.site-footer address {
+  font-style: normal;
+  line-height: 1.6;
+  margin-top: 0.6rem;
+}
+.site-footer ul {
+  list-style: none;
+  padding: 1rem 0 0;
+  margin: 1rem 0 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+}
+.site-footer ul a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}

@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.vercel
+data/generated/
+public/dados/
+public/fotos/
+e2e-artifacts/
+.tmp-audit/
+.collection-tmp-*/
