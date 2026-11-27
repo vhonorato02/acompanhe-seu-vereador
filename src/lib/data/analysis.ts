@@ -55,7 +55,7 @@ export function byMonth(records: readonly LegislativeRecord[], list: string[]): 
   const idx = new Map(list.map((m, i) => [m, i]));
   const out = list.map((month) => ({ month, total: 0, byGroup: emptyGroup() }));
   for (const r of records) {
-    const i = idx.get(r.data.slice(0, 7));
+    const i = idx.get(r.publishedAt.slice(0, 7));
     if (i === undefined) continue;
     const target = out[i];
     if (!target) continue;

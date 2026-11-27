@@ -1,38 +1,38 @@
-.esqueleto-grade {
+.skeleton-grid {
   display: grid;
   gap: 1rem;
 }
-.esqueleto-bloco {
+.skeleton-block {
   height: 7.5rem;
   border-radius: var(--r);
   border: 1px solid var(--line);
   background: var(--surface);
 }
-.esqueleto-bloco.alto {
+.skeleton-block.tall {
   height: 12rem;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rosto,
-  .cartao-v,
+  .portrait,
+  .member-card,
   .kpi-card,
-  .botao,
-  .botao-pill,
+  .button,
+  .button-pill,
   .chip,
   .tabbar a,
   .tabbar-btn {
     transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
   }
-  .rosto:active,
-  .cartao-v:active,
+  .portrait:active,
+  .member-card:active,
   .kpi-card:active,
-  .botao:active,
-  .botao-pill:active,
+  .button:active,
+  .button-pill:active,
   .chip:active,
   .tabbar a:active,
   .tabbar-btn:active {
     transform: scale(0.98);
   }
-  .esqueleto-bloco {
+  .skeleton-block {
     animation: pulso-suave 1.3s ease-in-out infinite alternate;
   }
   @keyframes pulso-suave {
@@ -69,28 +69,28 @@
 
 
 @media (forced-colors: active) {
-  .barra,
-  .b-valor,
-  .col-pilha .seg,
-  .proporcao span,
-  .composicao .trilha span,
-  .funil-barra span,
-  .faisca span {
+  .bar,
+  .b-value,
+  .col-stack .seg,
+  .ratio span,
+  .composition .trail span,
+  .funnel-bar span,
+  .sparkline span {
     forced-color-adjust: none;
     background: CanvasText !important;
     box-shadow: inset 0 0 0 1px Canvas;
   }
-  .b-trilha,
-  .composicao .trilha,
-  .funil-barra,
-  .mes.vazio .barra {
+  .b-track,
+  .composition .trail,
+  .funnel-bar,
+  .month.empty .bar {
     border: 1px solid CanvasText;
   }
   .chip[aria-pressed="true"],
   .chip[aria-current],
-  .chip.ativo,
-  .segmentos button[aria-pressed="true"],
-  .tema-opcao[aria-pressed="true"] {
+  .chip.active,
+  .segmented button[aria-pressed="true"],
+  .theme-option[aria-pressed="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
@@ -120,12 +120,12 @@
   .topbar,
   .tabbar,
   dialog.sheet,
-  .acoes-pagina,
+  .page-actions,
   .skip,
-  .busca,
-  details.mais-filtros,
-  .seletor,
-  .rede-botoes {
+  .search,
+  details.more-filters,
+  .selector,
+  .network-buttons {
     display: none !important;
   }
   body {
@@ -133,11 +133,11 @@
     background: var(--bg);
     color: var(--ink);
   }
-  .banda {
+  .band {
     margin-inline: 0;
     padding-block: 1.5rem;
   }
-  .banda > * {
+  .band > * {
     padding-inline: 0;
   }
 }

@@ -35,15 +35,11 @@ export interface CouncilApi {
 }
 
 export interface CollectionOptions {
-
   root: string;
-
   client?: CouncilApi;
   production: boolean;
-
   full?: boolean;
   downloadPhoto?: (url: string) => Promise<Buffer>;
-
   lastPublished?: () => Promise<{ proposals: number; measures: number } | null>;
   now?: () => Date;
   log?: (msg: string) => void;
@@ -52,7 +48,7 @@ export interface CollectionOptions {
 
 const cacheEntrySchema = z.object({ items: z.record(z.string(), proposalSchema) });
 const cacheSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   completedAt: z.string().nullable(),
   proposals: z.record(z.string(), cacheEntrySchema),
   measures: z.record(z.string(), cacheEntrySchema),
@@ -61,14 +57,13 @@ type Cache = z.infer<typeof cacheSchema>;
 type CacheEntry = z.infer<typeof cacheEntrySchema>;
 
 function paths(root: string) {
-
   const cacheDir = path.join(root, ".next/cache/acompanhe");
   return {
     dataset: path.join(root, "data/generated/dataset.json"),
     data: path.join(root, "public/dados"),
     photos: path.join(root, "public/fotos"),
     cacheDir,
-    cache: path.join(cacheDir, "coleta.json"),
+    cache: path.join(cacheDir, "collection.json"),
     fixture: path.join(root, "fixtures/camara-amostra.json"),
   };
 }
@@ -86,12 +81,12 @@ function daysAgo(iso: string, days: number): string {
 
 export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
   const now = o.now ?? (() => new Date());
-  const log = o.log ?? ((m: string) => console.log(`[coleta] ${m}`));
+  const log = o.log ?? ((m: string) => console.log(`[collect] ${m}`));
   const pause = o.pause ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const p = paths(o.root);
   const start = now().getTime();
   const warnings: string[] = [];
-  const output = new StagedFiles(path.join(o.root, `.coleta-tmp-${process.pid}-${start}`));
+  const output = new StagedFiles(path.join(o.root, `.collection-tmp-${process.pid}-${start}`));
 
   try {
     let apiMembers: CouncilMemberResponse[];
@@ -104,8 +99,8 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
     const photos = new Map<string, string | null>();
 
     if (!o.client) {
-      if (o.production) throw new CollectionError("CAMARA_API_TOKEN ausente no ambiente de produção.", "vazio");
-      log("Sem CAMARA_API_TOKEN: usando a amostra real em fixtures/ (só para desenvolvimento).");
+      if (o.production) throw new CollectionError("CAMARA_API_TOKEN is not set in the production environment.", "empty");
+      log("CAMARA_API_TOKEN is not set: using the recorded sample in fixtures/ (development only).");
       const fx = JSON.parse(await readFile(p.fixture, "utf8")) as {
         vereadores: unknown;
         proposicoes_tipos: unknown;
@@ -114,11 +109,11 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
         legislacoes: Record<string, unknown>;
       };
       apiMembers = membersResponse.parse(fx.vereadores);
-      proposalTypes = typesOf(fx.proposicoes_tipos, "proposicao");
-      measureTypes = typesOf(fx.legislacoes_tipos, "norma").filter((t) => LEGISLATION_TYPES.includes(t.contract));
+      proposalTypes = typesOf(fx.proposicoes_tipos, "proposal");
+      measureTypes = typesOf(fx.legislacoes_tipos, "measure").filter((t) => LEGISLATION_TYPES.includes(t.contract));
       proposalsByType = Object.fromEntries(Object.entries(fx.proposicoes).map(([k, v]) => [k, proposalsResponse.parse(v).filter(inScope)]));
       measuresByType = Object.fromEntries(Object.entries(fx.legislacoes).map(([k, v]) => [k, proposalsResponse.parse(v).filter(inScope)]));
-      mode = "amostra";
+      mode = "sample";
       warnings.push("Dados de amostra: build sem token. Não usar em produção.");
     } else {
       const client = o.client;
@@ -128,23 +123,23 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
         cache.completedAt !== null &&
         now().getTime() - Date.parse(cache.completedAt) < FULL_REFRESH_DAYS * 86_400_000 &&
         !o.full;
-      mode = incremental ? "incremental" : "completo";
-      log(`Modo ${mode}${cache?.completedAt ? ` (última coleta completa: ${cache.completedAt})` : ""}.`);
+      mode = incremental ? "incremental" : "full";
+      log(`Mode ${mode}${cache?.completedAt ? ` (last full collection: ${cache.completedAt})` : ""}.`);
 
       const rawMembers = await client.get("vereadores");
-      const extras = unknownKeys("vereador", rawMembers);
+      const extras = unknownKeys("member", rawMembers);
       if (extras.length) warnings.push(`vereadores: campos novos na API: ${extras.join(", ")}`);
       const parsedMembers = membersResponse.safeParse(rawMembers);
-      if (!parsedMembers.success) throw new CollectionError("Formato inesperado em vereadores", "formato");
+      if (!parsedMembers.success) throw new CollectionError("Unexpected response shape for vereadores", "format");
       apiMembers = parsedMembers.data;
       if (apiMembers.length < 9 || apiMembers.length > 21) {
-        throw new CollectionError(`${apiMembers.length} vereadores em exercício: fora do plausível`, "plausibilidade");
+        throw new CollectionError(`${apiMembers.length} sitting council members is outside the plausible range`, "plausibility");
       }
-      proposalTypes = typesOf(await client.get("proposicoes_tipos"), "proposicao");
-      measureTypes = typesOf(await client.get("legislacoes_tipos"), "norma").filter((t) => LEGISLATION_TYPES.includes(t.contract));
+      proposalTypes = typesOf(await client.get("proposicoes_tipos"), "proposal");
+      measureTypes = typesOf(await client.get("legislacoes_tipos"), "measure").filter((t) => LEGISLATION_TYPES.includes(t.contract));
 
       const nextCache: Cache = {
-        version: 1,
+        version: 2,
         completedAt: incremental ? (cache?.completedAt ?? null) : now().toISOString(),
         proposals: {},
         measures: {},
@@ -159,7 +154,7 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
 
       for (const v of apiMembers) {
         const slug = toMember(v, null).slug;
-        photos.set(slug, await fetchPhoto(v, slug, { ...p, output, download: o.downloadPhoto, pause, warnings, now }));
+        photos.set(slug, await fetchPhoto(v, slug, { ...p, output, download: o.downloadPhoto, pause, warnings, now, log }));
       }
     }
 
@@ -168,7 +163,7 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
       .map((v) => ({ ...v, photo: photos.get(v.slug) ?? null }))
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     if (new Set(members.map((v) => v.slug)).size !== members.length) {
-      throw new CollectionError("Dois vereadores geraram o mesmo endereço (slug).", "formato");
+      throw new CollectionError("Two council members produced the same slug.", "format");
     }
     const map = memberMap(members);
     const proposals: LegislativeRecord[] = Object.entries(proposalsByType)
@@ -177,15 +172,15 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
     const measures: EnactedMeasure[] = Object.entries(measuresByType)
       .flatMap(([type, items]) => items.map((it) => toEnactedMeasure(it, type, members)))
       .sort(stableOrder);
-    if (proposals.length === 0) throw new CollectionError("Nenhuma proposição no escopo: coletor quebrado.", "plausibilidade");
+    if (proposals.length === 0) throw new CollectionError("No proposals in scope; the collector is broken.", "plausibility");
 
-    if (mode !== "amostra" && o.lastPublished) {
+    if (mode !== "sample" && o.lastPublished) {
       const before = await o.lastPublished().catch(() => null);
-      if (before === null) throw new CollectionError("Cannot verify totals against the published manifest.", "plausibilidade");
+      if (before === null) throw new CollectionError("Cannot verify totals against the published manifest.", "plausibility");
       else {
-        for (const [name, current, previous] of [["proposições", proposals.length, before.proposals], ["normas", measures.length, before.measures]] as const) {
+        for (const [name, current, previous] of [["proposals", proposals.length, before.proposals], ["measures", measures.length, before.measures]] as const) {
           if (previous > 20 && current < previous * (1 - MAX_DROP)) {
-            throw new CollectionError(`${current} ${name} agora contra ${previous} na última publicação: queda brusca = coletor quebrado.`, "plausibilidade");
+            throw new CollectionError(`${current} ${name} now against ${previous} in the last publication; a sudden drop means the collector is broken.`, "plausibility");
           }
         }
       }
@@ -196,15 +191,13 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
         warnings.push(`${v.name} não tem nenhuma proposição ligada ao nome. Possível troca de nome parlamentar: revisar src/lib/content/aliases.ts.`);
       }
     }
-    const withoutYear = proposals.filter((r) => r.year === null).length;
-    if (withoutYear > 0) warnings.push(`${withoutYear} proposições sem número/ano reconhecível no título.`);
     const tomorrow = new Date(now().getTime() + 86_400_000).toISOString().slice(0, 10);
-    const future = [...proposals, ...measures].filter((r) => r.data.slice(0, 10) > tomorrow).length;
+    const future = [...proposals, ...measures].filter((r) => r.publishedAt.slice(0, 10) > tomorrow).length;
     if (future > 0) warnings.push(`${future} registros com data de publicação no futuro: conferir na fonte.`);
 
     const types: RecordType[] = [
-      ...proposalTypes.map((t) => ({ contract: t.contract, title: t.titulo, group: "proposicao" as const })),
-      ...measureTypes.map((t) => ({ contract: t.contract, title: t.titulo, group: "norma" as const })),
+      ...proposalTypes.map((t) => ({ contract: t.contract, title: t.titulo, group: "proposal" as const })),
+      ...measureTypes.map((t) => ({ contract: t.contract, title: t.titulo, group: "measure" as const })),
     ];
     const dataset: Dataset = {
       source: {
@@ -224,8 +217,8 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
     await output.write(p.dataset, JSON.stringify(dataset));
     await writeExports(output, p.data, dataset);
     await output.publish();
-    for (const a of warnings) log(`aviso: ${a}`);
-    log(`${proposals.length} proposições, ${measures.length} normas, ${members.length} vereadores; ${requests} requisições em ${Math.round(dataset.run.durationMs / 1000)} s.`);
+    for (const a of warnings) log(`warning: ${a}`);
+    log(`${proposals.length} proposals, ${measures.length} measures, ${members.length} members; ${requests} requests in ${Math.round(dataset.run.durationMs / 1000)} s.`);
     return dataset;
   } catch (e) {
     await output.discard();
@@ -234,7 +227,7 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
 }
 
 function stableOrder(a: LegislativeRecord, b: LegislativeRecord): number {
-  return b.data.localeCompare(a.data) || a.type.localeCompare(b.type) || Number(b.id) - Number(a.id);
+  return b.publishedAt.localeCompare(a.publishedAt) || a.type.localeCompare(b.type) || Number(b.id) - Number(a.id);
 }
 
 async function readCache(file: string, warnings: string[]): Promise<Cache | null> {
@@ -257,8 +250,8 @@ async function readCache(file: string, warnings: string[]): Promise<Cache | null
 
 function typesOf(raw: unknown, group: RecordType["group"]): ApiType[] {
   const parsed = typesResponse.safeParse(raw);
-  if (!parsed.success) throw new CollectionError(`Formato inesperado em tipos (${group})`, "formato");
-  if (parsed.data.length === 0) throw new CollectionError(`Lista de tipos (${group}) vazia`, "plausibilidade");
+  if (!parsed.success) throw new CollectionError(`Unexpected response shape for the ${group} type list`, "format");
+  if (parsed.data.length === 0) throw new CollectionError(`The ${group} type list is empty`, "plausibility");
   return parsed.data;
 }
 
@@ -276,16 +269,16 @@ async function collectType(
 
   for (let pageNumber = 1; pageNumber <= MAX_PAGES; pageNumber++) {
     const raw = await client.get(call, { type: contract, pagina: pageNumber });
-    const extras = unknownKeys("proposicao", raw);
+    const extras = unknownKeys("proposal", raw);
     if (extras.length) warnings.push(`${call}/${contract}: campos novos na API: ${extras.join(", ")}`);
     const parsed = proposalsResponse.safeParse(raw);
     if (!parsed.success) {
-      throw new CollectionError(`Formato inesperado em ${call}/${contract} p.${pageNumber}: ${parsed.error.message.slice(0, 300)}`, "formato");
+      throw new CollectionError(`Unexpected response shape for ${call}/${contract} page ${pageNumber}: ${parsed.error.message.slice(0, 300)}`, "format");
     }
     const page = parsed.data;
     if (page.length === 0) {
       if (pageNumber === 1 && previous && Object.keys(previous.items).length > 0) {
-        throw new CollectionError(`${call}/${contract}: primeira página vazia apesar de registros anteriores`, "plausibilidade");
+        throw new CollectionError(`${call}/${contract}: first page is empty although earlier records exist`, "plausibility");
       }
       break;
     }
@@ -302,21 +295,21 @@ async function collectType(
       if (inScope(item)) items[id] = item;
     }
 
-    if (newOnPage === 0 && page.length >= 5) throw new CollectionError(`${call}/${contract}: página ${pageNumber} só repete registros (paginação em loop).`, "plausibilidade");
+    if (newOnPage === 0 && page.length >= 5) throw new CollectionError(`${call}/${contract}: page ${pageNumber} only repeats records (pagination loop).`, "plausibility");
     if (page.every((it) => it.data.slice(0, 10) < SCOPE_START)) break;
     if (cutoff && page.every((it) => it.data.slice(0, 10) < cutoff)) break;
-    if (pageNumber === MAX_PAGES) throw new CollectionError(`${contract}: limite de páginas atingido`, "plausibilidade");
+    if (pageNumber === MAX_PAGES) throw new CollectionError(`${contract}: page limit reached`, "plausibility");
   }
 
   const before = previous ? Object.keys(previous.items).length : 0;
   const after = Object.keys(items).length;
   if (!incremental && before > 20 && after < before * (1 - MAX_DROP)) {
     throw new CollectionError(
-      `${call}/${contract}: ${after} registros agora contra ${before} na coleta anterior. Queda brusca = coletor quebrado, não "menos proposições".`,
-      "plausibilidade",
+      `${call}/${contract}: ${after} records now against ${before} in the previous collection; a sudden drop means the collector is broken.`,
+      "plausibility",
     );
   }
-  ctx.log(`${call}/${contract}: ${after} registros no escopo (${incremental ? "incremental" : "completo"})`);
+  ctx.log(`${call}/${contract}: ${after} records in scope (${incremental ? "incremental" : "full"})`);
   return { items };
 }
 
@@ -331,6 +324,7 @@ async function fetchPhoto(
     pause: (ms: number) => Promise<void>;
     warnings: string[];
     now: () => Date;
+    log: (msg: string) => void;
   },
 ): Promise<string | null> {
   if (!o.download) return null;
@@ -339,7 +333,7 @@ async function fetchPhoto(
     const ext = (/\.(jpe?g|png|webp)$/i.exec(origin.pathname)?.[1] ?? "jpg").toLowerCase().replace("jpeg", "jpg");
     const name = `${slug}.${ext}`;
     const hash = createHash("sha256").update(origin.href).digest("hex").slice(0, 16);
-    const photoCache = path.join(o.cacheDir, "fotos", `${slug}-${hash}.${ext}`);
+    const photoCache = path.join(o.cacheDir, "photos", `${slug}-${hash}.${ext}`);
     let bytes: Buffer | null = null;
     try {
       const s = await stat(photoCache);
@@ -356,7 +350,8 @@ async function fetchPhoto(
     await o.output.write(path.join(o.photos, name), bytes);
     return `/fotos/${name}`;
   } catch (e) {
-    o.warnings.push(`Foto de ${v.nome} não baixada (${e instanceof Error ? e.message : "erro desconhecido"}); a página mostra só o nome.`);
+    o.log(`photo for ${slug} skipped: ${e instanceof Error ? e.message : String(e)}`);
+    o.warnings.push(`Foto de ${v.nome} indisponível na fonte oficial; a página mostra só o nome.`);
     return null;
   }
 }

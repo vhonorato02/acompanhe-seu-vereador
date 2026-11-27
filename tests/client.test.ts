@@ -21,41 +21,41 @@ function client(responses: Array<{ status: number; body: string; retryAfter?: st
 }
 
 describe("CamaraClient", () => {
-  it("devolve o JSON e envia o token na query", async () => {
+  it("returns the JSON and sends the token in the query", async () => {
     const { c, urls } = client([{ status: 200, body: "[]" }]);
     await expect(c.get("vereadores")).resolves.toEqual([]);
     expect(urls[0]).toContain("call=vereadores");
     expect(urls[0]).toContain("keysoft=SEGREDO");
   });
 
-  it("trata 200 com corpo vazio como erro (é assim que a API responde sem token)", async () => {
+  it("treats a 200 with an empty body as an error (the API answers this way without a token)", async () => {
     const { c } = client([{ status: 200, body: "" }]);
-    await expect(c.get("vereadores")).rejects.toMatchObject({ kind: "vazio" });
+    await expect(c.get("vereadores")).rejects.toMatchObject({ kind: "empty" });
   });
 
-  it("para no desafio anti-robô sem tentar de novo", async () => {
+  it("stops at the anti-bot challenge without retrying", async () => {
     const { c, urls } = client([{ status: 200, body: "<title>Bot Verification</title>" }]);
-    await expect(c.get("vereadores")).rejects.toMatchObject({ kind: "bloqueio" });
+    await expect(c.get("vereadores")).rejects.toMatchObject({ kind: "blocked" });
     expect(urls).toHaveLength(1);
   });
 
-  it("repete só falha de rede e 5xx, com espera crescente", async () => {
+  it("retries only network failures and 5xx, with growing backoff", async () => {
     const { c, urls } = client([new Error("ECONNRESET"), { status: 503, body: "x" }, { status: 200, body: "[1]" }]);
     await expect(c.get("pautas", { page: 1 })).resolves.toEqual([1]);
     expect(urls).toHaveLength(3);
   });
 
-  it("não repete 4xx", async () => {
+  it("does not retry 4xx", async () => {
     const { c, urls } = client([{ status: 403, body: "no" }]);
     await expect(c.get("vereadores")).rejects.toBeInstanceOf(CollectionError);
     expect(urls).toHaveLength(1);
   });
 
-  it("a mensagem de erro não contém o token", async () => {
+  it("the error message does not contain the token", async () => {
     const { c } = client([{ status: 200, body: "" }]);
     await expect(c.get("vereadores")).rejects.toSatisfy((e: unknown) => !String((e as Error).message).includes("SEGREDO"));
   });
-  it("não revela token quando a falha de rede inclui a URL no erro", async () => {
+  it("does not reveal the token when a network failure includes the URL", async () => {
     const { c } = client([
       new Error("fetch https://host/?keysoft=SEGREDO failed"),
       new Error("fetch https://host/?keysoft=SEGREDO failed"),
@@ -66,14 +66,14 @@ describe("CamaraClient", () => {
     );
   });
 
-  it("em 429 espera o Retry-After (com teto) e tenta de novo", async () => {
+  it("on 429 it waits for Retry-After (capped) and retries", async () => {
     const { c, urls, pauses } = client([{ status: 429, body: "", retryAfter: "7" }, { status: 200, body: "[2]" }]);
     await expect(c.get("vereadores")).resolves.toEqual([2]);
     expect(urls).toHaveLength(2);
     expect(pauses).toContain(7000);
   });
 
-  it("Retry-After absurdo é limitado a 60 s; 429 persistente falha", async () => {
+  it("an absurd Retry-After is capped at 60 s; a persistent 429 fails", async () => {
     const { c, pauses } = client([
       { status: 429, body: "", retryAfter: "99999" },
       { status: 429, body: "", retryAfter: "99999" },

@@ -15,14 +15,14 @@ export default function Neighborhoods() {
   const p = panorama();
   return (
     <>
-      <div className="prosa">
+      <div className="prose">
         <h1>O que pediram para o seu bairro</h1>
         <p className="soft">
           Bairros identificados automaticamente no texto das proposições apresentadas desde 2025. Selecione um bairro para consultar
           os assuntos frequentes, a autoria dos pedidos e os documentos oficiais relacionados.
         </p>
         <p>
-          <span className="rotulo-derivado">
+          <span className="derived-label">
             <Icon name="info" size={14} /> A Câmara não classifica por bairro: o sistema identifica menções no texto. Listamos apenas
             bairros com pelo menos {MIN_NEIGHBORHOOD} ocorrências.
           </span>

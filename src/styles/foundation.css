@@ -343,8 +343,8 @@ a:hover {
   text-underline-offset: 0.18em;
 }
 p a,
-.prosa li a,
-.fonte a {
+.prose li a,
+.source a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
@@ -369,8 +369,8 @@ nav,
 button,
 .chip,
 .tabbar,
-.rosto,
-.cartao-v,
+.portrait,
+.member-card,
 .kpi-card {
   -webkit-user-select: none;
   user-select: none;
@@ -438,28 +438,15 @@ main.page {
   font-size: var(--t-body);
   margin-top: 0.5rem;
 }
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  background: var(--green-tint);
-  color: var(--green);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  margin-bottom: 0.85rem;
-}
 
 
-.banda {
+.band {
   background: var(--fill);
   border-block: 1px solid var(--line);
   margin-inline: calc(50% - 50vw);
   padding-block: 2.25rem;
 }
-.banda > * {
+.band > * {
   max-width: var(--page);
   margin-inline: auto;
   padding-inline: var(--gutter);

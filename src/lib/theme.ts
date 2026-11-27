@@ -1,6 +1,6 @@
 export type ThemeMode = "system" | "light" | "dark";
 
-export const THEME_KEY = "asv-tema";
+export const THEME_KEY = "asv-theme";
 export const LIGHT_THEME_COLOR = "#f6f7f3";
 export const DARK_THEME_COLOR = "#0b0e0a";
 
@@ -21,7 +21,7 @@ export function systemDarkMode(): boolean {
 export function syncThemeMetadata(mode: ThemeMode): void {
   document.documentElement.dataset.theme = mode;
 
-  const existing = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-tema-manual="1"]');
+  const existing = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-theme-manual="1"]');
   if (mode === "system") {
     existing?.remove();
     return;
@@ -35,7 +35,7 @@ export function syncThemeMetadata(mode: ThemeMode): void {
 
   const meta = document.createElement("meta");
   meta.name = "theme-color";
-  meta.dataset.temaManual = "1";
+  meta.dataset.themeManual = "1";
   meta.content = color;
   document.head.appendChild(meta);
 }

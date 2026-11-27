@@ -21,7 +21,7 @@ export default async function Proposals({
       base="/proposicoes"
       title="Buscar proposições"
       records={d.proposals}
-      group="proposicao"
+      group="proposal"
       searchParams={await searchParams}
       intro={
         <p className="soft">

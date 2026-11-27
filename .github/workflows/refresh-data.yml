@@ -1,0 +1,119 @@
+name: refresh-data
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+env:
+  SITE: https://acompanhe-seu-vereador.vercel.app
+  HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+  MIN_AGE_H: "11"
+  RETRY_INTERVAL_H: "3"
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      due: ${{ steps.decision.outputs.due }}
+    steps:
+      - name: Is a refresh due?
+        id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "Manual dispatch: refreshing now."; echo "due=1" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          now=$(date -u +%s)
+          collected=$(curl -sS -m 30 -A "refresh-data (+https://github.com/${GITHUB_REPOSITORY})" "$SITE/dados/manifesto.json" | jq -r '.execucao.coletadoEm // empty' 2>/dev/null || true)
+          last=""
+          for id in $(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/refresh-data.yml/runs?per_page=12" --jq ".workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | .id" 2>/dev/null || true); do
+            last=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$id/jobs" --jq '.jobs[] | select(.name == "trigger" and .conclusion != "skipped" and .started_at != null) | .started_at' 2>/dev/null | head -1 || true)
+            [ -n "$last" ] && break
+          done
+          if [ -n "$last" ]; then since_last_min=$(( (now - $(date -u -d "$last" +%s)) / 60 )); else since_last_min=999999; fi
+          if [ -n "$collected" ]; then
+            age_min=$(( (now - $(date -u -d "$collected" +%s)) / 60 ))
+          else
+            echo "::warning::Manifest unreadable; deciding by the time since the last trigger."
+            age_min=$since_last_min
+          fi
+          echo "Published collection is $((age_min / 60)) h $((age_min % 60)) min old; last trigger $((since_last_min / 60)) h ago."
+          if [ "$age_min" -ge $(( MIN_AGE_H * 60 )) ] && [ "$since_last_min" -ge $(( RETRY_INTERVAL_H * 60 )) ]; then
+            echo "due=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to do this hour."; echo "due=0" >> "$GITHUB_OUTPUT"
+          fi
+
+  trigger:
+    needs: decide
+    if: needs.decide.outputs.due == '1'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Read the published collection timestamp
+        id: before
+        run: |
+          collected=$(curl -sS -m 30 -A "refresh-data (+https://github.com/${GITHUB_REPOSITORY})" "$SITE/dados/manifesto.json" | jq -r '.execucao.coletadoEm // empty' 2>/dev/null || true)
+          echo "collected=${collected}" >> "$GITHUB_OUTPUT"
+          echo "Published collection before trigger: ${collected:-unknown}"
+
+      - name: Trigger with the deploy hook
+        id: hook
+        if: env.HOOK != ''
+        run: |
+          curl -fsS -m 30 -X POST "$HOOK" > /dev/null
+          echo "used=1" >> "$GITHUB_OUTPUT"
+          echo "Deploy hook called."
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.hook.outputs.used != '1'
+        with:
+          ref: main
+
+      - name: Trigger with a one-line commit (no deploy hook configured)
+        if: steps.hook.outputs.used != '1'
+        run: |
+          git config user.name "José Victor Honorato"
+          git config user.email "33707633+vhonorato02@users.noreply.github.com"
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/scheduled-refresh
+          git add .github/scheduled-refresh
+          git commit -m "chore(data): scheduled refresh $(date -u +%Y-%m-%dT%H:%MZ)" \
+            -m "Starts a Vercel production build so the collector fetches what the Câmara published since the last run."
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main
+          done
+          echo "Could not push the refresh commit."; exit 1
+
+      - name: Wait for the new collection to be published
+        env:
+          BEFORE: ${{ steps.before.outputs.collected }}
+        run: |
+          for i in $(seq 1 11); do
+            sleep 180
+            manifest=$(curl -sS -m 30 -A "refresh-data (+https://github.com/${GITHUB_REPOSITORY})" "$SITE/dados/manifesto.json" || true)
+            current=$(printf '%s' "$manifest" | jq -r '.execucao.coletadoEm // empty' 2>/dev/null || true)
+            if [ -n "$current" ] && [ "$current" != "$BEFORE" ]; then
+              echo "New collection published: $current (before: ${BEFORE:-unknown})"
+              printf '%s' "$manifest" | jq '{coletadoEm: .execucao.coletadoEm, modo: .execucao.modo, requisicoes: .execucao.requisicoes, avisos: .execucao.avisos, totais}'
+              exit 0
+            fi
+            echo "Not yet ($i/11)..."
+          done
+          echo "::error::The published collection did not change within 33 minutes. The build may have failed; Vercel keeps serving the previous deployment. Check the Vercel dashboard."
+          exit 1

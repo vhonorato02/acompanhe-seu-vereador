@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const THEME_BOOT_SCRIPT = `try{var t=localStorage.getItem("asv-tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;var c=document.createElement("meta");c.name="theme-color";c.dataset.temaManual="1";c.content=t==="dark"?"#0b0e0a":"#f6f7f3";document.head.appendChild(c);}}catch(e){void e;}`;
+const THEME_BOOT_SCRIPT = `try{var t=localStorage.getItem("asv-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;var c=document.createElement("meta");c.name="theme-color";c.dataset.themeManual="1";c.content=t==="dark"?"#0b0e0a":"#f6f7f3";document.head.appendChild(c);}}catch(e){void e;}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -55,15 +55,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <RegisterServiceWorker />
         <JsonLd data={[organizationLd(), websiteLd()]} />
-        <footer className="rodape">
+        <footer className="site-footer">
           <div className="page">
-            <div className="instituicao">
+            <div className="institution">
               <a className="logo-osb" href={SITE.osb.site} aria-label={`${SITE.organization} (site do Observatório)`}>
                 <img src="/marca/logo-osb.png" alt="" width={672} height={246} />
               </a>
               <div>
                 <p>
-                  <strong>{SITE.name}</strong> é uma iniciativa do {SITE.organization}, associação civil apartidária dedicada a {SITE.mission}.
+                  <strong>{SITE.name}</strong> é uma iniciativa do {SITE.organization}, associação civil sem fins lucrativos e apartidária.
                   Não substitui o site oficial da Câmara Municipal; os registros originais ficam em{" "}
                   <a href="https://www.pindamonhangaba.sp.leg.br">pindamonhangaba.sp.leg.br</a>.
                 </p>

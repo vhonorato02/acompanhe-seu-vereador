@@ -1,4 +1,4 @@
-.nota {
+.note {
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -7,53 +7,53 @@
   font-size: 0.9375rem;
   max-width: none;
 }
-.nota strong {
+.note strong {
   font-weight: 600;
 }
-.aviso {
+.notice {
   background: var(--green-tint);
   border-color: color-mix(in oklab, var(--brand) 40%, var(--line));
 }
-.fonte {
+.source {
   margin-top: 2.5rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
   font-size: var(--t-small);
   color: var(--ink-2);
 }
-.fonte p + p {
+.source p + p {
   margin-top: 0.35rem;
 }
-.rodape {
+.site-footer {
   background: var(--surface);
   border-top: 1px solid var(--line);
   color: var(--ink-2);
   font-size: 0.8125rem;
   padding: 2rem 0 2.25rem;
 }
-.rodape strong {
+.site-footer strong {
   color: var(--ink);
   font-weight: 600;
 }
-.rodape a {
+.site-footer a {
   color: var(--ink-2);
 }
-.rodape a:hover {
+.site-footer a:hover {
   color: var(--ink);
 }
-.rodape .instituicao {
+.site-footer .institution {
   display: grid;
   gap: 1rem;
 }
 @media (min-width: 40rem) {
-  .rodape .instituicao {
+  .site-footer .institution {
     grid-template-columns: auto 1fr;
     align-items: start;
     gap: 1.5rem;
   }
 }
 
-.rodape .logo-osb {
+.site-footer .logo-osb {
   display: inline-block;
   justify-self: start;
   background: var(--logo-plate);
@@ -62,16 +62,16 @@
   padding: 0.6rem 0.8rem;
   line-height: 0;
 }
-.rodape .logo-osb img {
+.site-footer .logo-osb img {
   width: 10.5rem;
   height: auto;
 }
-.rodape address {
+.site-footer address {
   font-style: normal;
   line-height: 1.6;
   margin-top: 0.6rem;
 }
-.rodape ul {
+.site-footer ul {
   list-style: none;
   padding: 1rem 0 0;
   margin: 1rem 0 0;
@@ -80,7 +80,7 @@
   flex-wrap: wrap;
   gap: 0.35rem 1.25rem;
 }
-.rodape ul a {
+.site-footer ul a {
   text-decoration: none;
   display: inline-flex;
   align-items: center;

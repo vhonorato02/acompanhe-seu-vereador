@@ -5,28 +5,28 @@ import { citedAuthor, officialId, memberMap, parseNumberAndYear, slugify, toLegi
 
 const members = membersResponse.parse(fixture.vereadores).map((v) => toMember(v, null));
 
-describe("derivações", () => {
-  it("extrai número e ano do título oficial", () => {
+describe("derivations", () => {
+  it("extracts number and year from the official title", () => {
     expect(parseNumberAndYear("REQUERIMENTO N.º 2490/2026")).toEqual({ number: 2490, year: 2026 });
     expect(parseNumberAndYear("INDICAÇÃO DE PROJETO DE LEI N.º 001/2009")).toEqual({ number: 1, year: 2009 });
     expect(parseNumberAndYear("LEI ORDINÁRIA N.º 7.197/2026")).toEqual({ number: 7197, year: 2026 });
     expect(parseNumberAndYear("Pauta da 38ª Sessão")).toEqual({ number: null, year: null });
   });
 
-  it("extrai o id do link oficial", () => {
+  it("extracts the id from the official link", () => {
     expect(officialId("https://www.pindamonhangaba.sp.leg.br/proposicoes/0/0/0/0/154351#pesquisa")).toBe("154351");
   });
 
-  it("gera slugs estáveis e sem acento", () => {
+  it("produces stable, accent-free slugs", () => {
     expect(slugify("Carlos Moura - Magrão")).toBe("carlos-moura-magrao");
     expect(slugify("Rogério Ramos")).toBe("rogerio-ramos");
   });
 
-  it("todos os vereadores da amostra têm slug único", () => {
+  it("every council member in the sample has a unique slug", () => {
     expect(new Set(members.map((v) => v.slug)).size).toBe(members.length);
   });
 
-  it("separa coautores por ';' e liga aos vereadores em exercício", () => {
+  it("splits coauthors on ';' and links them to sitting council members", () => {
     const map = memberMap(members);
     const r = toLegislativeRecord(
       {
@@ -44,7 +44,7 @@ describe("derivações", () => {
     expect(r.link).not.toContain("#");
   });
 
-  it("não liga autores que não são vereadores em exercício", () => {
+  it("does not link authors who are not sitting council members", () => {
     const r = toLegislativeRecord(
       { data: "2026-10-22 15:51:38", titulo: "PROJETO DE LEI ORDINÁRIA N.º 242/2026", ementa: "", autoria: "Poder Executivo", link: "https://x.leg.br/p/242" },
       "Projetos-de-Lei-Ordinaria",
@@ -54,14 +54,14 @@ describe("derivações", () => {
     expect(r.memberAuthors).toEqual([]);
   });
 
-  it("encontra a autoria citada na ementa de uma lei (informação derivada)", () => {
+  it("finds the authorship cited in a law summary (derived information)", () => {
     const summary =
       "INSTITUI A POLÍTICA MUNICIPAL DE TRANSPARÊNCIA... (Projeto de Lei n° 148/2026, de autoria do Vereador Professor Felipe Guimarães).";
     expect(citedAuthor(summary, members)).toEqual(["professor-felipe-guimaraes"]);
     expect(citedAuthor("Dispõe sobre crédito suplementar.", members)).toEqual([]);
   });
 
-  it("todas as proposições reais da amostra passam pelo schema e viram registros", () => {
+  it("every real proposal in the sample passes the schema and becomes a record", () => {
     const map = memberMap(members);
     for (const [type, items] of Object.entries(fixture.proposicoes)) {
       for (const p of proposalsResponse.parse(items)) {
@@ -73,8 +73,8 @@ describe("derivações", () => {
   });
 });
 
-describe("apelidos", () => {
-  it("liga um nome antigo ao vereador em exercício", () => {
+describe("aliases", () => {
+  it("links a former name to the sitting council member", () => {
     const map = memberMap(members);
     const r = toLegislativeRecord(
       { data: "2025-03-01 10:00:00", titulo: "MOÇÃO N.º 3/2025", ementa: "x", autoria: "Norbertinho; Rogério Ramos", link: "https://x/9" },
@@ -85,8 +85,8 @@ describe("apelidos", () => {
   });
 });
 
-describe("entidades HTML vindas da API", () => {
-  it("converte &quot; e &#39; em caracteres na ementa, no título e na autoria", () => {
+describe("HTML entities from the API", () => {
+  it("decodes &quot; and &#39; in the summary, title and authorship", () => {
     const r = toLegislativeRecord(
       {
         data: "2026-05-01 10:00:00",
@@ -101,7 +101,7 @@ describe("entidades HTML vindas da API", () => {
     expect(r.summary).toBe("Institui o programa \"Farmácia Pet Solidária\" e o 'Dia D' & outros");
   });
 
-  it("não interpreta marcação: só troca entidades conhecidas", () => {
+  it("does not interpret markup: only known entities are replaced", () => {
     expect(
       toLegislativeRecord(
         { data: "2026-05-01 10:00:00", titulo: "X N.º 1/2026", ementa: "a &lt;b&gt; &#x41; &foo;", autoria: "", link: "https://www.pindamonhangaba.sp.leg.br/proposicoes/0/0/0/0/8" },

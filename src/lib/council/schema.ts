@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { councilOrigin } from "./origin";
 
-const officialUrl = z.string().url().refine((url) => councilOrigin(url) !== null, "Link externo à origem oficial");
+const officialUrl = z.string().url().refine((url) => councilOrigin(url) !== null, "Link outside the official council origin");
 
 export const apiMember = z.object({
   nome: z.string().min(1),
@@ -33,7 +33,7 @@ export type CouncilMemberResponse = z.infer<typeof apiMember>;
 export type ApiType = z.infer<typeof typeSchema>;
 export type ApiProposal = z.infer<typeof proposalSchema>;
 
-export const KNOWN_KEYS: Record<string, readonly string[]> = {
+export const KNOWN_KEYS = {
   member: Object.keys(apiMember.shape),
   type: Object.keys(typeSchema.shape),
   proposal: Object.keys(proposalSchema.shape),

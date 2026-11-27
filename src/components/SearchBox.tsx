@@ -6,16 +6,7 @@ import { Feed } from "./Item";
 import { Icon } from "./Icon";
 import { MemberPortrait } from "./MemberPortrait";
 import { n } from "@/lib/format";
-import type { LegislativeRecord, CouncilMember } from "@/lib/data/types";
-
-interface SearchResponse {
-  q: string;
-  total: number;
-  items: LegislativeRecord[];
-  members: CouncilMember[];
-  authors: CouncilMember[];
-  measures: number;
-}
+import type { SearchResponse } from "@/lib/data/search";
 
 export function SearchBox({ initial = "", live = true, label = "Buscar proposições, vereadores ou bairros" }: {
   initial?: string;
@@ -74,12 +65,12 @@ export function SearchBox({ initial = "", live = true, label = "Buscar proposiç
 
   const term = q.trim();
   return (
-    <div className="busca">
+    <div className="search">
       <form action="/buscar" method="get" role="search">
         <label htmlFor={id} className="sr-only">
           {label}
         </label>
-        <div className="busca-campo">
+        <div className="search-field">
           <Icon name="search" />
           <input
             ref={field}
@@ -98,7 +89,7 @@ export function SearchBox({ initial = "", live = true, label = "Buscar proposiç
       </form>
 
       {live && term.length >= 2 && (
-        <div className={`resultados-vivos${loading ? " carregando" : ""}`} aria-live="polite">
+        <div className={`live-results${loading ? " loading" : ""}`} aria-live="polite">
           {loading && <p className="soft" role="status">Buscando…</p>}
           {error && (
             <p className="soft" role="alert">
@@ -108,7 +99,7 @@ export function SearchBox({ initial = "", live = true, label = "Buscar proposiç
           {res && res.q === term && (
             <>
               {res.members.length > 0 && (
-                <ul className="trilho" style={{ marginBottom: "0.5rem" }}>
+                <ul className="rail" style={{ marginBottom: "0.5rem" }}>
                   {res.members.map((v) => (
                     <li key={v.slug}>
                       <MemberPortrait v={v} />
@@ -116,7 +107,7 @@ export function SearchBox({ initial = "", live = true, label = "Buscar proposiç
                   ))}
                 </ul>
               )}
-              <div className="resumo">
+              <div className="summary">
                 <p>
                   <strong>{n(res.total)}</strong> {res.total === 1 ? "proposição encontrada" : "proposições encontradas"}
                   {res.measures > 0 && (

@@ -3,7 +3,6 @@ export interface CouncilMember {
   name: string;
   party: string;
   role: string;
-
   photo: string | null;
   photoSource: string;
   link: string;
@@ -12,36 +11,30 @@ export interface CouncilMember {
 export interface RecordType {
   contract: string;
   title: string;
-  group: "proposicao" | "norma";
+  group: "proposal" | "measure";
 }
 
 export interface LegislativeRecord {
-
   id: string;
   type: string;
   title: string;
   number: number | null;
   year: number | null;
   summary: string;
-
   authorship: string;
-
   authors: string[];
-
   memberAuthors: string[];
-
-  data: string;
+  publishedAt: string;
   link: string;
 }
 
 export interface EnactedMeasure extends LegislativeRecord {
-
   authorshipCitedInSummary: string[];
 }
 
 export interface CollectionRun {
   collectedAt: string;
-  mode: "completo" | "incremental" | "amostra";
+  mode: "full" | "incremental" | "sample";
   requests: number;
   durationMs: number;
   warnings: string[];

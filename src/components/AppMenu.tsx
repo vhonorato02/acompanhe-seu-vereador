@@ -54,10 +54,10 @@ function subscribeOpen(cb: () => void) {
 const getMenuOpen = () => menuOpen;
 const getServerMenuOpen = () => false;
 
-export function MenuButton({ variant }: { variant: "topo" | "aba" }) {
+export function MenuButton({ variant }: { variant: "header" | "tab" }) {
   const isOpen = useSyncExternalStore(subscribeOpen, getMenuOpen, getServerMenuOpen);
 
-  if (variant === "aba") {
+  if (variant === "tab") {
     return (
       <button type="button" className="tabbar-btn" aria-haspopup="dialog" aria-expanded={isOpen} onClick={() => openMenuHandler?.()}>
         <span className="tab-ico">
@@ -243,28 +243,28 @@ export function AppMenuDialog() {
 
   return (
     <dialog ref={dialogRef} className="sheet" aria-labelledby={titleId}>
-      <div className="sheet-alca" aria-hidden="true" />
-      <div className="sheet-topo">
-        <div className="sheet-marca">
+      <div className="sheet-handle" aria-hidden="true" />
+      <div className="sheet-header">
+        <div className="sheet-brand">
           <img src="/marca/emblema.png" alt="" width={28} height={27} />
           <div>
             <h2 id={titleId}>{SITE.name}</h2>
-            <p className="sheet-subtitulo">{`${SITE.city} · ${SITE.organizationShort}`}</p>
+            <p className="sheet-subtitle">{`${SITE.city} · ${SITE.organizationShort}`}</p>
           </div>
         </div>
-        <button type="button" className="sheet-fechar" onClick={closeMenu} aria-label="Fechar menu" autoFocus>
+        <button type="button" className="sheet-close" onClick={closeMenu} aria-label="Fechar menu" autoFocus>
           <Icon name="close" size={20} />
         </button>
       </div>
 
-      <section className="sheet-grupo" aria-label="Aparência">
+      <section className="sheet-group" aria-label="Aparência">
         <h3>Aparência</h3>
-        <div className="tema-grade" role="group" aria-label="Tema visual">
+        <div className="theme-grid" role="group" aria-label="Tema visual">
           {THEME_OPTIONS.map((op) => (
             <button
               key={op.value}
               type="button"
-              className="tema-opcao"
+              className="theme-option"
               aria-pressed={theme === op.value}
               onClick={() => chooseTheme(op.value)}
             >
@@ -273,16 +273,16 @@ export function AppMenuDialog() {
             </button>
           ))}
         </div>
-        <p className="tema-legenda">{themeDescription}</p>
+        <p className="theme-caption">{themeDescription}</p>
       </section>
 
-      <section className="sheet-grupo" aria-label="Explorar">
+      <section className="sheet-group" aria-label="Explorar">
         <h3>Explorar</h3>
-        <ul className="sheet-lista">
+        <ul className="sheet-list">
           {EXPLORE.map((item) => (
             <li key={item.href}>
               <Link href={item.href} onClick={closeMenu}>
-                <span className="sheet-item-esq">
+                <span className="sheet-item-start">
                   <Icon name={item.icon} size={19} />
                   <span>{item.label}</span>
                 </span>
@@ -293,13 +293,13 @@ export function AppMenuDialog() {
         </ul>
       </section>
 
-      <section className="sheet-grupo" aria-label="Transparência e metodologia">
+      <section className="sheet-group" aria-label="Transparência e metodologia">
         <h3>Transparência e metodologia</h3>
-        <ul className="sheet-lista">
+        <ul className="sheet-list">
           {INSTITUTIONAL.map((item) => (
             <li key={item.href}>
               <Link href={item.href} onClick={closeMenu}>
-                <span className="sheet-item-esq">
+                <span className="sheet-item-start">
                   <Icon name={item.icon} size={19} />
                   <span>{item.label}</span>
                 </span>
@@ -310,13 +310,13 @@ export function AppMenuDialog() {
         </ul>
       </section>
 
-      <section className="sheet-grupo" aria-label="Ações do aplicativo">
+      <section className="sheet-group" aria-label="Ações do aplicativo">
         <h3>Aplicativo</h3>
-        <ul className="sheet-lista">
+        <ul className="sheet-list">
           {!installed && (
             <li>
-              <button type="button" className="sheet-acao" onClick={() => void install()}>
-                <span className="sheet-item-esq">
+              <button type="button" className="sheet-action" onClick={() => void install()}>
+                <span className="sheet-item-start">
                   <Icon name="install" size={19} />
                   <span>{canInstall ? "Instalar aplicativo agora" : "Adicionar à tela inicial"}</span>
                 </span>
@@ -325,8 +325,8 @@ export function AppMenuDialog() {
             </li>
           )}
           <li>
-            <button type="button" className="sheet-acao" onClick={() => void share()}>
-              <span className="sheet-item-esq">
+            <button type="button" className="sheet-action" onClick={() => void share()}>
+              <span className="sheet-item-start">
                 <Icon name="share" size={19} />
                 <span>Compartilhar esta página</span>
               </span>
@@ -335,13 +335,13 @@ export function AppMenuDialog() {
           </li>
         </ul>
         {installHelp && (
-          <p className="sheet-nota">
+          <p className="sheet-note">
             <strong>No Android (Chrome ou Edge):</strong> toque no menu do navegador e escolha <em>Instalar aplicativo</em>.{" "}
             <strong>No iPhone (Safari):</strong> toque em <em>Compartilhar</em> e depois em <em>Adicionar à Tela de Início</em>.
           </p>
         )}
         {notice && (
-          <p className="sheet-nota" role="status" aria-live="polite">
+          <p className="sheet-note" role="status" aria-live="polite">
             {notice}
           </p>
         )}

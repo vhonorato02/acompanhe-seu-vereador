@@ -19,23 +19,23 @@ export default function Members() {
   const { d } = p;
   return (
     <>
-      <div className="prosa">
+      <div className="prose">
         <h1>Vereadores em exercício</h1>
         <p className="soft">
           Legislatura 2025–2028, listagem alfabética e sem ranking. As colunas ao lado de cada nome mostram a frequência mensal de
           publicações do mandato na própria escala. <Link href="/comparar">Comparar vereadores</Link>.
         </p>
       </div>
-      <ul className="cartoes-vereador section">
+      <ul className="member-cards section">
         {d.members.map((v) => {
           const theirs = filterRecords(d.proposals, { author: v.slug });
           const topic = byTopic(filterRecords(theirs, { group: "pedidos" }), { author: v.slug, group: "pedidos" })[0];
           return (
             <li key={v.slug}>
-              <Link href={`/vereadores/${v.slug}`} className="cartao-v">
-                <span className="foto">{v.photo && <Image src={v.photo} alt="" width={136} height={136} />}</span>
+              <Link href={`/vereadores/${v.slug}`} className="member-card">
+                <span className="photo">{v.photo && <Image src={v.photo} alt="" width={136} height={136} />}</span>
                 <span>
-                  <span className="nome">{v.name}</span>
+                  <span className="name">{v.name}</span>
                   <span className="meta">
                     {" "}
                     {v.party}
@@ -43,7 +43,7 @@ export default function Members() {
                     {theirs.length === 1 ? "proposição" : "proposições"}
                     {topic ? `, com foco em ${topic.name.toLowerCase()}` : ""}
                   </span>
-                  <Sparkline values={byMonth(theirs, p.listaMeses).map((m) => m.total)} />
+                  <Sparkline values={byMonth(theirs, p.monthList).map((m) => m.total)} />
                 </span>
               </Link>
             </li>

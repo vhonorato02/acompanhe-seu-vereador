@@ -21,16 +21,16 @@ export function NeighborhoodList({ neighborhoods }: { neighborhoods: Array<{ slu
 
   return (
     <>
-      <div className="busca">
-        <label htmlFor="filtro-bairro" className="sr-only">
+      <div className="search">
+        <label htmlFor="neighborhood-filter" className="sr-only">
           Procurar bairro
         </label>
-        <div className="busca-campo">
+        <div className="search-field">
           <Icon name="search" />
-          <input id="filtro-bairro" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o nome do seu bairro" autoComplete="off" maxLength={120} />
+          <input id="neighborhood-filter" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o nome do seu bairro" autoComplete="off" maxLength={120} />
         </div>
       </div>
-      <div className="etiquetas" role="group" aria-label="Ordenar">
+      <div className="tags" role="group" aria-label="Ordenar">
         <button type="button" className="chip" aria-pressed={order === "citacoes"} onClick={() => setOrder("citacoes")}>
           Mais citados
         </button>
@@ -41,21 +41,21 @@ export function NeighborhoodList({ neighborhoods }: { neighborhoods: Array<{ slu
       <p className="soft small" aria-live="polite" style={{ margin: "1rem 0 0.75rem" }}>
         {n(list.length)} {list.length === 1 ? "bairro" : "bairros"}
       </p>
-      <ul className="barras">
+      <ul className="bars">
         {list.map((b) => (
           <li key={b.slug}>
             <Link href={`/bairros/${b.slug}`}>
-              <span className="b-nome">{b.name}</span>
+              <span className="b-name">{b.name}</span>
               <span className="b-num">{n(b.n)}</span>
-              <span className="b-trilha" aria-hidden="true">
-                <span className="b-valor" style={{ width: `${Math.max(1, (b.n / max) * 100)}%` }} />
+              <span className="b-track" aria-hidden="true">
+                <span className="b-value" style={{ width: `${Math.max(1, (b.n / max) * 100)}%` }} />
               </span>
             </Link>
           </li>
         ))}
       </ul>
       {list.length === 0 && (
-        <p className="nota" style={{ marginTop: "1rem" }}>
+        <p className="note" style={{ marginTop: "1rem" }}>
           Nenhum bairro com esse nome aparece pelo menos três vezes. Tente a <Link href={`/proposicoes?q=${encodeURIComponent(q.trim())}`}>busca no texto</Link>.
         </p>
       )}

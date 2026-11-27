@@ -16,14 +16,14 @@ export default function GuidePage() {
   const d = dataset();
   const exists = new Set(d.types.map((t) => t.contract));
   return (
-    <div className="prosa">
+    <div className="prose">
       <h1>Como funciona a Câmara e este portal</h1>
       <p className="lede">
         Quem pede o conserto de uma rua? Quem faz a obra? Veja o papel de cada órgão e aprenda a ler os documentos da Câmara.
       </p>
 
-      <nav className="sumario" aria-label="Nesta página">
-        <p className="sumario-titulo">Nesta página</p>
+      <nav className="toc" aria-label="Nesta página">
+        <p className="toc-title">Nesta página</p>
         <ul>
           <li><a href="#papel">Câmara e Prefeitura</a></li>
           <li><a href="#dicionario">Glossário (inclui API e ementa)</a></li>
@@ -36,17 +36,17 @@ export default function GuidePage() {
       <CouncilGuide />
 
       <h2 id="tipos">Tipos de proposição desta legislatura</h2>
-      <div className="nota">
+      <div className="note">
         <p>
           As sínteses abaixo facilitam a leitura cidadã. As atribuições formais seguem o Regimento Interno da Câmara Municipal e a Lei Orgânica
           de {SITE.city}.
         </p>
       </div>
-      <div className="acordeoes">
+      <div className="accordions">
         {GLOSSARY.filter((g) => exists.has(g.contract)).map((g, idx) => (
-          <details key={g.contract} id={g.contract} className="acordeao" open={idx < 2}>
+          <details key={g.contract} id={g.contract} className="accordion" open={idx < 2}>
             <summary>{`${d.types.find((t) => t.contract === g.contract)?.title ?? g.contract}: ${g.short}`}</summary>
-            <div className="acordeao-corpo">
+            <div className="accordion-body">
               <p>{g.explanation}</p>
               <p>
                 <Link href={listUrl("/proposicoes", { type: g.contract })}>Abrir proposições deste tipo</Link>
@@ -57,7 +57,7 @@ export default function GuidePage() {
       </div>
 
       <h2 id="caminho">Por que predominam requerimentos e indicações</h2>
-      <div className="exemplo">
+      <div className="example">
         <p>
           Pedidos rotineiros de manutenção urbana e solicitações de informação ocorrem diariamente e acumulam grande volume estatístico. Já
           projetos de lei demandam estudo técnico, análise orçamentária e deliberação em plenário. Por essa razão, quantidade absoluta de

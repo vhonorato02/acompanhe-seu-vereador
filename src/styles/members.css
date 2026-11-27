@@ -1,4 +1,4 @@
-.galeria {
+.gallery {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -7,17 +7,17 @@
   gap: 0.75rem;
 }
 @media (min-width: 34rem) {
-  .galeria {
+  .gallery {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (min-width: 52rem) {
-  .galeria {
+  .gallery {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 1rem;
   }
 }
-.rosto {
+.portrait {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -30,11 +30,11 @@
   color: var(--ink);
   box-shadow: var(--shadow-sm);
 }
-.rosto:hover {
+.portrait:hover {
   border-color: var(--brand);
   text-decoration: none;
 }
-.rosto-foto {
+.portrait-photo {
   position: relative;
   width: 100%;
   max-width: 6.25rem;
@@ -44,26 +44,26 @@
   background: var(--fill-2);
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line);
 }
-.rosto-foto img {
+.portrait-photo img {
   object-fit: cover;
   object-position: 50% 15%;
 }
-.rosto-nome {
+.portrait-name {
   margin-top: 0.65rem;
   font-weight: 600;
   font-size: 0.875rem;
   line-height: 1.25;
   letter-spacing: -0.015em;
 }
-.rosto:hover .rosto-nome {
+.portrait:hover .portrait-name {
   color: var(--green);
 }
-.rosto-partido {
+.portrait-party {
   font-size: 0.75rem;
   color: var(--ink-2);
   margin-top: 0.2rem;
 }
-.trilho .rosto {
+.rail .portrait {
   width: 6.25rem;
   flex: none;
 }
@@ -75,19 +75,19 @@
   color: var(--ink);
   flex: none;
 }
-.avatares {
+.avatars {
   display: inline-flex;
   flex: none;
 }
-.avatares > * + * {
+.avatars > * + * {
   margin-left: -0.45rem;
 }
-.avatares .avatar {
+.avatars .avatar {
   box-shadow: 0 0 0 2px var(--surface);
 }
 
 
-.cartoes-vereador {
+.member-cards {
   list-style: none;
   margin: 1.5rem 0 0;
   padding: 0;
@@ -95,12 +95,12 @@
   gap: 0.75rem;
 }
 @media (min-width: 52rem) {
-  .cartoes-vereador {
+  .member-cards {
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
   }
 }
-.cartao-v {
+.member-card {
   display: grid;
   grid-template-columns: 3.75rem 1fr;
   gap: 0.95rem;
@@ -112,11 +112,11 @@
   color: var(--ink);
   box-shadow: var(--shadow-sm);
 }
-.cartao-v:hover {
+.member-card:hover {
   border-color: var(--brand);
   text-decoration: none;
 }
-.cartao-v .foto {
+.member-card .photo {
   width: 3.75rem;
   height: 3.75rem;
   border-radius: 50%;
@@ -124,27 +124,27 @@
   background: var(--fill-2);
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line);
 }
-.cartao-v .foto img {
+.member-card .photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 15%;
 }
-.cartao-v .nome {
+.member-card .name {
   display: block;
   font-weight: 650;
   letter-spacing: -0.015em;
 }
-.cartao-v:hover .nome {
+.member-card:hover .name {
   color: var(--green);
 }
-.cartao-v .meta {
+.member-card .meta {
   display: block;
   font-size: 0.875rem;
   color: var(--ink-2);
   line-height: 1.38;
   margin-top: 0.1rem;
 }
-.cartao-v .faisca {
+.member-card .sparkline {
   margin-top: 0.45rem;
 }

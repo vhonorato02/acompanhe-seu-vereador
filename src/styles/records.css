@@ -14,31 +14,31 @@
 .item {
   padding: 1rem 1.15rem;
 }
-.item-topo {
+.item-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 0.75rem;
 }
-.item-nome {
+.item-name {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
-.item-data {
+.item-date {
   flex: none;
   font-size: var(--t-small);
   color: var(--ink-2);
 }
-.item-ementa {
+.item-summary {
   margin-top: 0.35rem;
   font-size: 0.9375rem;
   line-height: 1.48;
   overflow-wrap: anywhere;
 }
-.item-pe {
+.item-footer {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -46,16 +46,16 @@
   font-size: var(--t-small);
   color: var(--ink-2);
 }
-.item-pe a {
+.item-footer a {
   text-decoration: none;
 }
 
 
-.voltar {
+.back {
   font-size: 0.9375rem;
   font-weight: 500;
 }
-.perfil-hero {
+.profile-hero {
   display: grid;
   grid-template-columns: 5.25rem 1fr;
   gap: 1rem;
@@ -68,13 +68,13 @@
   box-shadow: var(--shadow-sm);
 }
 @media (min-width: 46rem) {
-  .perfil-hero {
+  .profile-hero {
     grid-template-columns: 8rem 1fr;
     gap: 1.75rem;
     padding: 1.5rem 1.75rem;
   }
 }
-.perfil-foto {
+.profile-photo {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -82,28 +82,28 @@
   background: var(--fill-2);
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line);
 }
-.perfil-foto img {
+.profile-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 15%;
 }
-.perfil-foto.sem-foto {
+.profile-photo.no-photo {
   display: grid;
   place-items: center;
   font-size: 1.75rem;
   font-weight: 700;
   color: var(--ink-2);
 }
-.perfil-nome {
+.profile-name {
   font-size: clamp(1.5rem, 1.15rem + 2vw, 2.5rem);
   letter-spacing: -0.03em;
 }
-.perfil-meta {
+.profile-meta {
   margin-top: 0.3rem;
   color: var(--ink-2);
 }
-.perfil-links {
+.profile-links {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -111,7 +111,7 @@
   margin-top: 0.75rem;
   font-size: 0.9375rem;
 }
-.perfil-links a {
+.profile-links a {
   text-decoration: none;
   font-weight: 500;
 }

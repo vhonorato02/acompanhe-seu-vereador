@@ -50,13 +50,13 @@ export function TopBar() {
       <div className={`topbar-app${subpage ? " is-subpage" : ""}`}>
         {subpage && (
           <>
-            <button type="button" className="topbar-voltar" onClick={back} aria-label="Voltar">
+            <button type="button" className="topbar-back" onClick={back} aria-label="Voltar">
               <Icon name="back" size={20} />
             </button>
-            <span className="topbar-titulo">{ctx.title}</span>
+            <span className="topbar-title">{ctx.title}</span>
           </>
         )}
-        <Link href="/" className="marca">
+        <Link href="/" className="brand">
           <img src="/marca/emblema.png" alt="" width={33} height={32} />
           <span>
             {SITE.name}
@@ -64,9 +64,9 @@ export function TopBar() {
           </span>
         </Link>
       </div>
-      <div className="topbar-dir">
+      <div className="topbar-end">
         <TopNavigation />
-        <MenuButton variant="topo" />
+        <MenuButton variant="header" />
       </div>
     </div>
   );
@@ -115,7 +115,7 @@ export function TabBar() {
           </li>
         ))}
         <li>
-          <MenuButton variant="aba" />
+          <MenuButton variant="tab" />
         </li>
       </ul>
     </nav>

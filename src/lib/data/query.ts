@@ -8,32 +8,21 @@ const VALID_RECIPIENTS = new Set<string>([...RECIPIENTS.map((d) => d.slug), "out
 export interface Filters {
   type?: string;
   year?: number;
-
   month?: number;
   author?: string;
-
   coauthor?: string;
   q?: string;
-
   topic?: string;
-
   neighborhood?: string;
-
   group?: string;
-
   pub?: string;
-
   recipient?: string;
-
   joint?: true;
-
   origin?: "vereadores" | "executivo";
-
   law?: true;
 }
 
 export interface QueryContext {
-
   enacted?: ReadonlySet<string>;
 }
 
@@ -55,10 +44,10 @@ export function filterRecords<T extends LegislativeRecord>(records: readonly T[]
   return records.filter((r) => {
     if (f.type && r.type !== f.type) return false;
     if (f.year !== undefined && r.year !== f.year) return false;
-    if (f.month !== undefined && Number(r.data.slice(5, 7)) !== f.month) return false;
+    if (f.month !== undefined && Number(r.publishedAt.slice(5, 7)) !== f.month) return false;
     if (f.author && !r.memberAuthors.includes(f.author)) return false;
     if (f.coauthor && !r.memberAuthors.includes(f.coauthor)) return false;
-    if (f.pub && r.data.slice(0, 7) !== f.pub) return false;
+    if (f.pub && r.publishedAt.slice(0, 7) !== f.pub) return false;
     if (f.joint && r.memberAuthors.length < 2) return false;
     if (f.origin === "vereadores" && r.memberAuthors.length === 0) return false;
     if (f.origin === "executivo" && (r.memberAuthors.length > 0 || !/poder executivo/i.test(r.authorship))) return false;
@@ -85,7 +74,7 @@ export function countBy(records: readonly LegislativeRecord[], f: Filters, ctx: 
 export function sortRecords<T extends LegislativeRecord>(records: readonly T[]): T[] {
   return [...records].sort(
     (a, b) =>
-      b.data.localeCompare(a.data) ||
+      b.publishedAt.localeCompare(a.publishedAt) ||
       (b.number ?? 0) - (a.number ?? 0) ||
       b.id.localeCompare(a.id),
   );
@@ -97,7 +86,7 @@ export function paginate<T>(xs: readonly T[], page: number, pageSize: number) {
   return {
     items: xs.slice((current - 1) * pageSize, current * pageSize),
     page: current,
-    totalPaginas: totalPages,
+    totalPages,
     total: xs.length,
   };
 }

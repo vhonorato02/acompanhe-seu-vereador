@@ -17,29 +17,29 @@
   background: var(--fill);
   text-decoration: none;
 }
-.chip .conta {
+.chip .count {
   color: var(--green);
   font-weight: 600;
 }
 .chip[aria-pressed="true"],
 .chip[aria-current],
-.chip.ativo {
+.chip.active {
   background: var(--green);
   border-color: var(--green);
   color: var(--on-green);
 }
-.chip[aria-pressed="true"] .conta,
-.chip[aria-current] .conta,
-.chip.ativo .conta {
+.chip[aria-pressed="true"] .count,
+.chip[aria-current] .count,
+.chip.active .count {
   color: var(--on-green);
 }
 .chip .avatar {
   margin-left: -0.45rem;
 }
-.filtros-barra,
-.trilho,
-.seletor,
-.rede-botoes {
+.filter-bar,
+.rail,
+.selector,
+.network-buttons {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
@@ -48,27 +48,27 @@
   padding: 0.25rem var(--gutter);
   list-style: none;
 }
-.filtros-barra::-webkit-scrollbar,
-.trilho::-webkit-scrollbar,
-.seletor::-webkit-scrollbar,
-.rede-botoes::-webkit-scrollbar {
+.filter-bar::-webkit-scrollbar,
+.rail::-webkit-scrollbar,
+.selector::-webkit-scrollbar,
+.network-buttons::-webkit-scrollbar {
   display: none;
 }
 @media (min-width: 52rem) {
-  .seletor,
-  .filtros-barra {
+  .selector,
+  .filter-bar {
     flex-wrap: wrap;
     overflow: visible;
     margin-inline: 0;
     padding-inline: 0;
   }
 }
-.etiquetas {
+.tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
-.etiquetas:empty {
+.tags:empty {
   display: none;
 }

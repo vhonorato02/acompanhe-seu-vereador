@@ -13,7 +13,6 @@ export const NEIGHBORHOOD_VARIANTS: ReadonlyArray<{ name: string; variants: read
   { name: "Terra dos Ipês II", variants: ["Terra dos Ipê II"] },
   { name: "Ipê I", variants: ["Ipê 1"] },
   { name: "Marieta Azeredo", variants: ["Marieta Aparecida Azeredo"] },
-
   { name: "Distrito de Moreira César", variants: ["Moreira César", "Distrito de Moreira"] },
 ];
 

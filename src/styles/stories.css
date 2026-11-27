@@ -1,4 +1,4 @@
-.historia {
+.story {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
@@ -6,24 +6,24 @@
   box-shadow: var(--shadow-sm);
   min-width: 0;
 }
-.historia + .historia {
+.story + .story {
   margin-top: 1.25rem;
 }
-.historia > .grafico {
+.story > .chart {
   margin-top: 1.25rem;
 }
-.duas-colunas {
+.two-columns {
   display: grid;
   gap: 1.25rem;
   margin-top: 1.25rem;
 }
 @media (min-width: 60rem) {
-  .duas-colunas {
+  .two-columns {
     grid-template-columns: 1fr 1fr;
     gap: 1.25rem;
   }
 }
-.rotulo-derivado {
+.derived-label {
   display: inline-flex;
   align-items: flex-start;
   gap: 0.35rem;
@@ -32,48 +32,48 @@
   line-height: 1.45;
   color: var(--ink-2);
 }
-.rotulo-derivado svg {
+.derived-label svg {
   flex: none;
   margin-top: 0.2em;
 }
-.prosa .rotulo-derivado {
+.prose .derived-label {
   margin-top: 0.5rem;
 }
-.funil {
+.funnel {
   margin-top: 1.25rem;
 }
-.funil-linha .rotulos {
+.funnel-row .labels {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   align-items: baseline;
 }
-.funil-linha .rotulos a {
+.funnel-row .labels a {
   font-weight: 600;
 }
-.funil-barra {
+.funnel-bar {
   height: 8px;
   border-radius: 999px;
   background: var(--track);
   margin: 0.6rem 0 0.45rem;
   overflow: hidden;
 }
-.funil-barra span {
+.funnel-bar span {
   display: block;
   height: 100%;
   background: var(--green);
   border-radius: 999px;
 }
-.parceiros {
+.partners {
   list-style: none;
   margin: 1rem 0 0;
   padding: 0;
   border-top: 1px solid var(--line);
 }
-.parceiros li {
+.partners li {
   border-bottom: 1px solid var(--line);
 }
-.parceiros a {
+.partners a {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -82,10 +82,10 @@
   color: var(--ink);
   text-decoration: none;
 }
-.parceiros a:hover .p-nome {
+.partners a:hover .p-name {
   color: var(--green);
 }
-.parceiros .p-num {
+.partners .p-num {
   color: var(--green);
   font-weight: 600;
 }

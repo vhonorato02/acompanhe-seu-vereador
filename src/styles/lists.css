@@ -1,4 +1,4 @@
-details.mais-filtros {
+details.more-filters {
   margin-top: 0.75rem;
 }
 details summary {
@@ -11,9 +11,9 @@ details summary {
 details summary::-webkit-details-marker {
   display: none;
 }
-details.mais-filtros summary::after,
-details.mais-barras summary::after,
-details.como-tabela summary::after {
+details.more-filters summary::after,
+details.more-bars summary::after,
+details.as-table summary::after {
   content: "";
   display: inline-block;
   width: 0.45em;
@@ -24,18 +24,18 @@ details.como-tabela summary::after {
   transform: translateY(-0.2em) rotate(45deg);
   transition: transform 0.2s;
 }
-details.mais-filtros[open] > summary::after,
-details.mais-barras[open] > summary::after,
-details.como-tabela[open] > summary::after {
+details.more-filters[open] > summary::after,
+details.more-bars[open] > summary::after,
+details.as-table[open] > summary::after {
   transform: translateY(0.05em) rotate(-135deg);
 }
-details.mais-filtros summary {
+details.more-filters summary {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   min-height: 2.25rem;
 }
-.form-filtros {
+.filter-form {
   display: grid;
   gap: 1rem;
   margin-top: 0.75rem;
@@ -46,7 +46,7 @@ details.mais-filtros summary {
   box-shadow: var(--shadow-sm);
 }
 @media (min-width: 46rem) {
-  .form-filtros {
+  .filter-form {
     grid-template-columns: 1fr 1fr auto;
     align-items: end;
   }
@@ -65,8 +65,8 @@ select {
   background: var(--bg);
   padding: 0 0.75rem;
 }
-.form-filtros button,
-.botao {
+.filter-form button,
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -80,29 +80,29 @@ select {
   cursor: pointer;
   text-decoration: none;
 }
-.botao:hover,
-.form-filtros button:hover {
+.button:hover,
+.filter-form button:hover {
   background: var(--green-hover);
   text-decoration: none;
 }
-.botao.secundario {
+.button.secondary {
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--green);
 }
-.botao.secundario:hover {
+.button.secondary:hover {
   background: var(--fill);
 }
-.contagem {
+.result-count {
   margin: 1.25rem 0 0.65rem;
   color: var(--ink-2);
 }
-.contagem strong {
+.result-count strong {
   color: var(--ink);
   font-size: 1.25rem;
   letter-spacing: -0.02em;
 }
-.paginacao {
+.pagination {
   display: flex;
   justify-content: space-between;
   align-items: center;

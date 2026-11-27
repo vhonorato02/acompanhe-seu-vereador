@@ -9,7 +9,7 @@ vi.mock("@/lib/data/load", () => ({
   }),
 }));
 
-describe("saúde da aplicação (/api/health)", () => {
+describe("application health (/api/health)", () => {
   const originalVercelSha = process.env.VERCEL_GIT_COMMIT_SHA;
   const originalGitSha = process.env.GIT_COMMIT_SHA;
 
@@ -20,14 +20,14 @@ describe("saúde da aplicação (/api/health)", () => {
     else process.env.GIT_COMMIT_SHA = originalGitSha;
   });
 
-  it("extrai SHA curto da Vercel, do container ou fallback local", () => {
+  it("extracts the short SHA from Vercel, the container or the local fallback", () => {
     expect(publishedRevision({ VERCEL_GIT_COMMIT_SHA: "abcdef1234567890" })).toBe("abcdef123456");
     expect(publishedRevision({ GIT_COMMIT_SHA: "9876543210abcdef" })).toBe("9876543210ab");
     expect(publishedRevision({})).toBe("local");
     expect(publishedRevision({ VERCEL_GIT_COMMIT_SHA: "   " })).toBe("local");
   });
 
-  it("devolve ok, versao, sha, coletadoEm e total de proposições com no-store", async () => {
+  it("returns ok, version, sha, collectedAt and the proposal total with no-store", async () => {
     process.env.VERCEL_GIT_COMMIT_SHA = "1234567890abcdef";
     const { GET } = await import("@/app/api/health/route");
     const res = GET();

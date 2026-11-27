@@ -5,7 +5,6 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
     name: `${SITE.name} · ${SITE.city}`,
-
     short_name: "Vereadores",
     description: SITE.motto,
     lang: "pt-BR",

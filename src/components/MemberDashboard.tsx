@@ -28,11 +28,11 @@ export function MemberDashboard({
   const maxMonth = Math.max(1, ...current.byMonth);
 
   return (
-    <section aria-labelledby="painel-titulo">
-      <h2 id="painel-titulo" style={{ marginBottom: "1rem" }}>
+    <section aria-labelledby="dashboard-title">
+      <h2 id="dashboard-title" style={{ marginBottom: "1rem" }}>
         Ano a ano
       </h2>
-      <div className="segmentos" role="group" aria-label="Período">
+      <div className="segmented" role="group" aria-label="Período">
         {years.map((r) => (
           <button key={r.year} type="button" aria-pressed={selected === r.year} onClick={() => setSelected(r.year)}>
             {r.year}
@@ -43,9 +43,9 @@ export function MemberDashboard({
         </button>
       </div>
 
-      <div className="painel-grade">
-      <div className="painel">
-        <div className="total-grande">
+      <div className="panel-grid">
+      <div className="panel">
+        <div className="total-large">
           <Link href={listUrl("/proposicoes", f)}>{n(current.total)}</Link>
           <span className="soft">
             {current.total === 1 ? "proposição" : "proposições"}
@@ -60,23 +60,23 @@ export function MemberDashboard({
         )}
         {selected !== null && (
           <>
-            <div className="meses" role="list" aria-label={`Por mês de publicação em ${selected}`}>
+            <div className="months" role="list" aria-label={`Por mês de publicação em ${selected}`}>
               {current.byMonth.map((c, i) => {
                 const month = i + 1;
                 const height = `${Math.round((c / maxMonth) * 100)}%`;
                 const label = `${monthName(month, true)}: ${n(c)} ${c === 1 ? "proposição" : "proposições"}`;
                 return c > 0 ? (
-                  <Link key={month} role="listitem" className="mes" href={listUrl("/proposicoes", { ...f, month })} aria-label={label}>
-                    <span className="barra" style={{ height: height }} />
+                  <Link key={month} role="listitem" className="month" href={listUrl("/proposicoes", { ...f, month })} aria-label={label}>
+                    <span className="bar" style={{ height: height }} />
                   </Link>
                 ) : (
-                  <span key={month} role="listitem" className="mes vazio" aria-label={label}>
-                    <span className="barra" style={{ height: "3px" }} />
+                  <span key={month} role="listitem" className="month empty" aria-label={label}>
+                    <span className="bar" style={{ height: "3px" }} />
                   </span>
                 );
               })}
             </div>
-            <div className="rotulos-meses" aria-hidden="true">
+            <div className="month-labels" aria-hidden="true">
               {current.byMonth.map((_, i) => (
                 <span key={i}>{monthName(i + 1).slice(0, 1).toUpperCase()}</span>
               ))}
@@ -88,18 +88,18 @@ export function MemberDashboard({
         )}
       </div>
 
-      <div className="painel">
+      <div className="panel">
         <h3>Por tipo</h3>
-        <ul className="composicao">
+        <ul className="composition">
           {current.byType.map((t) => (
             <li key={t.type}>
               <Link href={listUrl("/proposicoes", { ...f, type: t.type })}>
-                <span className="rotulo">
+                <span className="label">
                   {labels[t.type] ?? t.type}
                   {explanations[t.type] && <small>{explanations[t.type]}</small>}
                 </span>
                 <span className="num">{n(t.n)}</span>
-                <span className="trilha" aria-hidden="true">
+                <span className="trail" aria-hidden="true">
                   <span style={{ width: `${Math.max(2, Math.round((t.n / maxType) * 100))}%` }} />
                 </span>
               </Link>

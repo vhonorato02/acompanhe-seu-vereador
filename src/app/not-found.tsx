@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="prosa">
+    <div className="prose">
       <h1>Página não encontrada</h1>
       <p className="lede">
         Este endereço não existe, mudou ou deixou de estar no ar. <Link href="/">Voltar ao início</Link>.

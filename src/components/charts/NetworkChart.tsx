@@ -28,7 +28,7 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
   const selectedName = selected ? name(selected) : null;
 
   return (
-    <figure className="grafico rede">
+    <figure className="chart network">
       <svg viewBox={`0 0 ${W} ${W}`} role="img" aria-label="Rede de coautoria entre os vereadores">
         <defs>
           {nodes.map((v) => (
@@ -67,7 +67,7 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
             .map((part) => part[0])
             .join("");
           return (
-            <g key={v.slug} className="rede-no" onClick={() => setSelected(selected === v.slug ? null : v.slug)}>
+            <g key={v.slug} className="network-node" onClick={() => setSelected(selected === v.slug ? null : v.slug)}>
               <title>{v.name}</title>
               <circle cx={p.x} cy={p.y} r={r + 2.5} fill={selected === v.slug ? "var(--green)" : "var(--bg)"} />
               {v.photo ? (
@@ -84,7 +84,7 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
           );
         })}
       </svg>
-      <div className="rede-botoes" role="group" aria-label="Escolha um vereador">
+      <div className="network-buttons" role="group" aria-label="Escolha um vereador">
         {nodes.map((v) => (
           <button key={v.slug} type="button" className="chip" aria-pressed={selected === v.slug} onClick={() => setSelected(selected === v.slug ? null : v.slug)}>
             {v.name}
@@ -99,10 +99,10 @@ export function NetworkChart({ nodes, pairs, initial = null }: { nodes: NetworkN
       <div aria-live="polite">
         {selected && selectedName ? (
           <>
-            <p className="rede-titulo">
+            <p className="network-title">
               Com quem <strong>{selectedName}</strong> mais assina junto
             </p>
-            <ul className="rede-lista">
+            <ul className="network-list">
               {selectedPairs.slice(0, 5).map((p) => {
                 const other = p.a === selected ? p.b : p.a;
                 return (

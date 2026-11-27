@@ -13,8 +13,8 @@ const d = {
   members: [member], types: [], proposals: [], measures: [],
 } satisfies Dataset;
 
-describe("dados estruturados (schema.org)", () => {
-  it("organização: CNPJ, endereço e contato vêm de site.ts", () => {
+describe("structured data (schema.org)", () => {
+  it("organization: CNPJ, address and contact come from site.ts", () => {
     const o = organizationLd();
     expect(o["@type"]).toBe("NGO");
     expect(o.taxID).toBe(SITE.cnpj);
@@ -28,7 +28,7 @@ describe("dados estruturados (schema.org)", () => {
     });
   });
 
-  it("breadcrumb: monta trilha hierárquica com URLs absolutas", () => {
+  it("breadcrumb: builds a hierarchical trail with absolute URLs", () => {
     const b = breadcrumbLd([
       { name: "Início", url: "/" },
       { name: "Vereadores", url: "/vereadores" },
@@ -43,7 +43,7 @@ describe("dados estruturados (schema.org)", () => {
     ]);
   });
 
-  it("dataset: um download por arquivo publicado e data da coleta", () => {
+  it("dataset: one download per published file and the collection date", () => {
     const ld = datasetLd(d);
     expect(ld.dateModified).toBe(d.run.collectedAt);
     const urls = (ld.distribution as Array<{ contentUrl: string }>).map((x) => x.contentUrl);
@@ -51,7 +51,7 @@ describe("dados estruturados (schema.org)", () => {
     expect(urls.every((x) => x.startsWith(`${SITE.url}/dados/`))).toBe(true);
   });
 
-  it("vereador: fato institucional, sem partido nem avaliação", () => {
+  it("council member: institutional facts, no party and no evaluation", () => {
     const v = member;
     const ld = memberLd(v);
     expect(ld.jobTitle).toBe("Vereador (Presidente da Mesa Diretora)");
@@ -62,7 +62,7 @@ describe("dados estruturados (schema.org)", () => {
     expect(text).not.toMatch(/rating|review|award|affiliation/i);
   });
 
-  it("a serialização não deixa texto fechar a tag <script>", () => {
+  it("serialization never lets text close the <script> tag", () => {
     expect(serializeLd({ x: "</script><script>alert(1)</script>" })).not.toContain("</script>");
   });
 });

@@ -12,7 +12,7 @@ function record(p: Partial<LegislativeRecord> & { id: string }): LegislativeReco
     authorship: "",
     authors: [],
     memberAuthors: [],
-    data: "2026-01-01 10:00:00",
+    publishedAt: "2026-01-01 10:00:00",
     link: `https://x/${p.id}`,
     ...p,
   };
@@ -25,7 +25,7 @@ const base: LegislativeRecord[] = [
   record({ id: "4", memberAuthors: [] }),
 ];
 
-describe("número = lista", () => {
+describe("number = list", () => {
   const filters = [
     {},
     { author: "ana" },
@@ -36,27 +36,27 @@ describe("número = lista", () => {
     { type: "Indicacoes", year: 2026 },
   ];
   for (const f of filters) {
-    it(`contagem igual ao tamanho da lista para ${JSON.stringify(f)}`, () => {
+    it(`count equals list length for ${JSON.stringify(f)}`, () => {
       expect(countBy(base, f)).toBe(filterRecords(base, f).length);
     });
   }
 
-  it("coautoria conta para cada coautor", () => {
+  it("coauthorship counts for every coauthor", () => {
     expect(countBy(base, { author: "ana" })).toBe(2);
     expect(countBy(base, { author: "beto" })).toBe(2);
     expect(countBy(base, {})).toBe(4);
   });
 
-  it("busca ignora acento e caixa", () => {
+  it("search ignores accents and case", () => {
     expect(filterRecords(base, { q: "iluminacao" }).map((r) => r.id)).toEqual(["1"]);
   });
 });
 
-describe("filtros vindos da URL", () => {
+describe("filters from the URL", () => {
   const types = new Set(["Requerimentos", "Indicacoes"]);
   const authors = new Set(["ana", "beto"]);
 
-  it("descarta valores inválidos", () => {
+  it("drops invalid values", () => {
     expect(readFilters({ tipo: "<script>", ano: "abc", autor: "zz", pagina: "-3" }, types, authors)).toEqual({
       type: undefined,
       year: undefined,
@@ -66,13 +66,13 @@ describe("filtros vindos da URL", () => {
     });
   });
 
-  it("aceita valores válidos e o href reconstrói os mesmos filtros", () => {
+  it("accepts valid values and the href rebuilds the same filters", () => {
     const f = readFilters({ tipo: "Indicacoes", ano: "2026", autor: "beto", q: "rua" }, types, authors);
     expect(f).toMatchObject({ type: "Indicacoes", year: 2026, author: "beto", q: "rua" });
     expect(listUrl("/proposicoes", f)).toBe("/proposicoes?tipo=Indicacoes&ano=2026&autor=beto&q=rua");
   });
 
-  it("pagina sem perder itens", () => {
+  it("paginates without losing items", () => {
     const xs = Array.from({ length: 120 }, (_, i) => i);
     const all = [1, 2, 3].flatMap((p) => paginate(xs, p, 50).items);
     expect(all).toEqual(xs);

@@ -21,7 +21,7 @@ export default async function Measures({
       base="/normas"
       title="Leis e normas"
       records={d.measures}
-      group="norma"
+      group="measure"
       searchParams={await searchParams}
       intro={
         <p className="soft">

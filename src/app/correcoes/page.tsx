@@ -13,14 +13,14 @@ const CORRECTIONS = `${SITE.repository}/issues?q=label%3Acorre%C3%A7%C3%A3o`;
 
 export default function Corrections() {
   return (
-    <div className="prosa">
+    <div className="prose">
       <h1>Comunicar erro ou pedir revisão</h1>
       <p className="lede">
         Encontrou um bairro errado, uma foto trocada ou um problema na contagem? Veja como avisar o Observatório. Se o pedido envolver dados pessoais, use o e-mail indicado abaixo. O prazo de resposta é de até 15 dias corridos.
       </p>
 
-      <nav className="sumario" aria-label="Nesta página">
-        <p className="sumario-titulo">Nesta página</p>
+      <nav className="toc" aria-label="Nesta página">
+        <p className="toc-title">Nesta página</p>
         <ul>
           <li><a href="#tipos">Situações atendidas</a></li>
           <li><a href="#como-avisar">Canais de atendimento</a></li>
@@ -46,8 +46,8 @@ export default function Corrections() {
       </ul>
 
       <h2 id="como-avisar">2. Canais disponíveis</h2>
-      <div className="quadro-duplo">
-        <section className="quadro-card" aria-labelledby="c-email">
+      <div className="frame-pair">
+        <section className="frame-card" aria-labelledby="c-email">
           <h3 id="c-email">E-mail institucional (qualquer assunto)</h3>
           <p>
             Caminho indicado para moradores, gabinetes e requerimentos formais de privacidade:{" "}
@@ -55,7 +55,7 @@ export default function Corrections() {
           </p>
           <p className="small soft">Não exige conta em plataformas externas e garante atendimento reservado para dados pessoais.</p>
         </section>
-        <section className="quadro-card" aria-labelledby="c-github">
+        <section className="frame-card" aria-labelledby="c-github">
           <h3 id="c-github">Registro público no GitHub (questões técnicas)</h3>
           <p>
             <a href={REPORT_ERROR_URL}>Abrir chamado no repositório público</a> para relatar falhas de código, layout ou regras automáticas de
@@ -71,7 +71,7 @@ export default function Corrections() {
         <li>Descrição objetiva da divergência observada;</li>
         <li>Link do documento oficial no site da Câmara Municipal, sempre que disponível.</li>
       </ul>
-      <div className="exemplo">
+      <div className="example">
         <p>
           <strong>Modelo de mensagem:</strong>{" "}
           <em>
@@ -82,7 +82,7 @@ export default function Corrections() {
       </div>
 
       <h2 id="depois">4. Como o pedido é tratado (até 15 dias)</h2>
-      <ol className="passos">
+      <ol className="steps">
         <li>
           <strong>Análise e retorno em até 15 dias corridos:</strong> a equipe confronta a solicitação diretamente com a fonte oficial da Câmara e
           responde pelo mesmo canal de envio.

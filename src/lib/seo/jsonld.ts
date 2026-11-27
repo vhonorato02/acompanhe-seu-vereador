@@ -26,7 +26,8 @@ export function organizationLd(): Ld {
     url: SITE.osb.site,
     logo: `${SITE.url}/marca/logo-osb.png`,
     email: SITE.contactEmail,
-    description: `Associação civil apartidária que busca ${SITE.mission}.`,
+    description: `Associação civil sem fins lucrativos e apartidária. Missão: ${SITE.mission}`,
+    foundingDate: SITE.founded,
     address: {
       "@type": "PostalAddress",
       streetAddress: "Rua Deputado Claro César, 44, sobreloja",

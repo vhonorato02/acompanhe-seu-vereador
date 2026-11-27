@@ -5,8 +5,8 @@ import { councilOrigin } from "@/lib/council/origin";
 const link = "https://www.pindamonhangaba.sp.leg.br/proposicoes/0/0/0/0/154351#pesquisa";
 const record = { data: "2026-10-21 16:52:51", titulo: "REQUERIMENTO N.º 1/2026", autoria: "", ementa: "", link };
 
-describe("contratos da fonte", () => {
-  it("aceita um link HTTPS da Câmara", () => {
+describe("source contracts", () => {
+  it("accepts an HTTPS link from the Câmara", () => {
     expect(proposalSchema.safeParse(record).success).toBe(true);
     expect(councilOrigin(link)?.hostname).toBe("www.pindamonhangaba.sp.leg.br");
   });

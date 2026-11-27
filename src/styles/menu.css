@@ -86,7 +86,7 @@ dialog.sheet[open]::backdrop {
     transition-duration: 0.1s;
   }
 }
-.sheet-alca {
+.sheet-handle {
   width: 2.25rem;
   height: 4px;
   border-radius: 999px;
@@ -94,35 +94,35 @@ dialog.sheet[open]::backdrop {
   margin: 0 auto 0.2rem;
 }
 @media (min-width: 44rem) {
-  .sheet-alca {
+  .sheet-handle {
     display: none;
   }
 }
-.sheet-topo {
+.sheet-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
-.sheet-marca {
+.sheet-brand {
   display: flex;
   align-items: center;
   gap: 0.65rem;
   min-width: 0;
 }
-.sheet-marca img {
+.sheet-brand img {
   flex: none;
 }
-.sheet-topo h2 {
+.sheet-header h2 {
   font-size: 1.0625rem;
   line-height: 1.15;
 }
-.sheet-subtitulo {
+.sheet-subtitle {
   font-size: 0.75rem;
   color: var(--ink-2);
   margin-top: 0.1rem;
 }
-.sheet-fechar {
+.sheet-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -134,17 +134,17 @@ dialog.sheet[open]::backdrop {
   color: var(--ink);
   cursor: pointer;
 }
-.sheet-fechar:hover {
+.sheet-close:hover {
   background: var(--fill-2);
 }
-.sheet-grupo h3 {
+.sheet-group h3 {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-2);
   margin-bottom: 0.45rem;
 }
-.sheet-lista {
+.sheet-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -152,11 +152,11 @@ dialog.sheet[open]::backdrop {
   border-radius: var(--r);
   overflow: hidden;
 }
-.sheet-lista li + li {
+.sheet-list li + li {
   border-top: 1px solid var(--line);
 }
-.sheet-lista a,
-.sheet-lista button.sheet-acao {
+.sheet-list a,
+.sheet-list button.sheet-action {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -172,21 +172,21 @@ dialog.sheet[open]::backdrop {
   text-align: left;
   cursor: pointer;
 }
-.sheet-lista a:hover,
-.sheet-lista button.sheet-acao:hover {
+.sheet-list a:hover,
+.sheet-list button.sheet-action:hover {
   background: var(--fill-2);
   text-decoration: none;
 }
-.sheet-item-esq {
+.sheet-item-start {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
   color: var(--green);
 }
-.sheet-item-esq span {
+.sheet-item-start span {
   color: var(--ink);
 }
-.sheet-nota {
+.sheet-note {
   margin-top: 0.5rem;
   padding: 0.75rem 0.9rem;
   border-radius: var(--r);
@@ -195,7 +195,7 @@ dialog.sheet[open]::backdrop {
   color: var(--ink);
   font-size: var(--t-small);
 }
-.tema-grade {
+.theme-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.35rem;
@@ -204,7 +204,7 @@ dialog.sheet[open]::backdrop {
   background: var(--fill);
   border: 1px solid var(--line);
 }
-.tema-opcao {
+.theme-option {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -220,21 +220,21 @@ dialog.sheet[open]::backdrop {
   font-weight: 550;
   cursor: pointer;
 }
-.tema-opcao:hover {
+.theme-option:hover {
   color: var(--ink);
   background: color-mix(in oklab, var(--surface) 55%, transparent);
 }
-.tema-opcao[aria-pressed="true"] {
+.theme-option[aria-pressed="true"] {
   background: var(--surface);
   color: var(--ink);
   font-weight: 650;
   border-color: color-mix(in oklab, var(--brand) 65%, var(--line));
   box-shadow: var(--shadow-sm);
 }
-.tema-opcao[aria-pressed="true"] svg {
+.theme-option[aria-pressed="true"] svg {
   color: var(--green);
 }
-.tema-legenda {
+.theme-caption {
   margin-top: 0.45rem;
   font-size: var(--t-small);
   color: var(--ink-2);

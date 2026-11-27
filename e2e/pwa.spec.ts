@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("PWA (ADR 0004)", () => {
-  test("manifesto instalável com atalhos e ícone maskable", async ({ request }) => {
+  test("installable manifest with shortcuts and a maskable icon", async ({ request }) => {
     const m = await (await request.get("/manifest.webmanifest")).json();
     expect(m.display).toBe("standalone");
     expect(m.id).toBe("/");
@@ -12,7 +12,7 @@ test.describe("PWA (ADR 0004)", () => {
     expect(sw.headers()["cache-control"]).toContain("no-cache");
   });
 
-  test("sem internet: mostra a página offline, nunca uma cópia antiga de página ou dado", async ({ page, context }) => {
+  test("offline: shows the offline page, never a stale copy of a page or data", async ({ page, context }) => {
     await page.goto("/");
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;

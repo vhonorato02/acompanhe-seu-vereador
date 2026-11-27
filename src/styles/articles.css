@@ -1,29 +1,29 @@
-.prosa {
+.prose {
   max-width: 46rem;
 }
-.prosa > * + * {
+.prose > * + * {
   margin-top: 1rem;
 }
-.prosa h1 + p {
+.prose h1 + p {
   margin-top: 0.75rem;
   font-size: var(--t-lead);
   line-height: 1.45;
 }
-.prosa h2 {
+.prose h2 {
   margin-top: 2.25rem;
   font-size: 1.45rem;
 }
-.prosa h3 {
+.prose h3 {
   margin-top: 1.5rem;
 }
-.prosa ul,
-.prosa ol {
+.prose ul,
+.prose ol {
   padding-left: 1.25rem;
 }
-.prosa li + li {
+.prose li + li {
   margin-top: 0.45rem;
 }
-.verbetes {
+.glossary {
   list-style: none;
   padding: 0;
   margin: 1rem 0 0;
@@ -32,44 +32,44 @@
   border-radius: var(--r);
   box-shadow: var(--shadow-sm);
 }
-.verbetes li {
+.glossary li {
   padding: 1rem 1.15rem;
 }
-.verbetes li + li {
+.glossary li + li {
   border-top: 1px solid var(--line);
 }
-.prosa .verbetes li + li {
+.prose .glossary li + li {
   margin-top: 0;
 }
-.verbetes h3 {
+.glossary h3 {
   font-size: var(--t-body);
   margin: 0;
 }
-.verbetes p {
+.glossary p {
   margin-top: 0.35rem;
   color: var(--ink-2);
 }
-.tabela {
+.data-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9375rem;
 }
-.tabela th,
-.tabela td {
+.data-table th,
+.data-table td {
   text-align: left;
   padding: 0.6rem 0.75rem 0.6rem 0;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
-.tabela td {
+.data-table td {
   font-variant-numeric: tabular-nums;
 }
-.tabela thead th {
+.data-table thead th {
   color: var(--ink-2);
   font-weight: 600;
   font-size: var(--t-small);
 }
-.sumario {
+.toc {
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -77,13 +77,13 @@
   padding: 0.95rem 1.15rem;
   box-shadow: var(--shadow-sm);
 }
-.sumario-titulo {
+.toc-title {
   font-size: var(--t-small);
   font-weight: 650;
   color: var(--ink);
   margin: 0 0 0.45rem;
 }
-.sumario ul {
+.toc ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -91,10 +91,10 @@
   flex-wrap: wrap;
   gap: 0.35rem 1.15rem;
 }
-.prosa .sumario li + li {
+.prose .toc li + li {
   margin-top: 0;
 }
-.exemplo {
+.example {
   background: var(--surface);
   border: 1px solid var(--line);
   border-left: 3px solid var(--green);
@@ -104,19 +104,19 @@
   font-size: 0.9375rem;
   box-shadow: var(--shadow-sm);
 }
-.exemplo p + p {
+.example p + p {
   margin-top: 0.55rem;
 }
-.quadro-duplo {
+.frame-pair {
   display: grid;
   gap: 0.85rem;
 }
 @media (min-width: 40rem) {
-  .quadro-duplo {
+  .frame-pair {
     grid-template-columns: 1fr 1fr;
   }
 }
-.quadro-card {
+.frame-card {
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -125,19 +125,19 @@
   font-size: 0.9375rem;
   box-shadow: var(--shadow-sm);
 }
-.quadro-card h3 {
+.frame-card h3 {
   margin: 0 0 0.55rem;
   font-size: var(--t-body);
 }
-.quadro-card > * + * {
+.frame-card > * + * {
   margin-top: 0.55rem;
 }
-.prosa ol.passos {
+.prose ol.steps {
   list-style: none;
   padding-left: 0;
   counter-reset: passo;
 }
-.prosa ol.passos > li {
+.prose ol.steps > li {
   counter-increment: passo;
   position: relative;
   padding: 0.85rem 1rem 0.85rem 3rem;
@@ -146,10 +146,10 @@
   border-radius: var(--r);
   box-shadow: var(--shadow-sm);
 }
-.prosa ol.passos > li + li {
+.prose ol.steps > li + li {
   margin-top: 0.65rem;
 }
-.prosa ol.passos > li::before {
+.prose ol.steps > li::before {
   content: counter(passo);
   position: absolute;
   left: 0.9rem;
@@ -167,18 +167,18 @@
 }
 
 
-.acordeoes {
+.accordions {
   display: grid;
   gap: 0.65rem;
 }
-details.acordeao {
+details.accordion {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
-details.acordeao > summary {
+details.accordion > summary {
   list-style: none;
   display: flex;
   align-items: center;
@@ -190,10 +190,10 @@ details.acordeao > summary {
   font-size: 0.95rem;
   cursor: pointer;
 }
-details.acordeao > summary:hover {
+details.accordion > summary:hover {
   background: var(--fill);
 }
-details.acordeao > summary::before {
+details.accordion > summary::before {
   content: "";
   width: 0.5rem;
   height: 0.5rem;
@@ -202,14 +202,14 @@ details.acordeao > summary::before {
   border-bottom: 2px solid var(--green);
   transform: rotate(-45deg);
 }
-details.acordeao[open] > summary::before {
+details.accordion[open] > summary::before {
   transform: rotate(45deg);
 }
 @media (prefers-reduced-motion: no-preference) {
-  details.acordeao > summary::before {
+  details.accordion > summary::before {
     transition: transform 0.2s ease-out;
   }
-  details.acordeao::details-content {
+  details.accordion::details-content {
     interpolate-size: allow-keywords;
     overflow: clip;
     contain: layout;
@@ -218,18 +218,18 @@ details.acordeao[open] > summary::before {
     transition-timing-function: ease-in-out;
     transition-behavior: allow-discrete;
   }
-  details.acordeao:not([open])::details-content {
+  details.accordion:not([open])::details-content {
     block-size: 0;
   }
 }
-.acordeao-corpo {
+.accordion-body {
   padding: 0 1.1rem 1rem 2.2rem;
   color: var(--ink-2);
   font-size: 0.9375rem;
   line-height: 1.5;
 }
-.acordeao-corpo p + p,
-.acordeao-corpo ul + p,
-.acordeao-corpo p + ul {
+.accordion-body p + p,
+.accordion-body ul + p,
+.accordion-body p + ul {
   margin-top: 0.55rem;
 }

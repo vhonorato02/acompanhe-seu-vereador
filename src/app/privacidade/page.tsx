@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <div className="prosa">
+    <div className="prose">
       <h1>Política de privacidade</h1>
       <p className="lede">
         Veja quais dados aparecem no portal, o que fica salvo no seu aparelho e como pedir a revisão de uma informação pessoal.
       </p>
 
-      <div className="exemplo">
+      <div className="example">
         <p>
           <strong>Resumo prático:</strong> o portal não utiliza cookies, ferramentas de rastreamento, perfis de usuário ou histórico de buscas.
           Os atos exibidos vêm de registros oficiais públicos da Câmara Municipal; quando uma ementa expõe dado pessoal sensível de cidadão
@@ -28,15 +28,15 @@ export default function Privacy() {
         </p>
       </div>
 
-      <p className="nota">
+      <p className="note">
         Vigente desde {longDate(SITE.policiesEffectiveDate)}. Complementa a{" "}
         <a href={SITE.osb.privacy}>política de privacidade institucional do Observatório Social de {SITE.city}</a>.
       </p>
 
-      <nav className="sumario" aria-label="Nesta página">
-        <p className="sumario-titulo">Nesta página</p>
+      <nav className="toc" aria-label="Nesta página">
+        <p className="toc-title">Nesta página</p>
         <ul>
-          <li><a href="#controlador">1. Controlador e Encarregado</a></li>
+          <li><a href="#controlador">1. Controlador e canal do titular</a></li>
           <li><a href="#visitantes">2. Dados de navegação</a></li>
           <li><a href="#publicados">3. Dados públicos exibidos</a></li>
           <li><a href="#direitos">4. Direitos do titular (LGPD)</a></li>
@@ -51,8 +51,8 @@ export default function Privacy() {
         lucrativos e apartidária, CNPJ {SITE.cnpj}, com sede na {SITE.address}.
       </p>
       <p>
-        Para falar com o Observatório sobre seus dados ou exercer seus direitos, escreva para{" "}
-        <Contact subject="LGPD - pedido de titular" />.
+        O canal de comunicação com titulares de dados, inclusive para os fins do art. 41 da LGPD, é{" "}
+        <Contact subject="LGPD - pedido de titular" />. O pedido é gratuito e não exige cadastro no portal.
       </p>
 
       <h2 id="visitantes">2. O que ocorre durante a navegação</h2>
@@ -101,7 +101,7 @@ export default function Privacy() {
           anexos ou processos).
         </li>
       </ul>
-      <div className="exemplo">
+      <div className="example">
         <p>
           <strong>Bases legais e limites:</strong> o tratamento ampara-se nos dados públicos já disponibilizados pelo Legislativo com respeito à
           boa-fé e ao interesse público (LGPD, art. 7º, §§ 3º, 4º e 7º), na Lei de Acesso à Informação (Lei nº 12.527/2011) e no legítimo
@@ -114,8 +114,8 @@ export default function Privacy() {
         </p>
       </div>
       <p>
-        Os mesmos arquivos constam em <Link href="/dados">Dados abertos</Link>. Alterações ou remoções na Câmara são refletidas nas re-coletas
-        seguintes.
+        Os mesmos arquivos constam em <Link href="/dados">Dados abertos</Link>. Alterações ou remoções feitas pela Câmara aparecem
+        aqui na coleta seguinte.
       </p>
 
       <h2 id="direitos">4. Direitos do titular (art. 18 da LGPD)</h2>
@@ -145,7 +145,7 @@ export default function Privacy() {
 
       <h2 id="mudancas">6. Alterações nesta política</h2>
       <p>
-        Atualizações passam a valer com a data de vigência exibida no topo e registro público no histórico do código. Consulte também os{" "}
+        Uma nova versão desta política passa a valer na data de vigência indicada no topo da página. Consulte também os{" "}
         <Link href="/termos">Termos de uso</Link>.
       </p>
     </div>

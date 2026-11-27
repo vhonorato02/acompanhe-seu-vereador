@@ -10,15 +10,15 @@ const LONG_MONTHS = [
   "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
 ];
 
-export function publicationDate(data: string): string {
-  const [d] = data.split(" ");
-  if (!d) return data;
+export function publicationDate(value: string): string {
+  const [d] = value.split(" ");
+  if (!d) return value;
   const [a, m, day] = d.split("-");
   return `${day}/${m}/${a}`;
 }
 
-export function shortDate(data: string): string {
-  const [a, m, d] = data.slice(0, 10).split("-");
+export function shortDate(value: string): string {
+  const [a, m, d] = value.slice(0, 10).split("-");
   return `${Number(d)} ${MONTHS[Number(m) - 1] ?? m} ${a}`;
 }
 

@@ -53,7 +53,7 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
           { name: b.name, url: `/bairros/${b.slug}` },
         ])}
       />
-      <div className="prosa">
+      <div className="prose">
         <p className="soft">
           <Link href="/bairros">Bairros</Link>
         </p>
@@ -68,23 +68,23 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
           desde 2025
           {topic1 ? `, sobretudo sobre ${topic1.name.toLowerCase()} (${percent(topic1.n, b.n)}%)` : ""}.
         </p>
-        <span className="rotulo-derivado">
+        <span className="derived-label">
           <Icon name="info" size={14} /> Bairro identificado no texto da ementa
         </span>
       </div>
 
       <div className="section">
-        <div className="duas-colunas">
-          <article className="historia" aria-labelledby="h-temas">
-            <h2 id="h-temas">Assuntos</h2>
+        <div className="two-columns">
+          <article className="story" aria-labelledby="h-topics">
+            <h2 id="h-topics">Assuntos</h2>
             <p className="lede">Um pedido pode receber mais de um assunto quando trata de frentes distintas, como pavimentação e iluminação.</p>
             <BarChart
               title={`Assuntos em ${b.name}`}
               items={topics.map((t) => ({ key: t.slug, name: t.name, n: t.n, href: listUrl("/proposicoes", t.filter) }))}
             />
           </article>
-          <article className="historia" aria-labelledby="h-quem">
-            <h2 id="h-quem">Quem pediu</h2>
+          <article className="story" aria-labelledby="h-who">
+            <h2 id="h-who">Quem pediu</h2>
             <p className="lede">
               Em ordem alfabética. Quando dois ou mais vereadores assinam juntos a mesma proposição, ela conta no total de cada autor.
             </p>
@@ -99,11 +99,11 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
             />
           </article>
         </div>
-        <article className="historia" aria-labelledby="h-ritmo" style={{ marginTop: "1rem" }}>
-          <h2 id="h-ritmo">Ao longo do tempo</h2>
+        <article className="story" aria-labelledby="h-pace" style={{ marginTop: "1rem" }}>
+          <h2 id="h-pace">Ao longo do tempo</h2>
           <p className="lede">Proposições que citam {b.name}, por mês de publicação.</p>
           <ColumnChart
-            data={byMonth(items, p.listaMeses)}
+            data={byMonth(items, p.monthList)}
             stacked
             height={120}
             title={`Proposições sobre ${b.name} por mês`}
@@ -112,9 +112,9 @@ export default async function NeighborhoodPage({ params }: { params: Promise<{ s
         </article>
       </div>
 
-      <section className="section" aria-labelledby="t-recentes">
+      <section className="section" aria-labelledby="t-recent">
         <div className="section-head">
-          <h2 id="t-recentes">Mais recentes</h2>
+          <h2 id="t-recent">Mais recentes</h2>
           <Link href={listUrl("/proposicoes", { neighborhood: slug })}>Ver as {n(items.length)}</Link>
         </div>
         <Feed items={recent.slice(0, 8)} members={d.members} />

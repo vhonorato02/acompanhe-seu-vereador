@@ -54,7 +54,7 @@ export default function Data() {
   ];
 
   return (
-    <div className="prosa">
+    <div className="prose">
       <JsonLd data={datasetLd(d)} />
       <h1>Dados abertos</h1>
       <p className="lede">
@@ -62,11 +62,11 @@ export default function Data() {
       </p>
       <p>
         Coleta publicada em <strong>{formatCollectionDate(d.run.collectedAt)}</strong>
-        {d.run.mode === "amostra" ? " (amostra reduzida de desenvolvimento)" : ""}.
+        {d.run.mode === "sample" ? " (amostra reduzida de desenvolvimento)" : ""}.
       </p>
 
-      <nav className="sumario" aria-label="Nesta página">
-        <p className="sumario-titulo">Nesta página</p>
+      <nav className="toc" aria-label="Nesta página">
+        <p className="toc-title">Nesta página</p>
         <ul>
           <li><a href="#formatos">Formatos (CSV e JSON)</a></li>
           <li><a href="#baixar">Arquivos para download</a></li>
@@ -77,8 +77,8 @@ export default function Data() {
       </nav>
 
       <h2 id="formatos">Qual formato escolher: CSV ou JSON</h2>
-      <div className="quadro-duplo">
-        <section className="quadro-card" aria-labelledby="f-csv">
+      <div className="frame-pair">
+        <section className="frame-card" aria-labelledby="f-csv">
           <h3 id="f-csv">CSV (Excel, LibreOffice e Google Planilhas)</h3>
           <p>
             Tabela delimitada por ponto e vírgula (<code>;</code>) e codificada em <strong>UTF-8 com BOM</strong> para preservar acentos no
@@ -86,7 +86,7 @@ export default function Data() {
             recebem prefixo de segurança (<code>&apos;</code>) contra execução de fórmulas.
           </p>
         </section>
-        <section className="quadro-card" aria-labelledby="f-json">
+        <section className="frame-card" aria-labelledby="f-json">
           <h3 id="f-json">JSON (Python, R e scripts)</h3>
           <p>
             Estrutura tipada que preserva listas sem quebra de texto, como múltiplos autores e identificadores normalizados (<code>slugs</code>
@@ -96,7 +96,7 @@ export default function Data() {
       </div>
 
       <h2 id="baixar">Arquivos desta coleta</h2>
-      <ul className="verbetes">
+      <ul className="glossary">
         {files.map((a) => (
           <li key={a.href}>
             <h3>
@@ -113,12 +113,12 @@ export default function Data() {
       </ul>
 
       <h2 id="dicionario">Dicionário de campos (CSV e JSON)</h2>
-      <div className="acordeoes">
-        <details className="acordeao" open>
+      <div className="accordions">
+        <details className="accordion" open>
           <summary>Colunas presentes nas tabelas de proposições e normas</summary>
-          <div className="acordeao-corpo">
+          <div className="accordion-body">
             <div style={{ overflowX: "auto" }} tabIndex={0} role="region" aria-label="Dicionário dos campos">
-              <table className="tabela">
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th scope="col">Campo</th>
@@ -175,12 +175,12 @@ export default function Data() {
       </div>
 
       <h2 id="json">Campos exclusivos dos arquivos JSON</h2>
-      <div className="acordeoes">
-        <details className="acordeao">
+      <div className="accordions">
+        <details className="accordion">
           <summary>Propriedades adicionais de autoria, slugs e fotos no JSON</summary>
-          <div className="acordeao-corpo">
+          <div className="accordion-body">
             <div style={{ overflowX: "auto" }} tabIndex={0} role="region" aria-label="Campos extras dos arquivos JSON">
-              <table className="tabela">
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th scope="col">Campo</th>
@@ -230,7 +230,7 @@ export default function Data() {
         Os dados primários são públicos e livres para pesquisa, jornalismo e aplicações cívicas. Em publicações derivadas, cite a fonte e a data
         da coleta:
       </p>
-      <div className="exemplo">
+      <div className="example">
         <p>
           <em>
             Fonte: Câmara Municipal de {SITE.city} (API de Dados Abertos), organizado por {SITE.name} ({SITE.organization}), coleta de{" "}

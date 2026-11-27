@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, "release/**"]
     paths-ignore:
-      - .github/atualizacao-agendada
+      - .github/scheduled-refresh
   pull_request:
     branches: [main]
 

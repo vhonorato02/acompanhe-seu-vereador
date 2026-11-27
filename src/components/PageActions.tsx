@@ -31,8 +31,8 @@ export function PageActions({ title, text }: { title: string; text?: string }) {
   }
 
   return (
-    <div className="acoes-pagina">
-      <button type="button" className="botao-pill" onClick={() => void share()}>
+    <div className="page-actions">
+      <button type="button" className="button-pill" onClick={() => void share()}>
         <Icon name="share" size={16} />
         Compartilhar
       </button>

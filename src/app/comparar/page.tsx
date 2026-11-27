@@ -28,11 +28,11 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
   const href = (list: string[]) => (list.length ? `/comparar?${list.map((s) => `v=${s}`).join("&")}` : "/comparar");
   const data = selected.map((slug) => ({ v: d.members.find((v) => v.slug === slug)!, x: memberOverview(slug) }));
   const maxMonth = Math.max(1, ...data.flatMap((y) => y.x.monthly.map((m) => m.total)));
-  const maxTopicPct = Math.max(10, ...data.flatMap((y) => y.x.temas.map((t) => percent(t.n, y.x.pedidos.length))));
+  const maxTopicPct = Math.max(10, ...data.flatMap((y) => y.x.topics.map((t) => percent(t.n, y.x.requests.length))));
 
   return (
     <>
-      <div className="prosa">
+      <div className="prose">
         <h1>Comparar vereadores</h1>
         <p className="soft">
           Selecione até {MAX} parlamentares para visualizar os gráficos na mesma escala. O volume de proposições não mede qualidade
@@ -46,7 +46,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
         )}
       </div>
 
-      <nav className="seletor section" aria-label="Escolher vereadores" style={{ marginTop: "1.25rem" }}>
+      <nav className="selector section" aria-label="Escolher vereadores" style={{ marginTop: "1.25rem" }}>
         {d.members.map((v) => {
           const active = selected.includes(v.slug);
           const next = active ? selected.filter((s) => s !== v.slug) : [...selected, v.slug].slice(-MAX);
@@ -65,7 +65,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
       </nav>
 
       {data.length === 0 && (
-        <p className="nota section">Toque em dois ou três nomes acima para iniciar a comparação.</p>
+        <p className="note section">Toque em dois ou três nomes acima para iniciar a comparação.</p>
       )}
       {data.length === 1 && (
         <p className="small soft" style={{ marginTop: "0.75rem" }}>
@@ -74,16 +74,16 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
       )}
 
       {data.length > 0 && (
-        <div className="comparacao section" style={{ ["--cols" as string]: data.length }}>
+        <div className="comparison section" style={{ ["--cols" as string]: data.length }}>
           {data.map(({ v, x }) => (
-            <article key={v.slug} className="historia" aria-labelledby={`c-${v.slug}`}>
-              <h2 className="sr-only" id={`c-${v.slug}`}>
+            <article key={v.slug} className="story" aria-labelledby={`compare-${v.slug}`}>
+              <h2 className="sr-only" id={`compare-${v.slug}`}>
                 {v.name}
               </h2>
-              <Link href={`/vereadores/${v.slug}`} className="cartao-v">
-                <span className="foto">{v.photo && <Image src={v.photo} alt="" width={136} height={136} />}</span>
+              <Link href={`/vereadores/${v.slug}`} className="member-card">
+                <span className="photo">{v.photo && <Image src={v.photo} alt="" width={136} height={136} />}</span>
                 <span>
-                  <span className="nome">{v.name}</span>
+                  <span className="name">{v.name}</span>
                   <span className="meta">
                     {" "}
                     {v.party}
@@ -91,21 +91,21 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
                   </span>
                 </span>
               </Link>
-              <ul className="fatos">
-                <li className="fato">
+              <ul className="facts">
+                <li className="fact">
                   <strong>
-                    <Link href={listUrl("/proposicoes", { author: v.slug })}>{n(x.deles.length)}</Link>
+                    <Link href={listUrl("/proposicoes", { author: v.slug })}>{n(x.records.length)}</Link>
                   </strong>
-                  <span>{x.deles.length === 1 ? "proposição" : "proposições"} desde 2025</span>
+                  <span>{x.records.length === 1 ? "proposição" : "proposições"} desde 2025</span>
                 </li>
-                <li className="fato">
+                <li className="fact">
                   <strong>
-                    <Link href={listUrl("/proposicoes", { author: v.slug, type: "Projetos-de-Lei-Ordinaria" })}>{n(x.projetos.length)}</Link>
+                    <Link href={listUrl("/proposicoes", { author: v.slug, type: "Projetos-de-Lei-Ordinaria" })}>{n(x.bills.length)}</Link>
                   </strong>
                   <span>
-                    {x.projetos.length === 1 ? "projeto de lei" : "projetos de lei"};{" "}
-                    <Link href={listUrl("/proposicoes", x.filtroProjetosLei)}>{n(x.nProjetosLei)}</Link>{" "}
-                    {x.nProjetosLei === 1 ? "já citado" : "já citados"} como origem de uma lei
+                    {x.bills.length === 1 ? "projeto de lei" : "projetos de lei"};{" "}
+                    <Link href={listUrl("/proposicoes", x.billsFilter)}>{n(x.nBills)}</Link>{" "}
+                    {x.nBills === 1 ? "já citado" : "já citados"} como origem de uma lei
                   </span>
                 </li>
               </ul>
@@ -119,26 +119,26 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
               />
               <h3>Tipos</h3>
               <Proportion parts={x.groups.map((g) => ({ slug: g.slug as "pedidos", name: g.name, n: g.n }))} />
-              <span className="rotulo-derivado" style={{ marginTop: "1.5rem", marginBottom: 0 }}>
+              <span className="derived-label" style={{ marginTop: "1.5rem", marginBottom: 0 }}>
                 <Icon name="info" size={14} /> Classificação automática pelo texto
               </span>
               <h3 style={{ marginTop: "0.35rem" }}>Assuntos dos pedidos (%)</h3>
-              {x.temas.length > 0 ? (
+              {x.topics.length > 0 ? (
                 <BarChart
                   title={`Assuntos de ${v.name}`}
                   unit="%"
                   max={maxTopicPct}
-                  items={x.temas.slice(0, 5).map((t) => ({
+                  items={x.topics.slice(0, 5).map((t) => ({
                     key: t.slug,
                     name: t.name,
-                    n: percent1(t.n, x.pedidos.length),
+                    n: percent1(t.n, x.requests.length),
                     href: listUrl("/proposicoes", t.filter),
                   }))}
                 />
               ) : (
                 <p className="small soft">Nenhum pedido classificado neste período.</p>
               )}
-              <span className="rotulo-derivado" style={{ marginTop: "1.5rem", marginBottom: 0 }}>
+              <span className="derived-label" style={{ marginTop: "1.5rem", marginBottom: 0 }}>
                 <Icon name="info" size={14} /> Classificação automática pelo texto
               </span>
               <h3 style={{ marginTop: "0.35rem" }}>Bairros mais citados</h3>

@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 
 export default function About() {
   return (
-    <div className="prosa">
+    <div className="prose">
       <h1>Sobre o {SITE.name}</h1>
       <p className="lede">
         O {SITE.name} é um projeto gratuito do <strong>{SITE.organization}</strong>. Ele reúne os pedidos e projetos apresentados na Câmara de {SITE.city}. Em cada resultado, você encontra o link para o documento oficial.
       </p>
 
-      <nav className="sumario" aria-label="Nesta página">
-        <p className="sumario-titulo">Nesta página</p>
+      <nav className="toc" aria-label="Nesta página">
+        <p className="toc-title">Nesta página</p>
         <ul>
           <li><a href="#quem">Mantenedor e finalidade</a></li>
           <li><a href="#principios">Princípios editoriais</a></li>
@@ -30,13 +30,12 @@ export default function About() {
 
       <h2 id="quem">Quem mantém e por quê</h2>
       <p>
-        O Observatório Social do Brasil – {SITE.city} (CNPJ {SITE.cnpj}) é uma associação civil sem fins lucrativos e apartidária, vinculada
-        à <a href={SITE.osb.network}>rede Observatório Social do Brasil</a> e dedicada a {SITE.mission}. Mais ações da entidade ficam em{" "}
-        <a href={SITE.osb.site}>{SITE.osb.site.replace("https://", "")}</a>.
+        O {SITE.organization} (CNPJ {SITE.cnpj}) é uma associação civil sem fins lucrativos e apartidária, integrante do{" "}
+        <a href={SITE.osb.network}>Sistema Observatório Social do Brasil</a>. Missão: “{SITE.mission}” As demais ações da entidade estão
+        em <a href={SITE.osb.site}>{SITE.osb.site.replace("https://", "")}</a>.
       </p>
       <p>
-        Em vez de planilhas ou painéis atualizados manualmente uma vez por mês, o portal coleta automaticamente a API pública da Câmara duas
-        vezes ao dia e permite responder diretamente pelo navegador:
+        O portal lê a API pública da Câmara automaticamente, cerca de duas vezes por dia, e responde pelo navegador perguntas como:
       </p>
       <ul>
         <li>quais pedidos foram apresentados para determinado bairro (<Link href="/bairros">Bairros</Link>);</li>
@@ -46,7 +45,7 @@ export default function About() {
       </ul>
 
       <h2 id="principios">Seis princípios do projeto</h2>
-      <ol className="passos">
+      <ol className="steps">
         <li>
           <strong>Apartidarismo:</strong> ordem exclusivamente alfabética para os vereadores, sem ranking, notas individuais ou cores
           partidárias.
@@ -81,15 +80,15 @@ export default function About() {
         O site adota o padrão <em>PWA (Aplicativo Web Progressivo)</em> e pode ser adicionado à tela inicial pelo botão{" "}
         <strong>Menu / Mais</strong> ou diretamente pelo navegador, sem depender de lojas de aplicativos:
       </p>
-      <div className="quadro-duplo">
-        <section className="quadro-card" aria-labelledby="pwa-android">
+      <div className="frame-pair">
+        <section className="frame-card" aria-labelledby="pwa-android">
           <h3 id="pwa-android">No Android (Chrome ou Edge)</h3>
           <p>
             Abra o menu do portal (<strong>Mais</strong>) ou o menu do navegador e escolha <strong>“Instalar aplicativo”</strong> ou{" "}
             <strong>“Adicionar à tela inicial”</strong>.
           </p>
         </section>
-        <section className="quadro-card" aria-labelledby="pwa-iphone">
+        <section className="frame-card" aria-labelledby="pwa-iphone">
           <h3 id="pwa-iphone">No iPhone (Safari)</h3>
           <p>
             Toque em <strong>Compartilhar</strong> na barra inferior do Safari e selecione <strong>“Adicionar à Tela de Início”</strong>.

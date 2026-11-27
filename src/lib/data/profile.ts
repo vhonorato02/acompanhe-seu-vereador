@@ -3,11 +3,9 @@ import { countBy, filterRecords } from "./query";
 import type { LegislativeRecord } from "./types";
 
 export interface YearRange {
-
   year: number | null;
   total: number;
   byType: Array<{ type: string; n: number }>;
-
   byMonth: number[];
 }
 

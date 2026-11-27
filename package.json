@@ -17,9 +17,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "e2e:servidor": "next start -p 3100",
-    "auditar:heuristicas": "tsx scripts/auditar-heuristicas.ts",
-    "auditar:cobertura": "tsx scripts/verify-tree.ts",
+    "e2e:server": "next start -p 3100",
+    "audit:heuristics": "tsx scripts/audit-heuristics.ts",
+    "audit:production": "tsx scripts/audit-production-data.ts",
+    "reconcile:powerbi": "tsx scripts/reconcile-powerbi.ts",
     "verify:tree": "tsx scripts/verify-tree.ts"
   },
   "dependencies": {

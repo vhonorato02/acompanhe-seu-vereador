@@ -9,8 +9,8 @@ function files(dir: string): string[] {
   });
 }
 
-describe("tokens de design", () => {
-  it("todo var(--token) usado está definido (sobra de sistema visual antigo cai silenciosamente)", () => {
+describe("design tokens", () => {
+  it("every var(--token) in use is defined", () => {
     const sources = files("src").map((p) => readFileSync(p, "utf8"));
     const defined = new Set(sources.flatMap((s) => [...s.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1])));
 
@@ -19,7 +19,7 @@ describe("tokens de design", () => {
     expect([...used].filter((t) => !defined.has(t)).sort()).toEqual([]);
   });
 
-  it("retratos dos vereadores não aplicam filtro grayscale em CSS", () => {
+  it("council member portraits do not apply a CSS grayscale filter", () => {
     const css = files("src").filter((file) => file.endsWith(".css")).map((file) => readFileSync(file, "utf8")).join("\n");
     expect(css).not.toMatch(/grayscale\s*\(/i);
   });

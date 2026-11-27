@@ -40,8 +40,8 @@ export default function Start() {
 
   return (
     <>
-      <section className="hero" aria-labelledby="titulo">
-        <h1 id="titulo">Acompanhe o que os vereadores apresentam na Câmara</h1>
+      <section className="hero" aria-labelledby="page-title">
+        <h1 id="page-title">Acompanhe o que os vereadores apresentam na Câmara</h1>
         <p className="lede">
           Busque um assunto, como iluminação, ou escolha um vereador. Abra um resultado para ler o pedido e consultar o documento da Câmara.
           A consulta cobre o período desde janeiro de 2025. Última atualização em {formatCollectionDate(d.run.collectedAt)}.
@@ -50,39 +50,39 @@ export default function Start() {
         <SearchBox />
 
         <nav aria-label="Assuntos mais pedidos">
-          <ul className="atalhos">
+          <ul className="shortcuts">
             {p.requestTopics.slice(0, 6).map((t) => (
               <li key={t.slug}>
                 <Link className="chip" href={listUrl("/proposicoes", t.filter)}>
-                  {t.name} <span className="conta">{n(t.n)}</span>
+                  {t.name} <span className="count">{n(t.n)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        <div className="kpi-grade">
+        <div className="kpi-grid">
           <Link href="/proposicoes" className="kpi-card">
             <span className="kpi-num">{n(total)}</span>
-            <span className="kpi-rotulo">Proposições registradas</span>
+            <span className="kpi-label">Proposições registradas</span>
           </Link>
           <Link href={listUrl("/proposicoes", { group: "projetos" })} className="kpi-card">
             <span className="kpi-num">{n(bills)}</span>
-            <span className="kpi-rotulo">Projetos e propostas normativas</span>
+            <span className="kpi-label">Projetos e propostas normativas</span>
           </Link>
           <Link href="/normas" className="kpi-card">
             <span className="kpi-num">{n(d.measures.length)}</span>
-            <span className="kpi-rotulo">Leis e normas publicadas</span>
+            <span className="kpi-label">Leis e normas publicadas</span>
           </Link>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="t-vereadores">
+      <section className="section" aria-labelledby="t-members">
         <div className="section-head">
-          <h2 id="t-vereadores">Os {nMembers} vereadores em exercício</h2>
+          <h2 id="t-members">Os {nMembers} vereadores em exercício</h2>
           <Link href="/comparar">Comparar</Link>
         </div>
-        <ul className="galeria">
+        <ul className="gallery">
           {d.members.map((v, i) => (
             <li key={v.slug}>
               <MemberPortrait v={v} priority={i < 6} />
@@ -94,16 +94,16 @@ export default function Start() {
         </p>
       </section>
 
-      <section className="banda section" aria-labelledby="t-bairros">
+      <section className="band section" aria-labelledby="t-neighborhoods">
         <div>
           <div className="section-head">
-            <h2 id="t-bairros">Pedidos por bairro</h2>
+            <h2 id="t-neighborhoods">Pedidos por bairro</h2>
             <Link href="/bairros">Todos os {n(p.neighborhoods.length)}</Link>
           </div>
           <p className="lede" style={{ marginTop: "-0.35rem", marginBottom: "0.85rem" }}>
             Localidades identificadas automaticamente nas ementas (os resumos oficiais) das proposições desta legislatura.
           </p>
-          <span className="rotulo-derivado">
+          <span className="derived-label">
             <Icon name="info" size={14} /> Classificação automática pelo texto da ementa
           </span>
           <BarChart
@@ -114,17 +114,17 @@ export default function Start() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="t-numeros">
+      <section className="section" aria-labelledby="t-overview">
         <div className="section-head">
-          <h2 id="t-numeros">Visão geral da Câmara</h2>
+          <h2 id="t-overview">Visão geral da Câmara</h2>
           <Link href="/como-funciona">Como funciona</Link>
         </div>
         <p className="lede" style={{ marginTop: "-0.35rem", marginBottom: "1.25rem" }}>
           Cada número abaixo abre exatamente a lista dos documentos oficiais contabilizados.
         </p>
 
-        <article className="historia" aria-labelledby="h-pedidos">
-          <h3 id="h-pedidos">{inTen} em cada 10 proposições são pedidos ao Executivo ou a concessionárias</h3>
+        <article className="story" aria-labelledby="h-requests">
+          <h3 id="h-requests">{inTen} em cada 10 proposições são pedidos ao Executivo ou a concessionárias</h3>
           <p className="lede">
             Indicações e requerimentos tratam de solicitações operacionais e pedidos de informação; projetos de lei propõem regras para o
             município e somam {n(bills)} registros. <Link href="/como-funciona#tipos">Entenda cada tipo</Link>.
@@ -135,8 +135,8 @@ export default function Start() {
           />
         </article>
 
-        <article className="historia" aria-labelledby="h-ritmo">
-          <h3 id="h-ritmo">Produção mês a mês</h3>
+        <article className="story" aria-labelledby="h-pace">
+          <h3 id="h-pace">Produção mês a mês</h3>
           <p className="lede">
             O mês com maior volume publicado foi {monthName(Number(peakMonth), true)} de {peakYear}, com {n(peak.total)} documentos. Selecione uma
             coluna para consultar os itens do período.
@@ -149,15 +149,15 @@ export default function Start() {
           />
         </article>
 
-        <div className="duas-colunas">
-          <article className="historia" aria-labelledby="h-temas">
-            <span className="rotulo-derivado">
+        <div className="two-columns">
+          <article className="story" aria-labelledby="h-topics">
+            <span className="derived-label">
               <Icon name="info" size={14} /> Classificação automática pelo texto
             </span>
-            <h3 id="h-temas">Assuntos mais frequentes nos pedidos</h3>
+            <h3 id="h-topics">Assuntos mais frequentes nos pedidos</h3>
             {topic1 && (
               <p className="lede">
-                {topic1.name} aparece em {percent(topic1.n, p.pedidos.length)}% dos {n(p.pedidos.length)} pedidos. Um mesmo documento pode
+                {topic1.name} aparece em {percent(topic1.n, p.requests.length)}% dos {n(p.requests.length)} pedidos. Um mesmo documento pode
                 tratar de mais de um assunto. <Link href="/metodologia#temas">Critérios de classificação</Link>.
               </p>
             )}
@@ -173,11 +173,11 @@ export default function Start() {
             />
           </article>
 
-          <article className="historia" aria-labelledby="h-destinos">
-            <span className="rotulo-derivado">
+          <article className="story" aria-labelledby="h-recipients">
+            <span className="derived-label">
               <Icon name="info" size={14} /> Classificação automática pelo vocativo
             </span>
-            <h3 id="h-destinos">Destinatários dos pedidos</h3>
+            <h3 id="h-recipients">Destinatários dos pedidos</h3>
             <p className="lede">
               {percent(cityHall, totalRecipients)}% dos pedidos são endereçados à Prefeitura; os demais seguem para concessionárias,
               autarquias estaduais e Mesa Diretora. <Link href="/metodologia#destinos">Ver regra aplicada</Link>.
@@ -189,27 +189,27 @@ export default function Start() {
           </article>
         </div>
 
-        <div className="duas-colunas">
-          <article className="historia" aria-labelledby="h-leis">
-            <span className="rotulo-derivado">
+        <div className="two-columns">
+          <article className="story" aria-labelledby="h-laws">
+            <span className="derived-label">
               <Icon name="info" size={14} /> Vínculo pelo número do projeto citado na norma
             </span>
-            <h3 id="h-leis">Projetos vinculados a leis publicadas</h3>
+            <h3 id="h-laws">Projetos vinculados a leis publicadas</h3>
             <p className="lede">
               Quando a ementa de uma norma informa o número do projeto de origem, o portal associa os dois registros.{" "}
               <Link href="/normas">Consultar leis e normas</Link>.
             </p>
             {memberFunnel && (
-              <div className="funil">
-                <div className="funil-linha">
-                  <div className="rotulos">
+              <div className="funnel">
+                <div className="funnel-row">
+                  <div className="labels">
                     <span>Projetos de lei de vereadores</span>
                     <span>
                       <Link href={listUrl("/proposicoes", memberFunnel.enactedFilter)}>{n(memberFunnel.enacted)}</Link> de{" "}
                       <Link href={listUrl("/proposicoes", memberFunnel.submittedFilter)}>{n(memberFunnel.submitted)}</Link>
                     </span>
                   </div>
-                  <div className="funil-barra" aria-hidden="true">
+                  <div className="funnel-bar" aria-hidden="true">
                     <span style={{ width: `${Math.max(1, percent(memberFunnel.enacted, memberFunnel.submitted))}%` }} />
                   </div>
                   <p className="small soft">citados expressamente como origem de norma publicada ({percent(memberFunnel.enacted, memberFunnel.submitted)}%)</p>
@@ -228,8 +228,8 @@ export default function Start() {
             </p>
           </article>
 
-          <article className="historia" aria-labelledby="h-rede">
-            <h3 id="h-rede">Coautoria entre vereadores</h3>
+          <article className="story" aria-labelledby="h-network">
+            <h3 id="h-network">Coautoria entre vereadores</h3>
             <p className="lede">
               {percent(singleAuthor, total)}% das proposições têm autoria individual. Nos demais casos,{" "}
               {allPairs === possible ? "todos os pares possíveis" : `${allPairs} dos ${possible} pares possíveis`} já assinaram ao menos
@@ -239,7 +239,7 @@ export default function Start() {
           </article>
         </div>
 
-        <p className="nota" style={{ marginTop: "1.25rem" }}>
+        <p className="note" style={{ marginTop: "1.25rem" }}>
           <strong>Contexto metodológico:</strong> volume de registros não mede qualidade legislativa. Projetos de lei demandam pareceres e
           votação em plenário, enquanto pedidos operacionais podem ser reiterados diversas vezes. Não elaboramos rankings ou notas
           individuais.

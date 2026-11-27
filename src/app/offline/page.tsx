@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function Offline() {
   return (
-    <div className="prosa">
+    <div className="prose">
       <h1>Sem conexão</h1>
       <p className="lede">
         Você está sem internet. Para ver os documentos da Câmara, conecte o aparelho novamente.

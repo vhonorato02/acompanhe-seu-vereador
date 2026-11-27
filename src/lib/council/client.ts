@@ -6,7 +6,7 @@ export const USER_AGENT = COLLECTOR_USER_AGENT;
 export class CollectionError extends Error {
   constructor(
     message: string,
-    readonly kind: "vazio" | "bloqueio" | "http" | "formato" | "rede" | "plausibilidade",
+    readonly kind: "empty" | "blocked" | "http" | "format" | "network" | "plausibility",
   ) {
     super(message);
     this.name = "CollectionError";
@@ -31,7 +31,6 @@ function retryAfterWait(value: string | null | undefined, now = Date.now()): num
 
 export interface ClientOptions {
   token: string;
-
   intervalMs?: number;
   fetchImpl?: FetchLike;
   sleep?: (ms: number) => Promise<void>;
@@ -75,23 +74,22 @@ export class CouncilClient {
         this.last = Date.now();
         const body = await res.text();
         if (/Bot Verification|lsrecap/i.test(body)) {
-          throw new CollectionError(`Desafio anti-robô em ${description}; coleta interrompida.`, "bloqueio");
+          throw new CollectionError(`Anti-bot challenge at ${description}; collection aborted.`, "blocked");
         }
         if (res.status === 429) {
-
           requestedWait = retryAfterWait(res.headers?.get("retry-after")) ?? 30_000;
-          throw new CollectionError(`HTTP 429 em ${description}`, "http");
+          throw new CollectionError(`HTTP 429 at ${description}`, "http");
         }
-        if (res.status >= 500) throw new CollectionError(`HTTP ${res.status} em ${description}`, "http");
+        if (res.status >= 500) throw new CollectionError(`HTTP ${res.status} at ${description}`, "http");
         if (res.status !== 200) {
-          throw new CollectionError(`HTTP ${res.status} em ${description}`, "http");
+          throw new CollectionError(`HTTP ${res.status} at ${description}`, "http");
         }
 
-        if (body.trim() === "") throw new CollectionError(`Resposta vazia em ${description} (token inválido?)`, "vazio");
+        if (body.trim() === "") throw new CollectionError(`Empty response at ${description} (invalid token?)`, "empty");
         try {
           return JSON.parse(body) as unknown;
         } catch {
-          throw new CollectionError(`Resposta não é JSON em ${description}`, "formato");
+          throw new CollectionError(`Response at ${description} is not JSON`, "format");
         }
       } catch (e) {
         this.last = Date.now();
@@ -108,7 +106,7 @@ export class CouncilClient {
     }
     if (lastError instanceof CollectionError) throw lastError;
 
-    const reason = lastError instanceof Error ? lastError.name : "erro desconhecido";
-    throw new CollectionError(`Falha de rede em ${description} (${reason})`, "rede");
+    const reason = lastError instanceof Error ? lastError.name : "unknown error";
+    throw new CollectionError(`Network failure at ${description} (${reason})`, "network");
   }
 }

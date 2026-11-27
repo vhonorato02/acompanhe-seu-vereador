@@ -6,16 +6,16 @@ import type { CouncilMember } from "@/lib/data/types";
 export function MemberPortrait({ v, priority = false }: { v: CouncilMember; priority?: boolean }) {
   const role = v.role && v.role !== "Vereador" ? v.role : null;
   return (
-    <Link href={`/vereadores/${v.slug}`} className="rosto">
+    <Link href={`/vereadores/${v.slug}`} className="portrait">
       <ViewTransition name={`foto-${v.slug}`}>
-        <div className="rosto-foto">
+        <div className="portrait-photo">
           {v.photo ? (
             <Image src={v.photo} alt="" fill sizes="(min-width: 52rem) 8rem, 30vw" priority={priority} />
           ) : null}
         </div>
       </ViewTransition>
-      <div className="rosto-nome">{v.name}</div>
-      <div className="rosto-partido">
+      <div className="portrait-name">{v.name}</div>
+      <div className="portrait-party">
         {v.party}
         {role ? `, ${role.toLowerCase()}` : ""}
       </div>

@@ -77,7 +77,7 @@ export function toLegislativeRecord(
   withheld: ReadonlySet<string> = WITHHELD_KEYS,
 ): LegislativeRecord {
   const id = officialId(p.link);
-  if (id === null) throw new Error(`Link sem id numérico: ${p.link}`);
+  if (id === null) throw new Error(`Link has no numeric id: ${p.link}`);
   const authorship = decodeEntities(p.autoria);
   const authors = splitAuthors(authorship);
   const memberAuthors = unique(
@@ -88,12 +88,11 @@ export function toLegislativeRecord(
     type,
     title: decodeEntities(p.titulo).trim(),
     ...parseNumberAndYear(p.titulo),
-
     summary: withheld.has(`${type}:${id}`) ? WITHHELD_SUMMARY : decodeEntities(p.ementa).replace(/\r\n?/g, "\n").trim(),
     authorship: authorship.trim(),
     authors,
     memberAuthors,
-    data: p.data,
+    publishedAt: p.data,
     link: p.link.replace(/#.*$/, ""),
   };
 }

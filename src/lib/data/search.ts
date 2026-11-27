@@ -22,6 +22,16 @@ export interface SearchQuery {
   year?: number;
 }
 
+export interface SearchResponse {
+  q: string;
+  query?: SearchQuery;
+  total: number;
+  items: LegislativeRecord[];
+  members: CouncilMember[];
+  authors: CouncilMember[];
+  measures: number;
+}
+
 export function parseQuery(q: string): SearchQuery {
   let rest = normalizeText(q).replace(/\bn\s*[.º°]+\s*/g, " ");
   const out: SearchQuery = { text: "" };

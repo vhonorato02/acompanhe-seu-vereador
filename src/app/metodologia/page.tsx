@@ -21,25 +21,25 @@ export default function Methodology() {
   const d = dataset();
   const pa = panorama();
   const withoutMember = d.proposals.filter((p) => p.memberAuthors.length === 0).length;
-  const classified = pa.pedidos.filter((r) => deriveFields(r).topics.length > 0).length;
+  const classified = pa.requests.filter((r) => deriveFields(r).topics.length > 0).length;
   const withNeighborhood = d.proposals.filter((r) => deriveFields(r).neighborhoods.length > 0).length;
   const citations = pa.neighborhoods.reduce((a, b) => a + b.n, 0);
   const mode =
-    d.run.mode === "completo"
+    d.run.mode === "full"
       ? "coleta completa a partir do início"
       : d.run.mode === "incremental"
         ? "coleta incremental (registros novos e revisão de 45 dias anteriores)"
         : "amostra reduzida de desenvolvimento";
 
   return (
-    <div className="prosa">
+    <div className="prose">
       <h1>Metodologia</h1>
       <p className="lede">
         De onde vem cada número? Veja quais documentos da Câmara entram na contagem, como aparecem os pedidos assinados em conjunto e como conferir um resultado na fonte.
       </p>
 
-      <nav className="sumario" aria-label="Nesta página">
-        <p className="sumario-titulo">Nesta página</p>
+      <nav className="toc" aria-label="Nesta página">
+        <p className="toc-title">Nesta página</p>
         <ul>
           <li><a href="#fonte">1. Origem dos dados e API</a></li>
           <li><a href="#periodo">2. Período e datas</a></li>
@@ -59,19 +59,18 @@ export default function Methodology() {
         <strong>Última coleta publicada:</strong> {formatCollectionDate(d.run.collectedAt)} ({mode}
         {d.run.requests > 0 ? `, ${n(d.run.requests)} requisições à API` : ""}).
       </p>
-      <div className="acordeoes">
-        <details className="acordeao" open>
+      <div className="accordions">
+        <details className="accordion" open>
           <summary>Como funciona a coleta na API e a validação antes da publicação</summary>
-          <div className="acordeao-corpo">
+          <div className="accordion-body">
             <p>
               <strong>O que é a API e o token de acesso:</strong> a Câmara mantém uma API (Interface de Programação de Aplicações) que entrega
               registros públicos em formato estruturado para leitura automatizada. Para autenticação nesse serviço oficial, o coletor usa uma
               chave institucional chamada <em>token de cidadão</em>, mantida apenas em variável secreta no ambiente de publicação.
             </p>
             <p>
-              <strong>Frequência incremental e rechecagem mensal:</strong> uma rotina automatizada verifica novidades a cada ~12 horas,
-              revisitando os últimos 45 dias para captar edições de ementa. A cada 30 dias ocorre uma coleta integral para refletir eventuais
-              exclusões ou retificações antigas na fonte.
+              <strong>Frequência:</strong> a coleta roda cerca de duas vezes por dia e relê os últimos 45 dias para captar ementas
+              corrigidas. A cada 30 dias, uma coleta completa relê todo o período para refletir exclusões ou correções antigas na fonte.
             </p>
             <p>
               <strong>Travas de integridade:</strong> o coletor aguarda intervalo mínimo de 1 segundo entre requisições e aborta imediatamente
@@ -94,7 +93,7 @@ export default function Methodology() {
       </p>
 
       <h2 id="camadas">3. Três camadas de informação</h2>
-      <ol className="passos">
+      <ol className="steps">
         <li>
           <strong>Fato oficial da fonte:</strong> tipo, número, título, data, autoria, ementa e endereço oficial mantêm o conteúdo publicado
           pela Câmara, com conversão apenas de entidades HTML residuais (como <code>&amp;quot;</code>) e ajuste de caixa alta para leitura.
@@ -135,13 +134,13 @@ export default function Methodology() {
       <p>
         Listas públicas de expressões regulares são aplicadas às ementas dos <strong>Pedidos</strong> após normalização de acentos e maiúsculas.
         Um pedido pode corresponder a mais de um assunto (ex.: luminária de LED em via pública entra em <em>Iluminação</em> e{" "}
-        <em>Ruas e asfalto</em>) ou permanecer sem categoria. Nesta coleta, <strong>{percent(classified, pa.pedidos.length)}%</strong> dos{" "}
-        {n(pa.pedidos.length)} pedidos foram classificados em ao menos um assunto.
+        <em>Ruas e asfalto</em>) ou permanecer sem categoria. Nesta coleta, <strong>{percent(classified, pa.requests.length)}%</strong> dos{" "}
+        {n(pa.requests.length)} pedidos foram classificados em ao menos um assunto.
       </p>
-      <div className="acordeoes">
-        <details className="acordeao">
+      <div className="accordions">
+        <details className="accordion">
           <summary>Ver as 12 categorias de assunto e falsos positivos bloqueados</summary>
-          <div className="acordeao-corpo">
+          <div className="accordion-body">
             <p>
               As expressões evitam coincidências falsas observadas na base real: <em>“posteriormente”</em> não aciona <em>poste</em>,{" "}
               <em>“aguardar”</em> não entra em <em>água</em>, o sobrenome <em>“Matos”</em> não vira <em>mato</em>, <em>“garrafa PET”</em> é
@@ -166,10 +165,10 @@ export default function Methodology() {
         com ao menos <strong>{MIN_NEIGHBORHOOD} ocorrências</strong> ({n(pa.neighborhoods.length)} bairros e {n(citations)} citações); nos perfis individuais,
         o limite mínimo é de 2 citações. Citar um bairro indica menção no texto do pedido, não execução de obra.
       </p>
-      <div className="acordeoes">
-        <details className="acordeao">
+      <div className="accordions">
+        <details className="accordion">
           <summary>Ver variantes de grafia agrupadas e termos descartados</summary>
-          <div className="acordeao-corpo">
+          <div className="accordion-body">
             <ul className="small">
               {NEIGHBORHOOD_VARIANTS.map((g) => (
                 <li key={g.name}>
@@ -195,7 +194,7 @@ export default function Methodology() {
       <h3 id="leis">Vínculo entre projeto de lei e norma publicada</h3>
       <p>
         Sempre que a ementa de uma norma publicada menciona o projeto original (ex.: <em>“Projeto de Lei nº 148/2026”</em>), os dois registros
-        são associados e a norma passa a constar no perfil dos signatários do projeto ({n(pa.viraram.length)} normas vinculadas nesta coleta).
+        são associados e a norma passa a constar no perfil dos signatários do projeto ({n(pa.enacted.length)} normas vinculadas nesta coleta).
         Por ausência de menção frequente em leis do Executivo e pela presença de projetos em tramitação no total apresentado, esse número
         representa apenas um mínimo observável.
       </p>
@@ -212,6 +211,10 @@ export default function Methodology() {
         <li><strong>Votações nominais, presença e tramitação:</strong> não constam na API de Dados Abertos da Câmara.</li>
         <li><strong>Vereadores fora de exercício:</strong> o cadastro da API lista apenas parlamentares ativos na data da coleta.</li>
         <li><strong>Exclusões raras na origem:</strong> atualizam na coleta completa executada mensalmente.</li>
+        <li>
+          <strong>Títulos fora do padrão:</strong> {n(d.proposals.filter((r) => r.year === null).length)} proposições não trazem número e ano
+          no formato “Tipo nº N/AAAA”. Elas aparecem nas listas e nos totais, mas não nos filtros por ano.
+        </li>
         <li><strong>Íntegra dos documentos:</strong> mantida exclusivamente no site oficial da Câmara, acessível via link externo em cada item.</li>
       </ul>
 

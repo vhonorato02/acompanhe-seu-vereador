@@ -14,19 +14,19 @@ export function Item({ r, bySlug }: { r: LegislativeRecord; bySlug: ReadonlyMap<
   const others = r.authors.filter((a) => !known.has(normalizeText(a)));
   return (
     <article className="item">
-      <div className="item-topo">
-        <a className="item-nome" href={r.link}>
+      <div className="item-header">
+        <a className="item-name" href={r.link}>
           {recordTitle(r.type, r.number, r.year, r.title)}
           <Icon name="external" size={14} />
         </a>
-        <time className="item-data" dateTime={r.data.replace(" ", "T")}>
-          {shortDate(r.data)}
+        <time className="item-date" dateTime={r.publishedAt.replace(" ", "T")}>
+          {shortDate(r.publishedAt)}
         </time>
       </div>
-      <p className="item-ementa">{r.summary ? displayLabel(r.summary) : <span className="soft">Sem ementa publicada.</span>}</p>
-      <div className="item-pe">
+      <p className="item-summary">{r.summary ? displayLabel(r.summary) : <span className="soft">Sem ementa publicada.</span>}</p>
+      <div className="item-footer">
         {members.length > 0 && (
-          <span className="avatares">
+          <span className="avatars">
             {members.slice(0, 4).map((v) => (
               <Avatar key={v.slug} v={v} />
             ))}

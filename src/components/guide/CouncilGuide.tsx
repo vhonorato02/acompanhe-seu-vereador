@@ -6,73 +6,88 @@ export function CouncilGuide() {
     <>
       <h2 id="papel">O que faz um vereador e o que cabe à Prefeitura</h2>
       <p>
-        Um exemplo em {SITE.city}: um vereador pode pedir o reparo de uma rua e acompanhar a resposta. A Prefeitura organiza a obra. No portal, você encontra o pedido e o link para conferir o documento original.
+        Exemplo em {SITE.city}: o vereador pede o conserto de uma rua; quem faz a obra é a Prefeitura. No portal você encontra o pedido e o
+        link para o documento oficial.
       </p>
-      <div className="quadro-duplo">
-        <section className="quadro-card" aria-labelledby="q-camara">
-          <h3 id="q-camara">Câmara Municipal (Vereadores)</h3>
+      <div className="frame-pair">
+        <section className="frame-card" aria-labelledby="q-council">
+          <h3 id="q-council">Câmara Municipal (Vereadores)</h3>
           <ul>
-            <li><strong>Propõe e vota leis.</strong> Os vereadores apresentam projetos de lei, discutem as propostas e votam. Também votam o orçamento da cidade.</li>
-            <li><strong>Fiscaliza os gastos da Prefeitura.</strong> Os vereadores pedem documentos, acompanham obras e analisam contratos e contratações. A Câmara também julga as contas do prefeito.</li>
-            <li><strong>Encaminha pedidos dos moradores.</strong> Por exemplo, um vereador pode pedir que a Prefeitura troque uma lâmpada na rua.</li>
+            <li>
+              <strong>Faz as leis.</strong> Apresenta projetos de lei e vota as leis municipais, inclusive o orçamento da cidade.
+            </li>
+            <li>
+              <strong>Fiscaliza.</strong> Analisa como a Prefeitura está gastando o dinheiro público, solicitando documentos e questionando as
+              obras, os contratos e as contratações. Também analisa e julga as contas e despesas do Executivo.
+            </li>
+            <li>
+              <strong>Leva pedidos da população.</strong> Por exemplo, pede à Prefeitura a troca de uma lâmpada na rua.
+            </li>
           </ul>
         </section>
-        <section className="quadro-card" aria-labelledby="q-prefeitura">
-          <h3 id="q-prefeitura">Prefeitura (Prefeito e Secretarias)</h3>
+        <section className="frame-card" aria-labelledby="q-executive">
+          <h3 id="q-executive">Prefeitura (Prefeito e Secretarias)</h3>
           <ul>
-            <li><strong>Executa obras e serviços:</strong> gerencia as equipes de pavimentação, iluminação, limpeza, postos de saúde e escolas municipais.</li>
-            <li><strong>Administra o orçamento:</strong> arrecada tributos, contrata fornecedores e define a ordem de execução das despesas aprovadas.</li>
-            <li><strong>Tem iniciativa exclusiva em cargos e despesas:</strong> somente o prefeito propõe leis sobre remuneração de servidores e estrutura administrativa.</li>
+            <li>
+              <strong>Executa obras e serviços:</strong> pavimentação, iluminação, limpeza, postos de saúde e escolas municipais.
+            </li>
+            <li>
+              <strong>Administra o dinheiro público:</strong> arrecada tributos, contrata fornecedores e decide a ordem dos gastos aprovados.
+            </li>
+            <li>
+              <strong>Propõe certas leis com exclusividade:</strong> só o prefeito pode propor leis sobre cargos, salários de servidores e organização da
+              Prefeitura.
+            </li>
           </ul>
         </section>
       </div>
 
-      <h2 id="dicionario">Glossário de termos legislativos e técnicos</h2>
-      <p>Definições objetivas para termos jurídicos e de tecnologia exibidos nas listas e fichas do portal:</p>
-      <div className="acordeoes">
-        <details className="acordeao" open>
+      <h2 id="dicionario">Glossário</h2>
+      <p>O significado das palavras que aparecem nas listas e fichas do portal.</p>
+      <div className="accordions">
+        <details className="accordion" open>
           <summary>Proposição e ementa</summary>
-          <div className="acordeao-corpo">
+          <div className="accordion-body">
             <p>
-              <strong>Proposição</strong> é uma proposta apresentada oficialmente à Câmara. Pode ser um pedido de informação, uma sugestão de obra ou um projeto de lei.
+              <strong>Proposição</strong> é qualquer documento escrito apresentado na Câmara para pedir algo, como um requerimento, uma
+              indicação ou um projeto de lei.
             </p>
             <p>
-              <strong>Ementa</strong> é o resumo que aparece no início do documento. Ele diz do que o texto trata. Por exemplo:{" "}
+              <strong>Ementa</strong> é o resumo que aparece logo no começo do documento. Por exemplo:{" "}
               <em>“Solicita operação tapa-buraco no bairro Araretama”</em>.
             </p>
           </div>
         </details>
-        <details className="acordeao">
+        <details className="accordion">
           <summary>Coautoria, tramitação, sanção, veto e norma</summary>
-          <div className="acordeao-corpo">
+          <div className="accordion-body">
             <p>
-              <strong>Coautoria:</strong> dois ou mais vereadores assinam a mesma proposta. Ela aparece no perfil de cada um e conta uma vez no total da cidade.
+              <strong>Coautoria:</strong> quando dois ou mais vereadores assinam a mesma proposição. Ela aparece no perfil de cada um, mas conta
+              uma vez só no total da cidade.
             </p>
             <p>
-              <strong>Tramitação:</strong> percurso do projeto pelas comissões técnicas até a votação em plenário.
+              <strong>Tramitação:</strong> o caminho do projeto pelas comissões até a votação em plenário.
             </p>
             <p>
-              <strong>Sanção e veto:</strong> ao aprovar um projeto de lei, a Câmara o envia ao prefeito, que pode sancioná-lo (dar sua aprovação)
-              ou vetá-lo no todo ou em parte, devolvendo a matéria para nova decisão do plenário.
+              <strong>Sanção e veto:</strong> depois de aprovado, o projeto de lei vai ao prefeito. Ele pode sancionar (aprovar) ou vetar
+              (recusar), no todo ou em parte. Se houver veto, a Câmara vota de novo.
             </p>
             <p>
-              <strong>Norma:</strong> texto legal já publicado e em vigor (lei ordinária, lei complementar, decreto legislativo ou resolução).
+              <strong>Norma:</strong> lei, decreto legislativo ou resolução já publicados.
             </p>
           </div>
         </details>
-        <details className="acordeao">
-          <summary>API de Dados Abertos</summary>
-          <div className="acordeao-corpo">
+        <details className="accordion">
+          <summary>API de dados abertos</summary>
+          <div className="accordion-body">
             <p>
-              <strong>API</strong> (Interface de Programação de Aplicações) é o canal eletrônico mantido pela própria Câmara Municipal para
-              entregar os registros públicos em formato estruturado diretamente a programas de computador, sem transcrição manual de páginas. É
-              a partir dessa API oficial que o portal atualiza sua base de dados. Saiba mais em <Link href="/metodologia">Metodologia</Link> ou
-              acesse os arquivos em <Link href="/dados">Dados abertos</Link>.
+              <strong>API</strong> é o canal pelo qual a Câmara entrega seus registros públicos diretamente a programas de computador. O
+              portal se atualiza por essa API oficial, sem digitação manual. Veja a <Link href="/metodologia">Metodologia</Link> e os{" "}
+              <Link href="/dados">Dados abertos</Link>.
             </p>
           </div>
         </details>
       </div>
-
     </>
   );
 }

@@ -34,18 +34,17 @@ export function ColumnChart({
   title: string;
   annotations?: Record<string, string>;
   height?: number;
-
   maxScale?: number;
 }) {
   const max = maxScale ?? Math.max(1, ...data.map((d) => d.total));
   return (
-    <figure className="grafico">
-      <div className="colunas" style={{ height: height }} role="list" aria-label={title}>
+    <figure className="chart">
+      <div className="columns" style={{ height: height }} role="list" aria-label={title}>
         {data.map((d) => {
           const label = `${monthLabel(d.month, true)}: ${n(d.total)} ${d.total === 1 ? "proposição" : "proposições"}`;
           const content = (
             <>
-              <span className="col-pilha" style={{ height: `${pct(d.total, max)}%` }}>
+              <span className="col-stack" style={{ height: `${pct(d.total, max)}%` }}>
                 {stacked
                   ? GROUPS.map((g) =>
                       d.byGroup[g.slug] > 0 ? (
@@ -54,8 +53,8 @@ export function ColumnChart({
                     )
                   : <span className="seg" style={{ flexGrow: 1, background: "var(--g1)" }} />}
               </span>
-              {annotations[d.month] && <span className="col-nota">{annotations[d.month]}</span>}
-              <span className="dica" aria-hidden="true">
+              {annotations[d.month] && <span className="col-note">{annotations[d.month]}</span>}
+              <span className="tooltip" aria-hidden="true">
                 <strong>{n(d.total)}</strong> em {monthLabel(d.month, true)}
               </span>
             </>
@@ -71,7 +70,7 @@ export function ColumnChart({
           );
         })}
       </div>
-      <div className="col-eixo" aria-hidden="true">
+      <div className="col-axis" aria-hidden="true">
         {data.map((d) => {
           const m = Number(d.month.slice(5, 7));
           return <span key={d.month}>{m === 1 ? d.month.slice(0, 4) : m % 3 === 1 ? monthName(m) : ""}</span>;
@@ -89,10 +88,10 @@ export function ColumnChart({
 
 export function Legend() {
   return (
-    <ul className="legenda">
+    <ul className="legend">
       {GROUPS.map((g) => (
         <li key={g.slug}>
-          <span className="amostra" style={{ background: GROUP_COLOR[g.slug] }} aria-hidden="true" />
+          <span className="swatch" style={{ background: GROUP_COLOR[g.slug] }} aria-hidden="true" />
           {g.name}
         </li>
       ))}
@@ -110,18 +109,18 @@ export function Proportion({
   const total = parts.reduce((a, p) => a + p.n, 0);
   const visible = parts.filter((p) => p.n > 0);
   return (
-    <figure className="grafico">
-      <div className="proporcao" aria-hidden="true">
+    <figure className="chart">
+      <div className="ratio" aria-hidden="true">
         {visible.map((p) => (
           <span key={p.slug} style={{ flexGrow: p.n, background: GROUP_COLOR[p.slug] }} />
         ))}
       </div>
-      <ul className="proporcao-rotulos">
+      <ul className="ratio-labels">
         {visible.map((p) => {
           const body = (
             <>
-              <span className="amostra" style={{ background: GROUP_COLOR[p.slug] }} aria-hidden="true" />
-              <span className="pr-nome">{p.name}</span>
+              <span className="swatch" style={{ background: GROUP_COLOR[p.slug] }} aria-hidden="true" />
+              <span className="pr-name">{p.name}</span>
               <span className="pr-num">
                 {n(p.n)} <span className="soft">({pct(p.n, total) < 1 ? "menos de 1%" : `${Math.round(pct(p.n, total))}%`})</span>
               </span>
@@ -150,19 +149,17 @@ export function BarChart({
   unit?: string;
   reference?: boolean;
   referenceLabel?: string;
-
   visible?: number;
-
   twoColumns?: boolean;
 }) {
   const max = fixedMax ?? Math.max(1, ...items.map((i) => Math.max(i.n, i.ref ?? 0)));
   return (
-    <figure className="grafico">
+    <figure className="chart">
       {(() => {
         const line = (i: (typeof items)[number]) => {
           const body = (
             <>
-              <span className="b-nome">
+              <span className="b-name">
                 {i.name}
                 {i.note && <small>{i.note}</small>}
               </span>
@@ -170,8 +167,8 @@ export function BarChart({
                 {n(i.n)}
                 {unit}
               </span>
-              <span className="b-trilha" aria-hidden="true">
-                <span className="b-valor" style={{ width: `${Math.max(1, pct(i.n, max))}%` }} />
+              <span className="b-track" aria-hidden="true">
+                <span className="b-value" style={{ width: `${Math.max(1, pct(i.n, max))}%` }} />
                 {reference && i.ref !== undefined && <span className="b-ref" style={{ left: `${pct(i.ref, max)}%` }} />}
               </span>
             </>
@@ -181,21 +178,21 @@ export function BarChart({
         const k = visible && items.length > visible + 1 ? visible : items.length;
         return (
           <>
-            <ul className={twoColumns ? "barras duas" : "barras"} aria-label={title}>
+            <ul className={twoColumns ? "bars two-up" : "bars"} aria-label={title}>
               {items.slice(0, k).map(line)}
             </ul>
             {k < items.length && (
-              <details className="mais-barras">
+              <details className="more-bars">
                 <summary>Mostrar mais {items.length - k}</summary>
-                <ul className="barras">{items.slice(k).map(line)}</ul>
+                <ul className="bars">{items.slice(k).map(line)}</ul>
               </details>
             )}
           </>
         );
       })()}
       {reference && referenceLabel && (
-        <p className="legenda-ref small soft">
-          <span className="b-ref-amostra" aria-hidden="true" /> {referenceLabel}
+        <p className="legend-ref small soft">
+          <span className="b-ref-swatch" aria-hidden="true" /> {referenceLabel}
         </p>
       )}
     </figure>
@@ -205,7 +202,7 @@ export function BarChart({
 export function Sparkline({ values, height = 28 }: { values: number[]; height?: number }) {
   const max = Math.max(1, ...values);
   return (
-    <span className="faisca" style={{ height: height }} aria-hidden="true">
+    <span className="sparkline" style={{ height: height }} aria-hidden="true">
       {values.map((v, i) => (
         <span key={i} style={{ height: `${Math.max(4, pct(v, max))}%` }} />
       ))}
@@ -215,11 +212,11 @@ export function Sparkline({ values, height = 28 }: { values: number[]; height?: 
 
 export function DataTable({ title, columns, rows }: { title: string; columns: string[]; rows: Array<Array<string | number>> }) {
   return (
-    <details className="como-tabela">
+    <details className="as-table">
       <summary>Ver como tabela</summary>
       { }
-      <div className="tabela-rolagem" tabIndex={0} role="region" aria-label={title}>
-        <table className="tabela">
+      <div className="table-scroll" tabIndex={0} role="region" aria-label={title}>
+        <table className="data-table">
           <caption className="sr-only">{title}</caption>
           <thead>
             <tr>

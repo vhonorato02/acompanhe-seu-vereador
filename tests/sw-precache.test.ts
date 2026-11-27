@@ -2,17 +2,17 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-describe("service worker: precache só com arquivos que existem", () => {
+describe("service worker: precache lists only existing files", () => {
   const sw = readFileSync(path.join(process.cwd(), "public/sw.js"), "utf8");
   const list = /const PRECACHE = \[([^\]]*)\]/.exec(sw)?.[1] ?? "";
   const paths = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1] ?? "");
   if (/\bOFFLINE\b/.test(list)) paths.push(/const OFFLINE = "([^"]+)"/.exec(sw)?.[1] ?? "");
 
-  it("encontra a lista", () => {
+  it("finds the list", () => {
     expect(paths.length).toBeGreaterThan(1);
   });
 
-  it.each(paths)("%s existe em public/ ou como rota do app", (c) => {
+  it.each(paths)("%s exists in public/ or as an app route", (c) => {
     const name = c.replace(/^\//, "");
     const candidates = [
       path.join("public", name),
@@ -23,7 +23,7 @@ describe("service worker: precache só com arquivos que existem", () => {
   });
 });
 
-describe("ícones e ativos da marca em PNG", () => {
+describe("brand icons and assets in PNG", () => {
   const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   const active: ReadonlyArray<[string, number, number]> = [
     ["public/icones/icone-192.png", 192, 192],
@@ -35,7 +35,7 @@ describe("ícones e ativos da marca em PNG", () => {
     ["public/marca/logo-osb.png", 672, 246],
   ];
 
-  it.each(active)("%s existe, tem assinatura PNG e dimensões %ix%i", (file, width, alt) => {
+  it.each(active)("%s exists with a PNG signature and %ix%i dimensions", (file, width, alt) => {
     const bytes = readFileSync(path.join(process.cwd(), file));
     expect(bytes.subarray(0, 8)).toEqual(PNG_SIG);
     expect(bytes.toString("ascii", 12, 16)).toBe("IHDR");

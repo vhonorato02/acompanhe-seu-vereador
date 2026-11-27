@@ -38,7 +38,6 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === "navigate") {
-
     event.respondWith(fetch(req, { cache: "no-store" }).catch(() => caches.match(OFFLINE).then((r) => r || Response.error())));
     return;
   }

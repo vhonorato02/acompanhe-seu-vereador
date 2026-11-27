@@ -10,15 +10,15 @@ function compute(d: Dataset) {
   const enacted = enactedBills(d);
   return {
     d,
-    listaMeses: monthList,
+    monthList,
     monthly: byMonth(d.proposals, monthList),
     groups: byGroup(d.proposals),
-    pedidos: requests,
+    requests,
     requestTopics: byTopic(requests, { group: "pedidos" }),
     neighborhoods: byNeighborhood(d.proposals),
     recipients: byRecipient(d.proposals),
     pairs: memberPairs(d.proposals),
-    viraram: enacted,
+    enacted,
     funnel: legislativeFunnel(d),
   };
 }
@@ -40,26 +40,26 @@ export function memberOverview(slug: string) {
   const theirs = d.proposals.filter((r) => r.memberAuthors.includes(slug));
   const requests = filterRecords(theirs, { group: "pedidos" });
   const topics = byTopic(requests, { author: slug, group: "pedidos" });
-  const referenceTopic = new Map(p.requestTopics.map((t) => [t.slug, (t.n / Math.max(1, p.pedidos.length)) * 100]));
+  const referenceTopic = new Map(p.requestTopics.map((t) => [t.slug, (t.n / Math.max(1, p.requests.length)) * 100]));
   const bills = filterRecords(theirs, { type: "Projetos-de-Lei-Ordinaria" });
-  const enacted = p.viraram.filter((v) => v.bill.memberAuthors.includes(slug));
+  const enacted = p.enacted.filter((v) => v.bill.memberAuthors.includes(slug));
 
   const billsFilter: Filters = { author: slug, type: "Projetos-de-Lei-Ordinaria", law: true };
   const nBills = countBy(d.proposals, billsFilter, context(d));
-  const coauthorship = theirs.filter((r) => r.memberAuthors.length > 1).length;
+  const coauthored = theirs.filter((r) => r.memberAuthors.length > 1).length;
   return {
-    deles: theirs,
-    pedidos: requests,
-    monthly: byMonth(theirs, p.listaMeses),
+    records: theirs,
+    requests,
+    monthly: byMonth(theirs, p.monthList),
     groups: byGroup(theirs, { author: slug }),
-    temas: topics,
-    refTema: referenceTopic,
+    topics,
+    referenceTopic,
     neighborhoods: byNeighborhood(theirs, { author: slug }, 2),
     recipients: byRecipient(theirs),
-    projetos: bills,
-    viraram: enacted,
-    filtroProjetosLei: billsFilter,
-    nProjetosLei: nBills,
-    coautoria: coauthorship,
+    bills,
+    enacted,
+    billsFilter,
+    nBills,
+    coauthored,
   };
 }

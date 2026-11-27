@@ -51,7 +51,6 @@ function readName(excerpt: string, allowArticle = true): string | null {
       continue;
     }
     if (ARTICLE.has(n)) {
-
       const next = words[i + 1];
       if (next && uppercase(next) && !END.has(normalizeText(next))) {
         name.push(n);
@@ -109,7 +108,6 @@ export function neighborhoodsOf(text: string): string[] {
     if (trigger.startsWith("distrito")) {
       keep(readName(rest.split(",")[0] ?? "", false), "Distrito de ");
     } else if (trigger === "bairros") {
-
       for (const [n, item] of rest.split(/,\s*|\s+e\s+/).entries()) {
         const name = readName(item, n === 0);
         if (!name) break;
@@ -141,7 +139,6 @@ export const RECIPIENTS = [
 export type Recipient = (typeof RECIPIENTS)[number]["slug"] | "outros";
 
 export function recipientOf(summary: string, type = ""): Recipient {
-
   const start = normalizeText(summary.slice(0, 160));
   const specific = RECIPIENTS.filter((d) => d.slug !== "prefeitura");
   for (const d of specific) if (d.re.test(start)) return d.slug;
