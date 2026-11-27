@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Fonte } from "@/components/Fonte";
+import { Source } from "@/components/Source";
 import { Icon } from "@/components/Icon";
-import { ListaBairros } from "@/components/ListaBairros";
-import { MIN_BAIRRO } from "@/lib/data/analise";
-import { panorama } from "@/lib/data/painel";
+import { NeighborhoodList } from "@/components/NeighborhoodList";
+import { MIN_NEIGHBORHOOD } from "@/lib/data/analysis";
+import { panorama } from "@/lib/data/dashboard";
 
 export const metadata: Metadata = {
   title: "Bairros",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/bairros" },
 };
 
-export default function Bairros() {
+export default function Neighborhoods() {
   const p = panorama();
   return (
     <>
@@ -23,13 +23,13 @@ export default function Bairros() {
         </p>
         <p>
           <span className="rotulo-derivado">
-            <Icon nome="info" tamanho={14} /> A Câmara não classifica por bairro: o sistema identifica menções no texto. Listamos apenas
-            bairros com pelo menos {MIN_BAIRRO} ocorrências.
+            <Icon name="info" size={14} /> A Câmara não classifica por bairro: o sistema identifica menções no texto. Listamos apenas
+            bairros com pelo menos {MIN_NEIGHBORHOOD} ocorrências.
           </span>
         </p>
       </div>
-      <ListaBairros bairros={p.bairros.map((b) => ({ slug: b.slug, nome: b.nome, n: b.n }))} />
-      <Fonte d={p.d} />
+      <NeighborhoodList neighborhoods={p.neighborhoods.map((b) => ({ slug: b.slug, name: b.name, n: b.n }))} />
+      <Source d={p.d} />
     </>
   );
 }

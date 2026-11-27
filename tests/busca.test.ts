@@ -1,65 +1,65 @@
 import { describe, expect, it } from "vitest";
-import { buscar, interpretar, vereadoresQueCasam } from "@/lib/data/busca";
-import { recortes } from "@/lib/data/perfil";
-import { contar } from "@/lib/data/query";
-import { legivel, nomeItem } from "@/lib/content/tipos";
-import type { Registro, Vereador } from "@/lib/data/types";
+import { searchRecords, parseQuery, matchingMembers } from "@/lib/data/search";
+import { yearRanges } from "@/lib/data/profile";
+import { countBy } from "@/lib/data/query";
+import { displayLabel, recordTitle } from "@/lib/content/types";
+import type { LegislativeRecord, CouncilMember } from "@/lib/data/types";
 
 describe("busca inteligente", () => {
   it("entende tipo, número e ano", () => {
-    expect(interpretar("req 2398/2026")).toEqual({ texto: "", tipo: "Requerimentos", numero: 2398, ano: 2026 });
-    expect(interpretar("Requerimento nº 2398/2026")).toMatchObject({ tipo: "Requerimentos", numero: 2398, ano: 2026 });
-    expect(interpretar("PL 45")).toEqual({ texto: "", tipo: "Projetos-de-Lei-Ordinaria", numero: 45 });
+    expect(parseQuery("req 2398/2026")).toEqual({ text: "", type: "Requerimentos", number: 2398, year: 2026 });
+    expect(parseQuery("Requerimento nº 2398/2026")).toMatchObject({ type: "Requerimentos", number: 2398, year: 2026 });
+    expect(parseQuery("PL 45")).toEqual({ text: "", type: "Projetos-de-Lei-Ordinaria", number: 45 });
   });
 
   it("não come pedaços de palavras comuns", () => {
-    expect(interpretar("Nossa Senhora do Perpétuo Socorro").texto).toBe("nossa senhora do perpetuo socorro");
-    expect(interpretar("iluminação Araretama")).toEqual({ texto: "iluminacao araretama" });
+    expect(parseQuery("Nossa Senhora do Perpétuo Socorro").text).toBe("nossa senhora do perpetuo socorro");
+    expect(parseQuery("iluminação Araretama")).toEqual({ text: "iluminacao araretama" });
   });
 
-  const regs: Registro[] = [
-    { id: "1", tipo: "Requerimentos", titulo: "REQUERIMENTO N.º 2398/2026", numero: 2398, ano: 2026, ementa: "Sabesp", autoria: "", autores: [], autoresVereadores: ["ana"], data: "2026-10-15 09:55:00", link: "x" },
-    { id: "2", tipo: "Indicacoes", titulo: "INDICAÇÃO N.º 2398/2025", numero: 2398, ano: 2025, ementa: "Buraco", autoria: "", autores: [], autoresVereadores: ["ana"], data: "2025-03-02 10:00:00", link: "y" },
-    { id: "3", tipo: "Indicacoes", titulo: "INDICAÇÃO N.º 7/2026", numero: 7, ano: 2026, ementa: "Iluminação no Araretama", autoria: "", autores: [], autoresVereadores: ["beto"], data: "2026-03-20 10:00:00", link: "z" },
+  const records: LegislativeRecord[] = [
+    { id: "1", type: "Requerimentos", title: "REQUERIMENTO N.º 2398/2026", number: 2398, year: 2026, summary: "Sabesp", authorship: "", authors: [], memberAuthors: ["ana"], data: "2026-10-15 09:55:00", link: "x" },
+    { id: "2", type: "Indicacoes", title: "INDICAÇÃO N.º 2398/2025", number: 2398, year: 2025, summary: "Buraco", authorship: "", authors: [], memberAuthors: ["ana"], data: "2025-03-02 10:00:00", link: "y" },
+    { id: "3", type: "Indicacoes", title: "INDICAÇÃO N.º 7/2026", number: 7, year: 2026, summary: "Iluminação no Araretama", authorship: "", authors: [], memberAuthors: ["beto"], data: "2026-03-20 10:00:00", link: "z" },
   ];
 
   it("acha pelo número e pelo texto", () => {
-    expect(buscar(regs, "req 2398/2026").map((r) => r.id)).toEqual(["1"]);
-    expect(buscar(regs, "2398").map((r) => r.id)).toEqual(["1", "2"]);
-    expect(buscar(regs, "araretama").map((r) => r.id)).toEqual(["3"]);
+    expect(searchRecords(records, "req 2398/2026").map((r) => r.id)).toEqual(["1"]);
+    expect(searchRecords(records, "2398").map((r) => r.id)).toEqual(["1", "2"]);
+    expect(searchRecords(records, "araretama").map((r) => r.id)).toEqual(["3"]);
   });
 
   it("sugere vereador pelo nome e por apelido histórico", () => {
     const vs = [
-      { slug: "ana", nome: "Ana Paula Goffi", partido: "União" },
-      { slug: "norberto-moraes", nome: "Norberto Moraes", partido: "PP" },
-    ] as Vereador[];
-    expect(vereadoresQueCasam("goffi", vs)).toHaveLength(1);
-    expect(vereadoresQueCasam("norbertinho", vs).map((v) => v.slug)).toEqual(["norberto-moraes"]);
-    expect(vereadoresQueCasam("go", vs)).toHaveLength(0);
+      { slug: "ana", name: "Ana Paula Goffi", party: "União" },
+      { slug: "norberto-moraes", name: "Norberto Moraes", party: "PP" },
+    ] as CouncilMember[];
+    expect(matchingMembers("goffi", vs)).toHaveLength(1);
+    expect(matchingMembers("norbertinho", vs).map((v) => v.slug)).toEqual(["norberto-moraes"]);
+    expect(matchingMembers("go", vs)).toHaveLength(0);
   });
 
   it("recortes do perfil: cada número bate com o filtro da lista", () => {
-    for (const r of recortes(regs, "ana")) {
-      const f = r.ano === null ? { autor: "ana" } : { autor: "ana", ano: r.ano };
-      expect(r.total).toBe(contar(regs, f));
-      for (const t of r.porTipo) expect(t.n).toBe(contar(regs, { ...f, tipo: t.tipo }));
-      r.porMes.forEach((n, i) => expect(n).toBe(contar(regs, { ...f, mes: i + 1 })));
-      if (r.ano !== null) expect(r.porMes.reduce((a, b) => a + b, 0)).toBe(r.total);
+    for (const r of yearRanges(records, "ana")) {
+      const f = r.year === null ? { author: "ana" } : { author: "ana", year: r.year };
+      expect(r.total).toBe(countBy(records, f));
+      for (const t of r.byType) expect(t.n).toBe(countBy(records, { ...f, type: t.type }));
+      r.byMonth.forEach((n, i) => expect(n).toBe(countBy(records, { ...f, month: i + 1 })));
+      if (r.year !== null) expect(r.byMonth.reduce((a, b) => a + b, 0)).toBe(r.total);
     }
   });
 });
 
 describe("textos", () => {
   it("nomeia itens no singular", () => {
-    expect(nomeItem("Requerimentos", 2398, 2026, "REQUERIMENTO N.º 2398/2026")).toBe("Requerimento 2398/2026");
-    expect(nomeItem("Desconhecido", 1, 2026, "X N.º 1/2026")).toBe("X N.º 1/2026");
+    expect(recordTitle("Requerimentos", 2398, 2026, "REQUERIMENTO N.º 2398/2026")).toBe("Requerimento 2398/2026");
+    expect(recordTitle("Desconhecido", 1, 2026, "X N.º 1/2026")).toBe("X N.º 1/2026");
   });
 
   it("deixa legível ementa em caixa alta, sem mexer no resto", () => {
-    expect(legivel("INSTITUI A POLÍTICA MUNICIPAL DE TRANSPARÊNCIA. DÁ OUTRAS PROVIDÊNCIAS.")).toBe(
+    expect(displayLabel("INSTITUI A POLÍTICA MUNICIPAL DE TRANSPARÊNCIA. DÁ OUTRAS PROVIDÊNCIAS.")).toBe(
       "Institui a política municipal de transparência. Dá outras providências.",
     );
-    expect(legivel("à Sabesp, solicitando providências")).toBe("à Sabesp, solicitando providências");
+    expect(displayLabel("à Sabesp, solicitando providências")).toBe("à Sabesp, solicitando providências");
   });
 });

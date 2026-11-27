@@ -1,14 +1,7 @@
-# Watchdog for the public data, three times a day (GitHub may drop a scheduled run; three
-# chances keep a real outage from going unnoticed). Reads the published manifest and /api/health
-# once each and, when the collection is older than LIMITE_HORAS, carries warnings, cannot be
-# read, or /api/health is down or stale, opens (or updates) an issue labelled
-# "dados-desatualizados". GitHub e-mails the owner about new issues. When everything is fine
-# again, it closes the open issue with a note.
 name: vigia-dados
 
 on:
   schedule:
-    # 06h43, 14h43 and 22h43 in Brasília.
     - cron: "43 1,9,17 * * *"
   workflow_dispatch:
     inputs:
@@ -23,7 +16,6 @@ permissions:
 env:
   SITE: https://acompanhe-seu-vereador.vercel.app
   ROTULO: dados-desatualizados
-  # Refreshes run about every 12 h: 26 h means two missed in a row, plus margin.
   LIMITE_HORAS: ${{ inputs.limite_horas || '26' }}
 
 jobs:
@@ -37,7 +29,6 @@ jobs:
           ler() { curl -sS -m 30 -A "vigia-dados (+https://github.com/${GITHUB_REPOSITORY})" "$SITE/dados/manifesto.json" || true; }
           manifesto=$(ler)
           if ! printf '%s' "$manifesto" | jq -e '.execucao.coletadoEm' > /dev/null 2>&1; then
-            # A single retry, spaced out: rapid repeats get a bot challenge.
             sleep 120
             manifesto=$(ler)
           fi
@@ -46,7 +37,6 @@ jobs:
             problemas="- Não consegui ler $SITE/dados/manifesto.json (resposta vazia, erro ou desafio anti-robô)."
           else
             coletado=$(printf '%s' "$manifesto" | jq -r '.execucao.coletadoEm')
-            # Compared in minutes so limite_horas=0 also catches a collection under an hour old.
             minutos=$(( ( $(date -u +%s) - $(date -u -d "$coletado" +%s) ) / 60 ))
             horas=$(( minutos / 60 ))
             avisos=$(printf '%s' "$manifesto" | jq -r '.execucao.avisos // [] | .[] | "- Aviso da coleta: " + (if type == "string" then . else tojson end)')

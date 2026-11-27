@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PaginaLista } from "@/components/PaginaLista";
+import { RecordListPage } from "@/components/RecordListPage";
 import { dataset } from "@/lib/data/load";
 
 export const metadata: Metadata = {
@@ -9,19 +9,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "/proposicoes" },
 };
 
-export default async function Proposicoes({
+export default async function Proposals({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const d = dataset();
   return (
-    <PaginaLista
+    <RecordListPage
       d={d}
       base="/proposicoes"
-      titulo="Buscar proposições"
-      registros={d.proposicoes}
-      grupo="proposicao"
+      title="Buscar proposições"
+      records={d.proposals}
+      group="proposicao"
       searchParams={await searchParams}
       intro={
         <p className="soft">

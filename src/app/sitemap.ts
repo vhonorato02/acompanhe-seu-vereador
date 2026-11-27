@@ -1,15 +1,15 @@
 import type { MetadataRoute } from "next";
 import { dataset } from "@/lib/data/load";
-import { panorama } from "@/lib/data/painel";
+import { panorama } from "@/lib/data/dashboard";
 import { SITE } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const d = dataset();
-  const coleta = new Date(d.execucao.coletadoEm);
-  const fixas = ["/", "/vereadores", "/bairros", "/proposicoes", "/normas", "/comparar", "/metodologia", "/como-funciona", "/dados", "/correcoes", "/sobre", "/privacidade", "/termos"];
+  const collection = new Date(d.run.collectedAt);
+  const fixed = ["/", "/vereadores", "/bairros", "/proposicoes", "/normas", "/comparar", "/metodologia", "/como-funciona", "/dados", "/correcoes", "/sobre", "/privacidade", "/termos"];
   return [
-    ...fixas.map((p) => ({ url: `${SITE.url}${p === "/" ? "" : p}`, lastModified: coleta })),
-    ...d.vereadores.map((v) => ({ url: `${SITE.url}/vereadores/${v.slug}`, lastModified: coleta })),
-    ...panorama().bairros.map((b) => ({ url: `${SITE.url}/bairros/${b.slug}`, lastModified: coleta })),
+    ...fixed.map((p) => ({ url: `${SITE.url}${p === "/" ? "" : p}`, lastModified: collection })),
+    ...d.members.map((v) => ({ url: `${SITE.url}/vereadores/${v.slug}`, lastModified: collection })),
+    ...panorama().neighborhoods.map((b) => ({ url: `${SITE.url}/bairros/${b.slug}`, lastModified: collection })),
   ];
 }

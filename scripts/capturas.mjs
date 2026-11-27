@@ -1,6 +1,3 @@
-// Full-page screenshots of the main pages at 360, 412 and 1440 px, light and dark.
-// Usage: node scripts/capturas.mjs [baseURL] [outDir] [routes,comma,separated]
-// Needs a running server (npm run build && npx next start -p 3100) or a deployment URL.
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
@@ -30,8 +27,7 @@ for (const tema of temas) {
       locale: "pt-BR",
     });
     const page = await ctx.newPage();
-    // A stale server on the same port serves HTML whose CSS/JS no longer exist: the screenshot
-    // looks unstyled but "succeeds". Fail loudly instead.
+
     const quebrados = [];
     page.on("response", (res) => {
       const tipo = res.request().resourceType();
@@ -54,7 +50,7 @@ for (const tema of temas) {
       }
       const arquivo = `${out}/${l.nome}-${tema}${rota.replace(/[/?=&]+/g, "_") || "_"}.png`;
       await page.screenshot({ path: arquivo, fullPage: true });
-      // Readable slices of the page (two screens each) for review.
+
       const altura = await page.evaluate(() => document.documentElement.scrollHeight);
       const fatia = l.height * 2;
       for (let y = 0, i = 1; y < altura && i <= 4; y += fatia, i++) {

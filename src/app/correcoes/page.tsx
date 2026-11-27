@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Contato } from "@/components/Contato";
-import { SITE, URL_REPORTAR_ERRO } from "@/lib/site";
+import { Contact } from "@/components/Contact";
+import { SITE, REPORT_ERROR_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Correções",
-  description: `Canal para apontar divergências nos dados, ajustes em classificações automáticas, troca de retrato oficial ou pedidos de LGPD no ${SITE.nome}.`,
+  description: `Canal para apontar divergências nos dados, ajustes em classificações automáticas, troca de retrato oficial ou pedidos de LGPD no ${SITE.name}.`,
   alternates: { canonical: "/correcoes" },
 };
 
-const CORRECOES = `${SITE.repositorio}/issues?q=label%3Acorre%C3%A7%C3%A3o`;
+const CORRECTIONS = `${SITE.repository}/issues?q=label%3Acorre%C3%A7%C3%A3o`;
 
-export default function Correcoes() {
+export default function Corrections() {
   return (
     <div className="prosa">
       <h1>Comunicar erro ou pedir revisão</h1>
       <p className="lede">
-        Em bases com dezenas de milhares de atos públicos, classificações automáticas de texto, grafias de bairros ou registros da origem
-        podem exigir ajuste. O Observatório analisa pedidos de revisão e solicitações de privacidade com resposta em até 15 dias corridos.
+        Encontrou um bairro errado, uma foto trocada ou um problema na contagem? Veja como avisar o Observatório. Se o pedido envolver dados pessoais, use o e-mail indicado abaixo. O prazo de resposta é de até 15 dias corridos.
       </p>
 
       <nav className="sumario" aria-label="Nesta página">
@@ -52,14 +51,14 @@ export default function Correcoes() {
           <h3 id="c-email">E-mail institucional (qualquer assunto)</h3>
           <p>
             Caminho indicado para moradores, gabinetes e requerimentos formais de privacidade:{" "}
-            <Contato assunto="Erro ou revisão no portal" />.
+            <Contact subject="Erro ou revisão no portal" />.
           </p>
           <p className="small soft">Não exige conta em plataformas externas e garante atendimento reservado para dados pessoais.</p>
         </section>
         <section className="quadro-card" aria-labelledby="c-github">
           <h3 id="c-github">Registro público no GitHub (questões técnicas)</h3>
           <p>
-            <a href={URL_REPORTAR_ERRO}>Abrir chamado no repositório público</a> para relatar falhas de código, layout ou regras automáticas de
+            <a href={REPORT_ERROR_URL}>Abrir chamado no repositório público</a> para relatar falhas de código, layout ou regras automáticas de
             leitura.
           </p>
           <p className="small soft">Exige conta gratuita no GitHub e publica a mensagem abertamente para auditoria comunitária.</p>
@@ -98,7 +97,7 @@ export default function Correcoes() {
         </li>
         <li>
           <strong>Transparência de correções:</strong> ajustes técnicos e metodológicos são documentados em{" "}
-          <a href={CORRECOES}>chamados de correção no GitHub</a> e na página de <Link href="/metodologia">Metodologia</Link>, preservando o
+          <a href={CORRECTIONS}>chamados de correção no GitHub</a> e na página de <Link href="/metodologia">Metodologia</Link>, preservando o
           sigilo de titulares que solicitaram omissão.
         </li>
       </ol>

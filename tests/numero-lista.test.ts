@@ -1,85 +1,85 @@
 import { describe, expect, it } from "vitest";
-import { funilLeis, idsQueViraramLei, porDestino, projetosQueViraramLei } from "@/lib/data/analise";
-import { buscar } from "@/lib/data/busca";
-import { contar, filtrar, hrefLista, lerFiltro } from "@/lib/data/query";
-import type { Dataset, Norma, Registro } from "@/lib/data/types";
+import { legislativeFunnel, enactedIds, byRecipient, enactedBills } from "@/lib/data/analysis";
+import { searchRecords } from "@/lib/data/search";
+import { countBy, filterRecords, listUrl, readFilters } from "@/lib/data/query";
+import type { Dataset, EnactedMeasure, LegislativeRecord } from "@/lib/data/types";
 
 let seq = 0;
-function reg(p: Partial<Registro>): Registro {
+function record(p: Partial<LegislativeRecord>): LegislativeRecord {
   seq++;
   return {
-    id: String(seq), tipo: "Requerimentos", titulo: `REQUERIMENTO N.º ${seq}/2026`, numero: seq, ano: 2026, ementa: "",
-    autoria: "", autores: [], autoresVereadores: [], data: "2026-03-10 10:00:00", link: `https://x/${seq}`, ...p,
+    id: String(seq), type: "Requerimentos", title: `REQUERIMENTO N.º ${seq}/2026`, number: seq, year: 2026, summary: "",
+    authorship: "", authors: [], memberAuthors: [], data: "2026-03-10 10:00:00", link: `https://x/${seq}`, ...p,
   };
 }
-const lei = (ementa: string): Norma => ({ ...reg({ tipo: "Leis-Ordinarias", ementa }), autoriaCitadaNaEmenta: [] });
+const law = (summary: string): EnactedMeasure => ({ ...record({ type: "Leis-Ordinarias", summary }), authorshipCitedInSummary: [] });
 
-const pl1 = reg({ tipo: "Projetos-de-Lei-Ordinaria", numero: 10, ano: 2026, autoresVereadores: ["ana"] });
-const pl2 = reg({ tipo: "Projetos-de-Lei-Ordinaria", numero: 11, ano: 2026, autoresVereadores: ["ana", "beto"] });
-const pl3 = reg({ tipo: "Projetos-de-Lei-Ordinaria", numero: 12, ano: 2026, autoria: "Poder Executivo" });
+const bill1 = record({ type: "Projetos-de-Lei-Ordinaria", number: 10, year: 2026, memberAuthors: ["ana"] });
+const bill2 = record({ type: "Projetos-de-Lei-Ordinaria", number: 11, year: 2026, memberAuthors: ["ana", "beto"] });
+const bill3 = record({ type: "Projetos-de-Lei-Ordinaria", number: 12, year: 2026, authorship: "Poder Executivo" });
 const d = {
-  proposicoes: [
-    pl1, pl2, pl3,
-    reg({ ementa: "À Sabesp, solicitando reparo", autoresVereadores: ["ana"] }),
-    reg({ tipo: "Indicacoes", ementa: "Ao Executivo Municipal, roçada", autoresVereadores: ["ana", "beto"] }),
-    reg({ ementa: "À Mesa Diretora, solicitando", autoresVereadores: ["beto"] }),
+  proposals: [
+    bill1, bill2, bill3,
+    record({ summary: "À Sabesp, solicitando reparo", memberAuthors: ["ana"] }),
+    record({ type: "Indicacoes", summary: "Ao Executivo Municipal, roçada", memberAuthors: ["ana", "beto"] }),
+    record({ summary: "À Mesa Diretora, solicitando", memberAuthors: ["beto"] }),
   ],
-  // Two laws cite the same bill: the bill still counts once.
-  normas: [lei("(Projeto de Lei n° 10/2026, de autoria...)"), lei("Altera a Lei... (Projeto de Lei nº 10/2026)"), lei("(Projeto de Lei n° 12/2026)")],
+
+  measures: [law("(Projeto de Lei n° 10/2026, de autoria...)"), law("Altera a Lei... (Projeto de Lei nº 10/2026)"), law("(Projeto de Lei n° 12/2026)")],
 } as unknown as Dataset;
 
 describe("número = lista também para destinatário, coautoria e 'virou lei'", () => {
-  const ctx = { viraramLei: idsQueViraramLei(d) };
+  const ctx = { enacted: enactedIds(d) };
 
   it("cada destinatário tem lista com o mesmo total", () => {
-    for (const x of porDestino(d.proposicoes)) expect(x.n).toBe(contar(d.proposicoes, x.filtro, ctx));
-    expect(porDestino(d.proposicoes).find((x) => x.slug === "sabesp")?.n).toBe(1);
+    for (const x of byRecipient(d.proposals)) expect(x.n).toBe(countBy(d.proposals, x.filter, ctx));
+    expect(byRecipient(d.proposals).find((x) => x.slug === "sabesp")?.n).toBe(1);
   });
 
   it("assinadas por mais de um vereador", () => {
-    expect(contar(d.proposicoes, { autor: "ana", conjunto: true })).toBe(2);
+    expect(countBy(d.proposals, { author: "ana", joint: true })).toBe(2);
   });
 
   it("funil: apresentados e citados em lei batem com as listas", () => {
-    const f = funilLeis(d).find((x) => x.autor === "vereadores")!;
-    expect(f.apresentados).toBe(contar(d.proposicoes, f.filtroApresentados, ctx));
-    expect(f.viraramLei).toBe(contar(d.proposicoes, f.filtroViraramLei, ctx));
-    expect(f).toMatchObject({ apresentados: 2, viraramLei: 1 });
-    const e = funilLeis(d).find((x) => x.autor === "executivo")!;
-    expect(e.apresentados).toBe(contar(d.proposicoes, e.filtroApresentados, ctx));
-    expect(e).toMatchObject({ apresentados: 1 });
+    const f = legislativeFunnel(d).find((x) => x.author === "vereadores")!;
+    expect(f.submitted).toBe(countBy(d.proposals, f.submittedFilter, ctx));
+    expect(f.enacted).toBe(countBy(d.proposals, f.enactedFilter, ctx));
+    expect(f).toMatchObject({ submitted: 2, enacted: 1 });
+    const e = legislativeFunnel(d).find((x) => x.author === "executivo")!;
+    expect(e.submitted).toBe(countBy(d.proposals, e.submittedFilter, ctx));
+    expect(e).toMatchObject({ submitted: 1 });
   });
 
   it("o filtro 'lei' sem o conjunto de projetos é erro de programação, não lista vazia", () => {
-    expect(() => filtrar(d.proposicoes, { lei: true })).toThrow();
+    expect(() => filterRecords(d.proposals, { law: true })).toThrow();
   });
 
   it("busca aceita o mesmo contexto", () => {
-    expect(buscar(d.proposicoes, "", { lei: true }, ctx).map((r) => r.id)).toEqual([pl3.id, pl1.id]);
+    expect(searchRecords(d.proposals, "", { law: true }, ctx).map((r) => r.id)).toEqual([bill3.id, bill1.id]);
   });
 });
 
 describe("filtros novos na URL", () => {
-  const tipos = new Set(["Requerimentos"]);
-  const autores = new Set(["ana"]);
+  const types = new Set(["Requerimentos"]);
+  const authors = new Set(["ana"]);
   it("lê e reconstrói destino, conjunto, origem e lei", () => {
-    const f = lerFiltro({ destino: "sabesp", conjunto: "1", origem: "executivo", lei: "1" }, tipos, autores);
-    expect(f).toMatchObject({ destino: "sabesp", conjunto: true, origem: "executivo", lei: true });
-    expect(hrefLista("/proposicoes", f)).toBe("/proposicoes?destino=sabesp&conjunto=1&origem=executivo&lei=1");
+    const f = readFilters({ destino: "sabesp", conjunto: "1", origem: "executivo", lei: "1" }, types, authors);
+    expect(f).toMatchObject({ recipient: "sabesp", joint: true, origin: "executivo", law: true });
+    expect(listUrl("/proposicoes", f)).toBe("/proposicoes?destino=sabesp&conjunto=1&origem=executivo&lei=1");
   });
   it("descarta destino desconhecido e flags com outro valor", () => {
-    expect(lerFiltro({ destino: "<x>", conjunto: "sim", lei: "0", origem: "camara" }, tipos, autores)).toMatchObject({
-      destino: undefined, conjunto: undefined, lei: undefined, origem: undefined,
+    expect(readFilters({ destino: "<x>", conjunto: "sim", lei: "0", origem: "camara" }, types, authors)).toMatchObject({
+      recipient: undefined, joint: undefined, law: undefined, origin: undefined,
     });
   });
 });
 
 describe("formulários preservam os filtros ativos", () => {
   it("paramsDoFiltro devolve os mesmos pares que o href, sem a página", async () => {
-    const { paramsDoFiltro } = await import("@/lib/data/query");
-    const f = { bairro: "araretama", tema: "saude", pub: "2026-03", mes: 3, coautor: "beto", grupo: "pedidos", destino: "sabesp", conjunto: true as const };
-    const pares = paramsDoFiltro(f);
-    expect(`/proposicoes?${new URLSearchParams(pares).toString()}`).toBe(hrefLista("/proposicoes", f));
-    expect(pares.map(([k]) => k)).toEqual(expect.arrayContaining(["bairro", "tema", "pub", "mes", "coautor", "grupo", "destino", "conjunto"]));
+    const { filterParams: paramsOfFilter } = await import("@/lib/data/query");
+    const f = { neighborhood: "araretama", topic: "saude", pub: "2026-03", month: 3, coauthor: "beto", group: "pedidos", recipient: "sabesp", joint: true as const };
+    const pairs = paramsOfFilter(f);
+    expect(`/proposicoes?${new URLSearchParams(pairs).toString()}`).toBe(listUrl("/proposicoes", f));
+    expect(pairs.map(([k]) => k)).toEqual(expect.arrayContaining(["bairro", "tema", "pub", "mes", "coautor", "grupo", "destino", "conjunto"]));
   });
 });

@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Contato } from "@/components/Contato";
-import { dataLonga } from "@/lib/format";
+import { Contact } from "@/components/Contact";
+import { longDate } from "@/lib/format";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Termos de uso",
-  description: `Condições de uso do ${SITE.nome}, reutilização de dados abertos, exibição de retratos oficiais e neutralidade eleitoral.`,
+  description: `Condições de uso do ${SITE.name}, reutilização de dados abertos, exibição de retratos oficiais e neutralidade eleitoral.`,
   alternates: { canonical: "/termos" },
 };
 
-export default function Termos() {
+export default function Terms() {
   return (
     <div className="prosa">
       <h1>Termos de uso</h1>
       <p className="lede">
-        O {SITE.nome} disponibiliza gratuitamente os registros legislativos públicos da Câmara Municipal de {SITE.cidade} para fins de controle
-        social e pesquisa. O portal não substitui o documento oficial na origem legislativa, único instrumento com eficácia jurídica.
+        Você pode usar o portal gratuitamente para acompanhar a Câmara e pesquisar documentos. Para conferir o texto que tem valor oficial, abra o link da Câmara em cada registro.
       </p>
 
       <div className="exemplo">
@@ -27,7 +26,7 @@ export default function Termos() {
         </p>
       </div>
 
-      <p className="nota">Vigentes desde {dataLonga(SITE.vigenciaPoliticas)}. O acesso contínuo ao portal implica ciência destas condições.</p>
+      <p className="nota">Vigentes desde {longDate(SITE.policiesEffectiveDate)}. O acesso contínuo ao portal implica ciência destas condições.</p>
 
       <nav className="sumario" aria-label="Nesta página">
         <p className="sumario-titulo">Nesta página</p>
@@ -44,14 +43,14 @@ export default function Termos() {
 
       <h2 id="quem">1. Quem mantém o portal</h2>
       <p>
-        O serviço é operado pelo <strong>{SITE.razaoSocial}</strong>, associação civil sem fins lucrativos e apartidária, CNPJ {SITE.cnpj}, com
-        sede na {SITE.endereco}. Comunicações formais devem ser encaminhadas para <Contato assunto="Termos de uso" />.
+        O serviço é operado pelo <strong>{SITE.legalName}</strong>, associação civil sem fins lucrativos e apartidária, CNPJ {SITE.cnpj}, com
+        sede na {SITE.address}. Comunicações formais devem ser encaminhadas para <Contact subject="Termos de uso" />.
       </p>
 
       <h2 id="escopo">2. Natureza do serviço</h2>
       <ul>
         <li>
-          <strong>Independência perante o Legislativo:</strong> a Câmara Municipal de {SITE.cidade} não coordena nem chancela o conteúdo aqui
+          <strong>Independência perante o Legislativo:</strong> a Câmara Municipal de {SITE.city} não coordena nem chancela o conteúdo aqui
           publicado. Os atos completos e tramitações vigentes constam em{" "}
           <a href="https://www.pindamonhangaba.sp.leg.br">pindamonhangaba.sp.leg.br</a>.
         </li>
@@ -87,7 +86,7 @@ export default function Termos() {
           <h3 id="r-pode">Usos autorizados</h3>
           <ul>
             <li>Baixar os conjuntos em CSV e JSON em <Link href="/dados">Dados abertos</Link> para pesquisa, jornalismo, educação ou projetos cívicos.</li>
-            <li>Citar origem e data da coleta: <em>“Câmara Municipal de {SITE.cidade}, organizado por {SITE.nome} ({SITE.organizacao})”</em>.</li>
+            <li>Citar origem e data da coleta: <em>“Câmara Municipal de {SITE.city}, organizado por {SITE.name} ({SITE.organization})”</em>.</li>
             <li>Auditar scripts e regras de contagem no repositório público do projeto.</li>
           </ul>
         </section>
@@ -104,26 +103,23 @@ export default function Termos() {
       <h2 id="terceiros">5. Retratos oficiais, marcas e código-fonte</h2>
       <ul>
         <li>
-          <strong>Documentos e retratos oficiais:</strong> pertencem à Câmara Municipal de {SITE.cidade}. As fotografias oficiais são exibidas em
+          <strong>Documentos e retratos oficiais:</strong> pertencem à Câmara Municipal de {SITE.city}. As fotografias oficiais são exibidas em
           suas cores originais e no mesmo enquadramento circular uniforme para identificação cívica equânime dos vereadores em exercício;
           qualquer gabinete pode requerer a atualização da foto oficial ou substituição por iniciais neutras junto ao Observatório.
         </li>
         <li>
-          <strong>Marcas institucionais:</strong> nome, emblema e logotipo pertencem ao Observatório Social do Brasil e à unidade de {SITE.cidade},
+          <strong>Marcas institucionais:</strong> nome, emblema e logotipo pertencem ao Observatório Social do Brasil e à unidade de {SITE.city},
           sendo proibido utilizá-los para sugerir endosso ou parceria inexistente.
         </li>
         <li>
           <strong>Código-fonte:</strong> licenciado sob termos MIT em{" "}
-          <a href={SITE.repositorio}>{SITE.repositorio.replace("https://", "")}</a>, sem extensão às marcas institucionais.
+          <a href={SITE.repository}>{SITE.repository.replace("https://", "")}</a>, sem extensão às marcas institucionais.
         </li>
       </ul>
 
       <h2 id="eleitoral">6. Neutralidade cívica e período eleitoral (Lei nº 9.504/1997)</h2>
       <p>
-        Todos os parlamentares recebem tratamento idêntico: ordenação alfabética, mesma estrutura visual e ausência de cores partidárias. O portal
-        não veicula anúncios, não recebe patrocínio comercial nem promove candidaturas, observando estritamente a Lei nº 9.504/1997. A reprodução
-        de trechos por terceiros em material eleitoral é vedada quanto ao uso da marca do Observatório e ocorre sob inteira responsabilidade legal
-        de quem a divulgar.
+        Os perfis usam a mesma estrutura e apresentam os vereadores em ordem alfabética. A quantidade de documentos descreve a atividade registrada. Quem reproduz os dados deve preservar o contexto, indicar a fonte e evitar sugerir apoio do Observatório a uma candidatura.
       </p>
 
       <h2 id="foro">7. Revisões, lei aplicável e foro</h2>

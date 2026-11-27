@@ -1,55 +1,51 @@
-const dataHora = new Intl.DateTimeFormat("pt-BR", {
+const dateTime = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "long",
   timeStyle: "short",
   timeZone: "America/Sao_Paulo",
 });
-const numero = new Intl.NumberFormat("pt-BR");
-const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-const MESES_LONGOS = [
+const number = new Intl.NumberFormat("pt-BR");
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const LONG_MONTHS = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",
   "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
 ];
 
-/** API dates have no offset; they are local time in Pindamonhangaba. */
-export function dataPublicacao(data: string): string {
+export function publicationDate(data: string): string {
   const [d] = data.split(" ");
   if (!d) return data;
-  const [a, m, dia] = d.split("-");
-  return `${dia}/${m}/${a}`;
+  const [a, m, day] = d.split("-");
+  return `${day}/${m}/${a}`;
 }
 
-/** "2026-10-23 16:21:42" -> "23 out 2026" */
-export function dataCurta(data: string): string {
+export function shortDate(data: string): string {
   const [a, m, d] = data.slice(0, 10).split("-");
-  return `${Number(d)} ${MESES[Number(m) - 1] ?? m} ${a}`;
+  return `${Number(d)} ${MONTHS[Number(m) - 1] ?? m} ${a}`;
 }
 
-/** "2026-10-23" -> "Quinta, 23 de outubro" */
-export function diaPorExtenso(dia: string): string {
-  const dt = new Date(`${dia}T12:00:00Z`);
-  const semana = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" }).format(dt);
-  const [, m, d] = dia.split("-");
-  const s = `${semana.replace("-feira", "")}, ${Number(d)} de ${MESES_LONGOS[Number(m) - 1]}`;
+export function weekdayName(day: string): string {
+  const dt = new Date(`${day}T12:00:00Z`);
+  const week = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" }).format(dt);
+  const [, m, d] = day.split("-");
+  const s = `${week.replace("-feira", "")}, ${Number(d)} de ${LONG_MONTHS[Number(m) - 1]}`;
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function nomeMes(m: number, longo = false): string {
-  return (longo ? MESES_LONGOS : MESES)[m - 1] ?? String(m);
+export function monthName(m: number, long = false): string {
+  return (long ? LONG_MONTHS : MONTHS)[m - 1] ?? String(m);
 }
 
-export function dataColeta(iso: string): string {
-  return dataHora.format(new Date(iso));
+export function formatCollectionDate(iso: string): string {
+  return dateTime.format(new Date(iso));
 }
 
 export function n(x: number): string {
-  return numero.format(x);
+  return number.format(x);
 }
 
-export function plural(x: number, um: string, varios: string): string {
-  return `${n(x)} ${x === 1 ? um : varios}`;
+export function plural(x: number, singular: string, many: string): string {
+  return `${n(x)} ${x === 1 ? singular : many}`;
 }
 
-/** "8 de novembro de 2026" from an ISO day. */
-export function dataLonga(dia: string): string {
-  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${dia}T12:00:00Z`));
+export function longDate(day: string): string {
+  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
 }

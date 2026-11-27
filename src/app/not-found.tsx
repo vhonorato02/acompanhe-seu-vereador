@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function NaoEncontrado() {
+export default function NotFound() {
   return (
     <div className="prosa">
       <h1>Página não encontrada</h1>

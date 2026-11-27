@@ -1,48 +1,48 @@
 import Link from "next/link";
 import { Icon } from "./Icon";
-import { Avatar } from "./Rosto";
-import { APELIDOS } from "@/lib/content/apelidos";
-import { legivel, nomeItem } from "@/lib/content/tipos";
-import { normalizar } from "@/lib/data/derive";
-import { dataCurta } from "@/lib/format";
-import type { Registro, Vereador } from "@/lib/data/types";
+import { Avatar } from "./MemberPortrait";
+import { MEMBER_ALIASES } from "@/lib/content/aliases";
+import { displayLabel, recordTitle } from "@/lib/content/types";
+import { normalizeText } from "@/lib/data/derive";
+import { shortDate } from "@/lib/format";
+import type { LegislativeRecord, CouncilMember } from "@/lib/data/types";
 
-export function Item({ r, porSlug }: { r: Registro; porSlug: ReadonlyMap<string, Vereador> }) {
-  const vereadores = r.autoresVereadores.map((s) => porSlug.get(s)).filter((v): v is Vereador => v !== undefined);
-  // Names already shown as a linked councillor (including older parliamentary names) are not repeated.
-  const conhecidos = new Set(vereadores.flatMap((v) => [v.nome, ...(APELIDOS[v.slug] ?? [])].map(normalizar)));
-  const outros = r.autores.filter((a) => !conhecidos.has(normalizar(a)));
+export function Item({ r, bySlug }: { r: LegislativeRecord; bySlug: ReadonlyMap<string, CouncilMember> }) {
+  const members = r.memberAuthors.map((s) => bySlug.get(s)).filter((v): v is CouncilMember => v !== undefined);
+
+  const known = new Set(members.flatMap((v) => [v.name, ...(MEMBER_ALIASES[v.slug] ?? [])].map(normalizeText)));
+  const others = r.authors.filter((a) => !known.has(normalizeText(a)));
   return (
     <article className="item">
       <div className="item-topo">
         <a className="item-nome" href={r.link}>
-          {nomeItem(r.tipo, r.numero, r.ano, r.titulo)}
-          <Icon nome="externo" tamanho={14} />
+          {recordTitle(r.type, r.number, r.year, r.title)}
+          <Icon name="external" size={14} />
         </a>
         <time className="item-data" dateTime={r.data.replace(" ", "T")}>
-          {dataCurta(r.data)}
+          {shortDate(r.data)}
         </time>
       </div>
-      <p className="item-ementa">{r.ementa ? legivel(r.ementa) : <span className="soft">Sem ementa publicada.</span>}</p>
+      <p className="item-ementa">{r.summary ? displayLabel(r.summary) : <span className="soft">Sem ementa publicada.</span>}</p>
       <div className="item-pe">
-        {vereadores.length > 0 && (
+        {members.length > 0 && (
           <span className="avatares">
-            {vereadores.slice(0, 4).map((v) => (
+            {members.slice(0, 4).map((v) => (
               <Avatar key={v.slug} v={v} />
             ))}
           </span>
         )}
         <span>
-          {vereadores.map((v, i) => (
+          {members.map((v, i) => (
             <span key={v.slug}>
-              {i > 0 && (i === vereadores.length - 1 && outros.length === 0 ? " e " : ", ")}
-              <Link href={`/vereadores/${v.slug}`}>{v.nome}</Link>
+              {i > 0 && (i === members.length - 1 && others.length === 0 ? " e " : ", ")}
+              <Link href={`/vereadores/${v.slug}`}>{v.name}</Link>
             </span>
           ))}
-          {outros.length > 0 && (
+          {others.length > 0 && (
             <span>
-              {vereadores.length > 0 && (outros.length === 1 ? " e " : ", ")}
-              {outros.join(", ")}
+              {members.length > 0 && (others.length === 1 ? " e " : ", ")}
+              {others.join(", ")}
             </span>
           )}
         </span>
@@ -51,13 +51,13 @@ export function Item({ r, porSlug }: { r: Registro; porSlug: ReadonlyMap<string,
   );
 }
 
-export function Feed({ itens, vereadores }: { itens: readonly Registro[]; vereadores: readonly Vereador[] }) {
-  const porSlug = new Map(vereadores.map((v) => [v.slug, v]));
+export function Feed({ items, members }: { items: readonly LegislativeRecord[]; members: readonly CouncilMember[] }) {
+  const bySlug = new Map(members.map((v) => [v.slug, v]));
   return (
     <ul className="feed">
-      {itens.map((r) => (
-        <li key={`${r.tipo}-${r.id}`}>
-          <Item r={r} porSlug={porSlug} />
+      {items.map((r) => (
+        <li key={`${r.type}-${r.id}`}>
+          <Item r={r} bySlug={bySlug} />
         </li>
       ))}
     </ul>

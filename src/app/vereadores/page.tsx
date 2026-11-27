@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Fonte } from "@/components/Fonte";
-import { Faisca } from "@/components/graficos/Graficos";
-import { porMes, porTema } from "@/lib/data/analise";
-import { panorama } from "@/lib/data/painel";
-import { filtrar } from "@/lib/data/query";
+import { Source } from "@/components/Source";
+import { Sparkline } from "@/components/charts/Charts";
+import { byMonth, byTopic } from "@/lib/data/analysis";
+import { panorama } from "@/lib/data/dashboard";
+import { filterRecords } from "@/lib/data/query";
 import { n } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/vereadores" },
 };
 
-export default function Vereadores() {
+export default function Members() {
   const p = panorama();
   const { d } = p;
   return (
@@ -27,30 +27,30 @@ export default function Vereadores() {
         </p>
       </div>
       <ul className="cartoes-vereador section">
-        {d.vereadores.map((v) => {
-          const deles = filtrar(d.proposicoes, { autor: v.slug });
-          const tema = porTema(filtrar(deles, { grupo: "pedidos" }), { autor: v.slug, grupo: "pedidos" })[0];
+        {d.members.map((v) => {
+          const theirs = filterRecords(d.proposals, { author: v.slug });
+          const topic = byTopic(filterRecords(theirs, { group: "pedidos" }), { author: v.slug, group: "pedidos" })[0];
           return (
             <li key={v.slug}>
               <Link href={`/vereadores/${v.slug}`} className="cartao-v">
-                <span className="foto">{v.foto && <Image src={v.foto} alt="" width={136} height={136} />}</span>
+                <span className="foto">{v.photo && <Image src={v.photo} alt="" width={136} height={136} />}</span>
                 <span>
-                  <span className="nome">{v.nome}</span>
+                  <span className="nome">{v.name}</span>
                   <span className="meta">
                     {" "}
-                    {v.partido}
-                    {v.funcao && v.funcao !== "Vereador" ? `, ${v.funcao.toLowerCase()}` : ""}. {n(deles.length)}{" "}
-                    {deles.length === 1 ? "proposição" : "proposições"}
-                    {tema ? `, com foco em ${tema.nome.toLowerCase()}` : ""}
+                    {v.party}
+                    {v.role && v.role !== "Vereador" ? `, ${v.role.toLowerCase()}` : ""}. {n(theirs.length)}{" "}
+                    {theirs.length === 1 ? "proposição" : "proposições"}
+                    {topic ? `, com foco em ${topic.name.toLowerCase()}` : ""}
                   </span>
-                  <Faisca valores={porMes(deles, p.listaMeses).map((m) => m.total)} />
+                  <Sparkline values={byMonth(theirs, p.listaMeses).map((m) => m.total)} />
                 </span>
               </Link>
             </li>
           );
         })}
       </ul>
-      <Fonte d={d} />
+      <Source d={d} />
     </>
   );
 }

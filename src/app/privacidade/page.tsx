@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Contato } from "@/components/Contato";
-import { TEXTO_OMITIDO } from "@/lib/content/omissoes";
-import { dataLonga } from "@/lib/format";
+import { Contact } from "@/components/Contact";
+import { WITHHELD_SUMMARY } from "@/lib/content/omissions";
+import { longDate } from "@/lib/format";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Política de privacidade",
-  description: `Práticas de transparência e proteção de dados pessoais no ${SITE.nome} conforme a LGPD (Lei nº 13.709/2018).`,
+  description: `Práticas de transparência e proteção de dados pessoais no ${SITE.name} conforme a LGPD (Lei nº 13.709/2018).`,
   alternates: { canonical: "/privacidade" },
 };
 
-export default function Privacidade() {
+export default function Privacy() {
   return (
     <div className="prosa">
       <h1>Política de privacidade</h1>
       <p className="lede">
-        Regras de privacidade e tratamento de dados pessoais no {SITE.nome}, alinhadas à Lei Geral de Proteção de Dados Pessoais (LGPD, Lei nº
-        13.709/2018).
+        Veja quais dados aparecem no portal, o que fica salvo no seu aparelho e como pedir a revisão de uma informação pessoal.
       </p>
 
       <div className="exemplo">
@@ -25,13 +24,13 @@ export default function Privacidade() {
           <strong>Resumo prático:</strong> o portal não utiliza cookies, ferramentas de rastreamento, perfis de usuário ou histórico de buscas.
           Os atos exibidos vêm de registros oficiais públicos da Câmara Municipal; quando uma ementa expõe dado pessoal sensível de cidadão
           comum, omitimos o resumo local e respondemos solicitações de revisão em até <strong>15 dias</strong> via{" "}
-          <Contato assunto="Privacidade" />.
+          <Contact subject="Privacidade" />.
         </p>
       </div>
 
       <p className="nota">
-        Vigente desde {dataLonga(SITE.vigenciaPoliticas)}. Complementa a{" "}
-        <a href={SITE.osb.privacidade}>política de privacidade institucional do Observatório Social de {SITE.cidade}</a>.
+        Vigente desde {longDate(SITE.policiesEffectiveDate)}. Complementa a{" "}
+        <a href={SITE.osb.privacy}>política de privacidade institucional do Observatório Social de {SITE.city}</a>.
       </p>
 
       <nav className="sumario" aria-label="Nesta página">
@@ -46,14 +45,14 @@ export default function Privacidade() {
         </ul>
       </nav>
 
-      <h2 id="controlador">1. Responsável pelo tratamento (Controlador e Encarregado)</h2>
+      <h2 id="controlador">1. Quem responde pelos dados do portal</h2>
       <p>
-        Para os fins da LGPD, o <strong>controlador</strong> (art. 5º, VI) é o <strong>{SITE.razaoSocial}</strong>, associação civil sem fins
-        lucrativos e apartidária, CNPJ {SITE.cnpj}, com sede na {SITE.endereco}.
+        Para os fins da LGPD, o <strong>controlador</strong> (art. 5º, VI) é o <strong>{SITE.legalName}</strong>, associação civil sem fins
+        lucrativos e apartidária, CNPJ {SITE.cnpj}, com sede na {SITE.address}.
       </p>
       <p>
-        O canal do <strong>Encarregado pelo tratamento de dados (DPO, art. 41)</strong> para dúvidas e requerimentos de titulares é{" "}
-        <Contato assunto="LGPD - pedido de titular" />.
+        Para falar com o Observatório sobre seus dados ou exercer seus direitos, escreva para{" "}
+        <Contact subject="LGPD - pedido de titular" />.
       </p>
 
       <h2 id="visitantes">2. O que ocorre durante a navegação</h2>
@@ -79,7 +78,7 @@ export default function Privacidade() {
         <li>
           <strong>Registros técnicos de hospedagem (Vercel Inc.):</strong> como provedora de infraestrutura (operadora), a Vercel registra
           metadados operacionais automáticos de rede (IP de origem, data, rota e navegador) para segurança e mitigação de ataques, sujeitos à
-          política da operadora e a eventuais transferências internacionais amparadas por cláusulas contratuais (LGPD, art. 33). O Observatório
+          política de privacidade da provedora. A infraestrutura pode processar dados fora do Brasil. O Observatório
           não utiliza esses logs para identificar visitantes.
         </li>
         <li>
@@ -91,7 +90,7 @@ export default function Privacidade() {
       <h2 id="publicados">3. Dados públicos provenientes da Câmara Municipal</h2>
       <p>
         O conjunto de dados reproduz exclusivamente registros públicos da{" "}
-        <a href="https://www.pindamonhangaba.sp.leg.br/dadosabertos">API de Dados Abertos</a> da Câmara Municipal de {SITE.cidade}:
+        <a href="https://www.pindamonhangaba.sp.leg.br/dadosabertos">API de Dados Abertos</a> da Câmara Municipal de {SITE.city}:
       </p>
       <ul>
         <li>
@@ -111,8 +110,7 @@ export default function Privacidade() {
         <p>
           <strong>Ausência de perfilamento (art. 20) e proteção de sensíveis e menores (arts. 5º II, 11 e 14):</strong> leituras automáticas de
           tema, bairro e destino limitam-se ao texto dos atos públicos, sem cruzamento cadastral nem avaliação comportamental de pessoas.
-          Ementas que exponham condições de saúde, vulnerabilidade ou identificação de crianças e adolescentes recebem omissão preventiva no site
-          e nas tabelas abertas.
+          Ao identificar uma exposição indevida, o Observatório pode ocultar o resumo no portal e nas tabelas abertas. Se encontrar um caso, envie o link pelo canal privado acima.
         </p>
       </div>
       <p>
@@ -123,13 +121,13 @@ export default function Privacidade() {
       <h2 id="direitos">4. Direitos do titular (art. 18 da LGPD)</h2>
       <p>
         Para confirmar a presença de dados, solicitar retificação (<Link href="/correcoes">Correções</Link>) ou requerer omissão de ementa em
-        situações previstas em lei, escreva gratuitamente para <Contato assunto="LGPD - pedido de titular" /> informando a página ou número do
+        situações previstas em lei, escreva gratuitamente para <Contact subject="LGPD - pedido de titular" /> informando a página ou número do
         ato. Podemos solicitar verificação simples de identidade para prevenir pedidos indevidos de terceiros e respondemos em até{" "}
         <strong>15 dias corridos</strong>.
       </p>
       <p>
         Quando deferida a omissão, mantêm-se tipo, número, data, autoria parlamentar e link da Câmara (sem alterar as contagens do mandato),
-        substituindo a ementa exibida no site e nos arquivos CSV/JSON pela nota neutra: <em>“{TEXTO_OMITIDO}”</em>. Atos funcionais de agentes
+        substituindo a ementa exibida no site e nos arquivos CSV/JSON pela nota neutra: <em>“{WITHHELD_SUMMARY}”</em>. Atos funcionais de agentes
         públicos no exercício do mandato permanecem públicos.
       </p>
       <p>
@@ -142,7 +140,7 @@ export default function Privacidade() {
       <p>
         Todo tráfego utiliza conexão criptografada via <strong>HTTPS</strong> com cabeçalhos de proteção no servidor, sem armazenamento de
         senhas ou bancos de contas de usuários. O código permanece integralmente auditável e coberto por testes automatizados, aceitando relatos
-        reservados conforme a <a href={`${SITE.repositorio}/security/policy`}>política de segurança do repositório</a>.
+        reservados conforme a <a href={`${SITE.repository}/security/policy`}>política de segurança do repositório</a>.
       </p>
 
       <h2 id="mudancas">6. Alterações nesta política</h2>

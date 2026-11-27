@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "e2e:servidor": "next start -p 3100",
     "auditar:heuristicas": "tsx scripts/auditar-heuristicas.ts",
-    "auditar:cobertura": "tsx scripts/verificar-auditoria.ts"
+    "auditar:cobertura": "tsx scripts/verify-tree.ts",
+    "verify:tree": "tsx scripts/verify-tree.ts"
   },
   "dependencies": {
     "next": "16.4.6",

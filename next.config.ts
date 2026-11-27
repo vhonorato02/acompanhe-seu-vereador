@@ -1,10 +1,5 @@
 import type { NextConfig } from "next";
 
-/*
- * The site is static and loads nothing from other origins. Next.js injects inline scripts
- * for hydration, so scripts need 'unsafe-inline' (nonces would make every page dynamic);
- * everything else is locked to this origin.
- */
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -26,19 +21,18 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-  // The dev server needs eval for fast refresh, so the policy only applies to production builds.
   ...(process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: csp }] : []),
 ];
 
 const config: NextConfig = {
   poweredByHeader: false,
-  // The dataset is read from disk by server routes; make sure it ships with them.
+  agentRules: false,
   outputFileTracingIncludes: { "/**": ["./data/generated/**"] },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
-      // The service worker must always be revalidated, or a fix to it could take days to arrive.
+
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" }] },
     ];
   },

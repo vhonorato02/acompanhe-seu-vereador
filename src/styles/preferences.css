@@ -1,0 +1,143 @@
+.esqueleto-grade {
+  display: grid;
+  gap: 1rem;
+}
+.esqueleto-bloco {
+  height: 7.5rem;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.esqueleto-bloco.alto {
+  height: 12rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rosto,
+  .cartao-v,
+  .kpi-card,
+  .botao,
+  .botao-pill,
+  .chip,
+  .tabbar a,
+  .tabbar-btn {
+    transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .rosto:active,
+  .cartao-v:active,
+  .kpi-card:active,
+  .botao:active,
+  .botao-pill:active,
+  .chip:active,
+  .tabbar a:active,
+  .tabbar-btn:active {
+    transform: scale(0.98);
+  }
+  .esqueleto-bloco {
+    animation: pulso-suave 1.3s ease-in-out infinite alternate;
+  }
+  @keyframes pulso-suave {
+    from { opacity: 0.55; }
+    to { opacity: 0.95; }
+  }
+}
+
+
+::view-transition-group(*) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  dialog.sheet,
+  dialog.sheet::backdrop {
+    transition-property: opacity, background-color, display, overlay !important;
+    transition-duration: 0.1s !important;
+    transition-timing-function: ease-out !important;
+    transition-behavior: allow-discrete !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+
+@media (forced-colors: active) {
+  .barra,
+  .b-valor,
+  .col-pilha .seg,
+  .proporcao span,
+  .composicao .trilha span,
+  .funil-barra span,
+  .faisca span {
+    forced-color-adjust: none;
+    background: CanvasText !important;
+    box-shadow: inset 0 0 0 1px Canvas;
+  }
+  .b-trilha,
+  .composicao .trilha,
+  .funil-barra,
+  .mes.vazio .barra {
+    border: 1px solid CanvasText;
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current],
+  .chip.ativo,
+  .segmentos button[aria-pressed="true"],
+  .tema-opcao[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .topnav a[aria-current="page"],
+  .tabbar a[aria-current="page"] {
+    outline: 1px solid Highlight;
+    outline-offset: 2px;
+  }
+  dialog.sheet {
+    border: 2px solid CanvasText;
+  }
+}
+
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --bg: var(--bg-l);
+    --surface: var(--surface-l);
+    --fill: var(--fill-l);
+    --fill-2: var(--fill-2-l);
+    --ink: var(--ink-l);
+    --ink-2: var(--ink-2-l);
+    --line: var(--line-l);
+    --green: var(--green-l);
+  }
+  .topbar,
+  .tabbar,
+  dialog.sheet,
+  .acoes-pagina,
+  .skip,
+  .busca,
+  details.mais-filtros,
+  .seletor,
+  .rede-botoes {
+    display: none !important;
+  }
+  body {
+    padding-bottom: 0;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .banda {
+    margin-inline: 0;
+    padding-block: 1.5rem;
+  }
+  .banda > * {
+    padding-inline: 0;
+  }
+}

@@ -1,11 +1,10 @@
-import type { ProposicaoApi, VereadorApi } from "../camara/schema";
-import { APELIDOS } from "../content/apelidos";
-import { CHAVES_OMITIDAS, TEXTO_OMITIDO } from "../content/omissoes";
-import type { Norma, Registro, Vereador } from "./types";
+import type { ApiProposal, CouncilMemberResponse } from "../council/schema";
+import { MEMBER_ALIASES } from "../content/aliases";
+import { WITHHELD_KEYS, WITHHELD_SUMMARY } from "../content/omissions";
+import type { EnactedMeasure, LegislativeRecord, CouncilMember } from "./types";
 
-/** Lowercase, no accents, single spaces. Used for matching and search. */
-export function normalizar(texto: string): string {
-  return texto
+export function normalizeText(text: string): string {
+  return text
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
@@ -13,121 +12,109 @@ export function normalizar(texto: string): string {
     .trim();
 }
 
-const ENTIDADES: Record<string, string> = { quot: '"', apos: "'", amp: "&", lt: "<", gt: ">", nbsp: " " };
+const ENTITIES: Record<string, string> = { quot: '"', apos: "'", amp: "&", lt: "<", gt: ">", nbsp: " " };
 
-/**
- * The API sends some text HTML-escaped ("&quot;"). Decode the few entities it uses so the
- * text reads as published; unknown entities are left untouched. React escapes on render.
- */
-export function decodificarEntidades(texto: string): string {
-  return texto.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]+);/gi, (inteira, corpo: string) => {
-    if (corpo.startsWith("#")) {
-      const cp = corpo[1] === "x" || corpo[1] === "X" ? parseInt(corpo.slice(2), 16) : parseInt(corpo.slice(1), 10);
-      return Number.isInteger(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : inteira;
+export function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]+);/gi, (whole, body: string) => {
+    if (body.startsWith("#")) {
+      const cp = body[1] === "x" || body[1] === "X" ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      return Number.isInteger(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : whole;
     }
-    return ENTIDADES[corpo.toLowerCase()] ?? inteira;
+    return ENTITIES[body.toLowerCase()] ?? whole;
   });
 }
 
-export function slugify(texto: string): string {
-  return normalizar(texto)
+export function slugify(text: string): string {
+  return normalizeText(text)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
 
-/** "REQUERIMENTO N.º 2490/2026" -> { numero: 2490, ano: 2026 } */
-export function numeroAno(titulo: string): { numero: number | null; ano: number | null } {
-  const m = /n\.?\s*[º°o]?\s*([\d.]+)\s*\/\s*(\d{4})/i.exec(titulo);
-  if (!m || m[1] === undefined || m[2] === undefined) return { numero: null, ano: null };
-  return { numero: Number(m[1].replace(/\./g, "")), ano: Number(m[2]) };
+export function parseNumberAndYear(title: string): { number: number | null; year: number | null } {
+  const m = /n\.?\s*[º°o]?\s*([\d.]+)\s*\/\s*(\d{4})/i.exec(title);
+  if (!m || m[1] === undefined || m[2] === undefined) return { number: null, year: null };
+  return { number: Number(m[1].replace(/\./g, "")), year: Number(m[2]) };
 }
 
-/** Official page id: ".../proposicoes/0/0/0/0/154351#pesquisa" -> "154351" */
-export function idDoLink(link: string): string | null {
+export function officialId(link: string): string | null {
   const m = /\/(\d+)(?:#.*)?$/.exec(link);
   return m?.[1] ?? null;
 }
 
-export function separarAutores(autoria: string): string[] {
-  return autoria
+export function splitAuthors(authorship: string): string[] {
+  return authorship
     .split(";")
     .map((a) => a.trim())
     .filter((a) => a.length > 0);
 }
 
-export function mapaVereadores(vereadores: readonly Pick<Vereador, "slug" | "nome">[]): Map<string, string> {
-  const m = new Map(vereadores.map((v) => [normalizar(v.nome), v.slug]));
-  const ativos = new Set(vereadores.map((v) => v.slug));
-  for (const [slug, nomes] of Object.entries(APELIDOS)) {
-    if (!ativos.has(slug)) continue;
-    for (const nome of nomes) if (!m.has(normalizar(nome))) m.set(normalizar(nome), slug);
+export function memberMap(members: readonly Pick<CouncilMember, "slug" | "name">[]): Map<string, string> {
+  const m = new Map(members.map((v) => [normalizeText(v.name), v.slug]));
+  const active = new Set(members.map((v) => v.slug));
+  for (const [slug, names] of Object.entries(MEMBER_ALIASES)) {
+    if (!active.has(slug)) continue;
+    for (const name of names) if (!m.has(normalizeText(name))) m.set(normalizeText(name), slug);
   }
   return m;
 }
 
-export function toVereador(v: VereadorApi, foto: string | null): Vereador {
+export function toMember(v: CouncilMemberResponse, photo: string | null): CouncilMember {
   return {
     slug: slugify(v.nome),
-    nome: v.nome,
-    partido: v.partido,
-    funcao: v.funcao,
-    foto,
-    fotoOrigem: v.imagem,
+    name: v.nome,
+    party: v.partido,
+    role: v.funcao,
+    photo,
+    photoSource: v.imagem,
     link: v.link,
   };
 }
 
-export function toRegistro(
-  p: ProposicaoApi,
-  tipo: string,
-  vereadores: Map<string, string>,
-  omitidas: ReadonlySet<string> = CHAVES_OMITIDAS,
-): Registro {
-  const id = idDoLink(p.link);
+export function toLegislativeRecord(
+  p: ApiProposal,
+  type: string,
+  members: Map<string, string>,
+  withheld: ReadonlySet<string> = WITHHELD_KEYS,
+): LegislativeRecord {
+  const id = officialId(p.link);
   if (id === null) throw new Error(`Link sem id numérico: ${p.link}`);
-  const autoria = decodificarEntidades(p.autoria);
-  const autores = separarAutores(autoria);
-  const autoresVereadores = unique(
-    autores.map((a) => vereadores.get(normalizar(a))).filter((s): s is string => s !== undefined),
+  const authorship = decodeEntities(p.autoria);
+  const authors = splitAuthors(authorship);
+  const memberAuthors = unique(
+    authors.map((a) => members.get(normalizeText(a))).filter((s): s is string => s !== undefined),
   );
   return {
     id,
-    tipo,
-    titulo: decodificarEntidades(p.titulo).trim(),
-    ...numeroAno(p.titulo),
-    // Withheld at a cited person's request (src/lib/content/omissoes.ts); the record stays listed.
-    ementa: omitidas.has(`${tipo}:${id}`) ? TEXTO_OMITIDO : decodificarEntidades(p.ementa).replace(/\r\n?/g, "\n").trim(),
-    autoria: autoria.trim(),
-    autores,
-    autoresVereadores,
+    type,
+    title: decodeEntities(p.titulo).trim(),
+    ...parseNumberAndYear(p.titulo),
+
+    summary: withheld.has(`${type}:${id}`) ? WITHHELD_SUMMARY : decodeEntities(p.ementa).replace(/\r\n?/g, "\n").trim(),
+    authorship: authorship.trim(),
+    authors,
+    memberAuthors,
     data: p.data,
     link: p.link.replace(/#.*$/, ""),
   };
 }
 
-/**
- * Laws carry no authorship field; the ementa often says
- * "(Projeto de Lei n° 148/2026, de autoria do Vereador Professor Felipe Guimarães)".
- * This is a text match, published as derived information.
- */
-export function autoriaCitada(ementa: string, vereadores: readonly Pick<Vereador, "slug" | "nome">[]): string[] {
-  const texto = normalizar(ementa);
-  const trecho = /de autoria d[oa]s? (?:vereador|vereadora|vereadores|vereadoras)\b(.*)/.exec(texto);
-  if (!trecho?.[1]) return [];
-  const resto = trecho[1];
-  return vereadores.filter((v) => resto.includes(normalizar(v.nome))).map((v) => v.slug);
+export function citedAuthor(summary: string, members: readonly Pick<CouncilMember, "slug" | "name">[]): string[] {
+  const text = normalizeText(summary);
+  const excerpt = /de autoria d[oa]s? (?:vereador|vereadora|vereadores|vereadoras)\b(.*)/.exec(text);
+  if (!excerpt?.[1]) return [];
+  const rest = excerpt[1];
+  return members.filter((v) => rest.includes(normalizeText(v.name))).map((v) => v.slug);
 }
 
-export function toNorma(
-  p: ProposicaoApi,
-  tipo: string,
-  vereadores: readonly Vereador[],
-  omitidas: ReadonlySet<string> = CHAVES_OMITIDAS,
-): Norma {
-  const base = toRegistro(p, tipo, mapaVereadores(vereadores), omitidas);
-  // Authorship by a councillor is public information: read it from the original text even when
-  // the summary is withheld.
-  return { ...base, autoriaCitadaNaEmenta: autoriaCitada(decodificarEntidades(p.ementa), vereadores) };
+export function toEnactedMeasure(
+  p: ApiProposal,
+  type: string,
+  members: readonly CouncilMember[],
+  withheld: ReadonlySet<string> = WITHHELD_KEYS,
+): EnactedMeasure {
+  const base = toLegislativeRecord(p, type, memberMap(members), withheld);
+
+  return { ...base, authorshipCitedInSummary: citedAuthor(decodeEntities(p.ementa), members) };
 }
 
 function unique<T>(xs: T[]): T[] {

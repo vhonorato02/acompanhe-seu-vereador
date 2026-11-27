@@ -1,0 +1,199 @@
+.fatos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 46rem) {
+  .fatos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+.fato {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.38;
+}
+@media (min-width: 46rem) {
+  .fato {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+    padding: 1.15rem 1.2rem;
+    align-content: start;
+  }
+}
+.fato strong {
+  font-size: 1.75rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+@media (min-width: 46rem) {
+  .fato strong {
+    font-size: 2.25rem;
+  }
+}
+.fato strong a {
+  text-decoration: none;
+}
+.fato span a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+
+.segmentos {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--track);
+}
+.segmentos button {
+  border: 0;
+  background: transparent;
+  min-height: 2.1rem;
+  padding: 0.3rem 1.1rem;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmentos button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--green);
+  box-shadow: var(--shadow-sm);
+  font-weight: 650;
+}
+.painel-grade {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+@media (min-width: 60rem) {
+  .painel-grade {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .painel-grade > .painel:first-child {
+    position: sticky;
+    top: 4.5rem;
+  }
+}
+.painel {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+.painel h3 {
+  margin-bottom: 0.5rem;
+}
+.total-grande {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.total-grande a {
+  font-size: clamp(2.5rem, 2rem + 2.5vw, 3.5rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-decoration: none;
+  align-self: flex-start;
+}
+.meses {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  align-items: end;
+  height: 6.5rem;
+  margin-top: 1.25rem;
+}
+.mes {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.mes .barra {
+  width: 100%;
+  background: var(--bar);
+  border-radius: 4px 4px 0 0;
+}
+a.mes:hover .barra,
+.mes:focus-visible .barra {
+  background: var(--green);
+}
+.mes.vazio .barra {
+  background: var(--track);
+}
+.rotulos-meses {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  text-align: center;
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+  margin-top: 0.35rem;
+}
+.composicao {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.composicao li + li {
+  border-top: 1px solid var(--line);
+}
+.composicao a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 1rem;
+  padding: 0.75rem 0;
+  color: var(--ink);
+}
+.composicao a:hover {
+  text-decoration: none;
+}
+.composicao .rotulo {
+  font-weight: 500;
+}
+.composicao .rotulo small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+.composicao .num {
+  color: var(--green);
+  font-weight: 600;
+  align-self: start;
+}
+.composicao .trilha {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+}
+.composicao .trilha span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--bar);
+}
+.composicao a:hover .rotulo {
+  color: var(--green);
+}

@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SITE, shaPublicado } from "@/lib/site";
+import { SITE, publishedRevision } from "@/lib/site";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/data/load", () => ({
   dataset: () => ({
-    execucao: { coletadoEm: "2026-11-18T04:17:33.473Z", modo: "incremental", requisicoes: 62, duracaoMs: 1000, avisos: [] },
-    proposicoes: [{ id: "1" }, { id: "2" }],
+    run: { collectedAt: "2026-11-18T04:17:33.473Z", mode: "incremental", requests: 62, durationMs: 1000, warnings: [] },
+    proposals: [{ id: "1" }, { id: "2" }],
   }),
 }));
 
@@ -21,10 +21,10 @@ describe("saúde da aplicação (/api/health)", () => {
   });
 
   it("extrai SHA curto da Vercel, do container ou fallback local", () => {
-    expect(shaPublicado({ VERCEL_GIT_COMMIT_SHA: "abcdef1234567890" })).toBe("abcdef123456");
-    expect(shaPublicado({ GIT_COMMIT_SHA: "9876543210abcdef" })).toBe("9876543210ab");
-    expect(shaPublicado({})).toBe("local");
-    expect(shaPublicado({ VERCEL_GIT_COMMIT_SHA: "   " })).toBe("local");
+    expect(publishedRevision({ VERCEL_GIT_COMMIT_SHA: "abcdef1234567890" })).toBe("abcdef123456");
+    expect(publishedRevision({ GIT_COMMIT_SHA: "9876543210abcdef" })).toBe("9876543210ab");
+    expect(publishedRevision({})).toBe("local");
+    expect(publishedRevision({ VERCEL_GIT_COMMIT_SHA: "   " })).toBe("local");
   });
 
   it("devolve ok, versao, sha, coletadoEm e total de proposições com no-store", async () => {
@@ -35,10 +35,10 @@ describe("saúde da aplicação (/api/health)", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     await expect(res.json()).resolves.toEqual({
       ok: true,
-      versao: SITE.versao,
+      version: SITE.version,
       sha: "1234567890ab",
-      coletadoEm: "2026-11-18T04:17:33.473Z",
-      proposicoes: 2,
+      collectedAt: "2026-11-18T04:17:33.473Z",
+      proposals: 2,
     });
   });
 });

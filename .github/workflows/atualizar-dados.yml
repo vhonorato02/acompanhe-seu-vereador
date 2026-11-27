@@ -1,17 +1,3 @@
-# Refreshes the public data about twice a day without anyone opening the Vercel dashboard.
-# The collector only runs inside the Vercel production build (the Câmara token lives there),
-# so "updating" means starting a new production build with the build cache: the collection
-# is incremental (about 60 requests, about 2 minutes) and a full one happens every 30 days.
-#
-# Why hourly: GitHub delays or drops scheduled runs under load (the first 18h17 run of
-# 07/11/2026 never happened). Every hour a cheap check reads the published manifest and
-# only triggers a build when the collection is older than IDADE_MINIMA_H and this workflow
-# did not trigger one in the last INTERVALO_FALHA_H hours (so a failing Câmara is retried every few hours,
-# not every hour). A dropped run is therefore made up within the next hour.
-#
-# Trigger: the VERCEL_DEPLOY_HOOK_URL secret when it exists; otherwise a one-line commit to
-# .github/atualizacao-agendada, authored by the owner so the Vercel Git integration builds it.
-# quality-gates ignores that path, so the commit costs no CI run.
 name: atualizar-dados
 
 on:
@@ -28,7 +14,6 @@ concurrency:
 
 env:
   SITE: https://acompanhe-seu-vereador.vercel.app
-  # Job-level so the step `if` can see whether it is set; GitHub masks it in logs.
   HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
   IDADE_MINIMA_H: "11"
   INTERVALO_FALHA_H: "3"
@@ -53,7 +38,6 @@ jobs:
           fi
           agora=$(date -u +%s)
           coletado=$(curl -sS -m 30 -A "atualizar-dados (+https://github.com/${GITHUB_REPOSITORY})" "$SITE/dados/manifesto.json" | jq -r '.execucao.coletadoEm // empty' 2>/dev/null || true)
-          # Last time this workflow actually triggered a build (works with the hook or the commit).
           ultimo=""
           for id in $(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/atualizar-dados.yml/runs?per_page=12" --jq ".workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | .id" 2>/dev/null || true); do
             ultimo=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$id/jobs" --jq '.jobs[] | select(.name == "disparar" and .conclusion != "skipped" and .started_at != null) | .started_at' 2>/dev/null | head -1 || true)
@@ -63,8 +47,6 @@ jobs:
           if [ -n "$coletado" ]; then
             idade_min=$(( (agora - $(date -u -d "$coletado" +%s)) / 60 ))
           else
-            # Manifest unreadable (e.g. the Vercel bot checkpoint challenged this runner): fall back
-            # to the time since the last trigger, so the refresh still happens about every 12 h.
             echo "::warning::Manifesto ilegível; decido pelo tempo desde o último disparo."
             idade_min=$desde_ultimo_min
           fi
@@ -98,7 +80,7 @@ jobs:
           echo "usado=1" >> "$GITHUB_OUTPUT"
           echo "Deploy hook acionado."
 
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         if: steps.hook.outputs.usado != '1'
         with:
           ref: main
@@ -122,7 +104,6 @@ jobs:
         env:
           ANTES: ${{ steps.antes.outputs.coletado }}
         run: |
-          # One request every 3 minutes: the site answers rapid repeats with a bot challenge.
           for i in $(seq 1 11); do
             sleep 180
             manifesto=$(curl -sS -m 30 -A "atualizar-dados (+https://github.com/${GITHUB_REPOSITORY})" "$SITE/dados/manifesto.json" || true)

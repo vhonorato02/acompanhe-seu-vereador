@@ -1,5 +1,3 @@
-# Checks whether GitHub-hosted runners can reach the official data sources.
-# Research aid for the ingestion design: two polite requests per source, no secrets.
 name: source-probe
 
 on:

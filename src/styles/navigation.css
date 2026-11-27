@@ -1,0 +1,223 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--glass);
+  backdrop-filter: saturate(1.8) blur(20px);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border-top: 3px solid var(--brand);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.topbar .page {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.marca:hover {
+  text-decoration: none;
+}
+.marca img {
+  width: 2rem;
+  height: auto;
+  flex: none;
+}
+.marca span {
+  display: flex;
+  flex-direction: column;
+}
+.marca small {
+  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.topbar-app {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+}
+.topbar-voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-left: -0.45rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  flex: none;
+}
+.topbar-voltar:hover {
+  background: var(--fill);
+  text-decoration: none;
+}
+.topbar-titulo {
+  font-weight: 650;
+  font-size: 1.0625rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-app.is-subpage .marca {
+  display: none;
+}
+@media (min-width: 52rem) {
+  .topbar-voltar,
+  .topbar-titulo {
+    display: none;
+  }
+  .topbar-app.is-subpage .marca {
+    display: flex;
+  }
+}
+.topbar-dir {
+  display: none;
+}
+.topnav {
+  display: none;
+}
+@media (min-width: 52rem) {
+  .topbar-dir {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .topnav {
+    display: flex;
+    gap: 1.2rem;
+  }
+}
+.topnav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.topnav a:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+.topnav a[aria-current="page"],
+.topnav a[aria-current="page"]:hover {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 0.5rem;
+}
+.topbar-menu {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex: none;
+  box-shadow: var(--shadow-sm);
+}
+.topbar-menu svg {
+  color: var(--green);
+}
+.topbar-menu:hover,
+.topbar-menu[aria-expanded="true"] {
+  border-color: var(--brand);
+  background: var(--green-tint);
+}
+@media (min-width: 52rem) {
+  .topbar-menu {
+    display: inline-flex;
+  }
+}
+
+
+.tabbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 30;
+  background: var(--glass);
+  backdrop-filter: saturate(1.8) blur(20px);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (min-width: 52rem) {
+  .tabbar {
+    display: none;
+  }
+}
+.tabbar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.tabbar a,
+.tabbar-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: var(--tabbar-h);
+  padding: 0.25rem 0.1rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.tabbar a:hover,
+.tabbar-btn:hover {
+  text-decoration: none;
+  color: var(--ink);
+}
+.tab-ico {
+  display: grid;
+  place-items: center;
+  padding: 0.18rem 0.78rem;
+  border-radius: 999px;
+}
+.tabbar a[aria-current="page"],
+.tabbar a[aria-current="page"]:hover,
+.tabbar-btn[aria-expanded="true"] {
+  color: var(--green);
+  font-weight: 700;
+}
+.tabbar a[aria-current="page"] .tab-ico,
+.tabbar-btn[aria-expanded="true"] .tab-ico {
+  background: var(--green-tint);
+  border: 1px solid color-mix(in oklab, var(--brand) 42%, transparent);
+  color: var(--green);
+}

@@ -1,0 +1,91 @@
+.historia {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 1.35rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+.historia + .historia {
+  margin-top: 1.25rem;
+}
+.historia > .grafico {
+  margin-top: 1.25rem;
+}
+.duas-colunas {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+@media (min-width: 60rem) {
+  .duas-colunas {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+}
+.rotulo-derivado {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.rotulo-derivado svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+.prosa .rotulo-derivado {
+  margin-top: 0.5rem;
+}
+.funil {
+  margin-top: 1.25rem;
+}
+.funil-linha .rotulos {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+}
+.funil-linha .rotulos a {
+  font-weight: 600;
+}
+.funil-barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--track);
+  margin: 0.6rem 0 0.45rem;
+  overflow: hidden;
+}
+.funil-barra span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+}
+.parceiros {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.parceiros li {
+  border-bottom: 1px solid var(--line);
+}
+.parceiros a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.parceiros a:hover .p-nome {
+  color: var(--green);
+}
+.parceiros .p-num {
+  color: var(--green);
+  font-weight: 600;
+}

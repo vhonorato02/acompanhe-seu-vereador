@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { NAO_E_BAIRRO, VARIANTES_BAIRRO } from "@/lib/content/bairros";
-import { MIN_BAIRRO, percent } from "@/lib/data/analise";
-import { derivados } from "@/lib/data/enriquecer";
-import { DESTINOS } from "@/lib/data/extrair";
+import { EXCLUDED_NEIGHBORHOODS, NEIGHBORHOOD_VARIANTS } from "@/lib/content/neighborhoods";
+import { MIN_NEIGHBORHOOD, percent } from "@/lib/data/analysis";
+import { deriveFields } from "@/lib/data/enrichment";
+import { RECIPIENTS } from "@/lib/data/extraction";
 import { dataset } from "@/lib/data/load";
-import { panorama } from "@/lib/data/painel";
-import { TEMAS } from "@/lib/data/temas";
-import { dataColeta, n } from "@/lib/format";
+import { panorama } from "@/lib/data/dashboard";
+import { TOPICS } from "@/lib/data/topics";
+import { formatCollectionDate, n } from "@/lib/format";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -17,17 +17,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/metodologia" },
 };
 
-export default function Metodologia() {
+export default function Methodology() {
   const d = dataset();
   const pa = panorama();
-  const semVereador = d.proposicoes.filter((p) => p.autoresVereadores.length === 0).length;
-  const classificados = pa.pedidos.filter((r) => derivados(r).temas.length > 0).length;
-  const comBairro = d.proposicoes.filter((r) => derivados(r).bairros.length > 0).length;
-  const citacoes = pa.bairros.reduce((a, b) => a + b.n, 0);
-  const modo =
-    d.execucao.modo === "completo"
+  const withoutMember = d.proposals.filter((p) => p.memberAuthors.length === 0).length;
+  const classified = pa.pedidos.filter((r) => deriveFields(r).topics.length > 0).length;
+  const withNeighborhood = d.proposals.filter((r) => deriveFields(r).neighborhoods.length > 0).length;
+  const citations = pa.neighborhoods.reduce((a, b) => a + b.n, 0);
+  const mode =
+    d.run.mode === "completo"
       ? "coleta completa a partir do início"
-      : d.execucao.modo === "incremental"
+      : d.run.mode === "incremental"
         ? "coleta incremental (registros novos e revisão de 45 dias anteriores)"
         : "amostra reduzida de desenvolvimento";
 
@@ -35,8 +35,7 @@ export default function Metodologia() {
     <div className="prosa">
       <h1>Metodologia</h1>
       <p className="lede">
-        Origem dos dados na Câmara Municipal de {SITE.cidade}, regras de contagem e funcionamento da classificação automática, para que cada
-        número exibido no {SITE.nome} possa ser auditado de ponta a ponta.
+        De onde vem cada número? Veja quais documentos da Câmara entram na contagem, como aparecem os pedidos assinados em conjunto e como conferir um resultado na fonte.
       </p>
 
       <nav className="sumario" aria-label="Nesta página">
@@ -54,11 +53,11 @@ export default function Metodologia() {
 
       <h2 id="fonte">1. Origem dos dados e API oficial</h2>
       <p>
-        Todos os documentos provêm da <a href={d.fonte.url}>{d.fonte.nome}</a>. Termos declarados pela fonte: {d.fonte.termos}
+        Todos os documentos provêm da <a href={d.source.url}>{d.source.name}</a>. Termos declarados pela fonte: {d.source.terms}
       </p>
       <p>
-        <strong>Última coleta publicada:</strong> {dataColeta(d.execucao.coletadoEm)} ({modo}
-        {d.execucao.requisicoes > 0 ? `, ${n(d.execucao.requisicoes)} requisições à API` : ""}).
+        <strong>Última coleta publicada:</strong> {formatCollectionDate(d.run.collectedAt)} ({mode}
+        {d.run.requests > 0 ? `, ${n(d.run.requests)} requisições à API` : ""}).
       </p>
       <div className="acordeoes">
         <details className="acordeao" open>
@@ -85,8 +84,8 @@ export default function Metodologia() {
 
       <h2 id="periodo">2. Período coberto e critérios de data</h2>
       <p>
-        <strong>Recorte atual:</strong> {d.escopo.descricao}, reunindo proposições e normas publicadas desde{" "}
-        {d.escopo.inicio.split("-").reverse().join("/")} ou numeradas a partir de 2025.
+        <strong>Recorte atual:</strong> {d.scope.description}, reunindo proposições e normas publicadas desde{" "}
+        {d.scope.start.split("-").reverse().join("/")} ou numeradas a partir de 2025.
       </p>
       <p>
         Ao filtrar pelo campo <strong>Ano</strong> (por exemplo, <code>2026</code>), considera-se o ano presente no número oficial do documento
@@ -121,7 +120,7 @@ export default function Metodologia() {
           <em>Norberto Moraes</em>) apontam para o mesmo perfil para preservar o histórico completo do mandato.
         </li>
         <li>
-          <strong>Iniciativas fora dos perfis individuais:</strong> nesta coleta, {n(semVereador)} proposições têm autoria do Poder Executivo,
+          <strong>Iniciativas fora dos perfis individuais:</strong> nesta coleta, {n(withoutMember)} proposições têm autoria do Poder Executivo,
           de comissões, da Mesa Diretora ou de suplentes fora de exercício, permanecendo visíveis nas listas gerais.
         </li>
         <li>
@@ -136,7 +135,7 @@ export default function Metodologia() {
       <p>
         Listas públicas de expressões regulares são aplicadas às ementas dos <strong>Pedidos</strong> após normalização de acentos e maiúsculas.
         Um pedido pode corresponder a mais de um assunto (ex.: luminária de LED em via pública entra em <em>Iluminação</em> e{" "}
-        <em>Ruas e asfalto</em>) ou permanecer sem categoria. Nesta coleta, <strong>{percent(classificados, pa.pedidos.length)}%</strong> dos{" "}
+        <em>Ruas e asfalto</em>) ou permanecer sem categoria. Nesta coleta, <strong>{percent(classified, pa.pedidos.length)}%</strong> dos{" "}
         {n(pa.pedidos.length)} pedidos foram classificados em ao menos um assunto.
       </p>
       <div className="acordeoes">
@@ -150,9 +149,9 @@ export default function Metodologia() {
               <em>“Professor Everton”</em> não inflam <em>Educação</em>.
             </p>
             <ul>
-              {TEMAS.map((t) => (
+              {TOPICS.map((t) => (
                 <li key={t.slug}>
-                  <strong>{t.nome}:</strong> {t.descricao}
+                  <strong>{t.name}:</strong> {t.description}
                 </li>
               ))}
             </ul>
@@ -163,8 +162,8 @@ export default function Metodologia() {
       <h3 id="bairros">Bairros citados no texto</h3>
       <p>
         Como o campo técnico de bairro vem vazio na API, o portal identifica menções explícitas na ementa (como <em>“no bairro Araretama”</em>{" "}
-        ou <em>“distrito de Moreira César”</em>), totalizando {n(comBairro)} proposições identificadas nesta coleta. O catálogo exibe localidades
-        com ao menos <strong>{MIN_BAIRRO} ocorrências</strong> ({n(pa.bairros.length)} bairros e {n(citacoes)} citações); nos perfis individuais,
+        ou <em>“distrito de Moreira César”</em>), totalizando {n(withNeighborhood)} proposições identificadas nesta coleta. O catálogo exibe localidades
+        com ao menos <strong>{MIN_NEIGHBORHOOD} ocorrências</strong> ({n(pa.neighborhoods.length)} bairros e {n(citations)} citações); nos perfis individuais,
         o limite mínimo é de 2 citações. Citar um bairro indica menção no texto do pedido, não execução de obra.
       </p>
       <div className="acordeoes">
@@ -172,14 +171,14 @@ export default function Metodologia() {
           <summary>Ver variantes de grafia agrupadas e termos descartados</summary>
           <div className="acordeao-corpo">
             <ul className="small">
-              {VARIANTES_BAIRRO.map((g) => (
-                <li key={g.nome}>
-                  <strong>{g.nome}:</strong> {g.variantes.join(", ")}
+              {NEIGHBORHOOD_VARIANTS.map((g) => (
+                <li key={g.name}>
+                  <strong>{g.name}:</strong> {g.variants.join(", ")}
                 </li>
               ))}
             </ul>
             <p className="small soft">
-              Expressões genéricas após “bairro” ({NAO_E_BAIRRO.join(", ")}) são descartadas automaticamente. Loteamentos distintos com nomes
+              Expressões genéricas após “bairro” ({EXCLUDED_NEIGHBORHOODS.join(", ")}) são descartadas automaticamente. Loteamentos distintos com nomes
               próximos permanecem separados salvo confirmação local. Para sugerir ajuste, acesse <Link href="/correcoes">Correções</Link>.
             </p>
           </div>
@@ -190,7 +189,7 @@ export default function Metodologia() {
       <p>
         O vocativo inicial dos primeiros 160 caracteres da ementa identifica o órgão acionado (como <em>“Ao Executivo Municipal”</em> ou{" "}
         <em>“À Sabesp”</em>), com todas as <strong>Indicações</strong> atribuídas por definição à Prefeitura. Categorias ativas:{" "}
-        {DESTINOS.map((x) => x.nome).join(", ")}, além de “Outros”.
+        {RECIPIENTS.map((x) => x.name).join(", ")}, além de “Outros”.
       </p>
 
       <h3 id="leis">Vínculo entre projeto de lei e norma publicada</h3>
@@ -216,11 +215,11 @@ export default function Metodologia() {
         <li><strong>Íntegra dos documentos:</strong> mantida exclusivamente no site oficial da Câmara, acessível via link externo em cada item.</li>
       </ul>
 
-      {d.execucao.avisos.length > 0 && (
+      {d.run.warnings.length > 0 && (
         <>
           <h2 id="avisos">Avisos técnicos da última coleta</h2>
           <ul>
-            {d.execucao.avisos.map((a) => (
+            {d.run.warnings.map((a) => (
               <li key={a}>{a}</li>
             ))}
           </ul>

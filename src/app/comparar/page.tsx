@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { AcoesPagina } from "@/components/AcoesPagina";
-import { Fonte } from "@/components/Fonte";
+import { PageActions } from "@/components/PageActions";
+import { Source } from "@/components/Source";
 import { Icon } from "@/components/Icon";
-import { Barras, Colunas, Proporcao } from "@/components/graficos/Graficos";
-import { percent, percent1 } from "@/lib/data/analise";
-import { panorama, raioX } from "@/lib/data/painel";
-import { hrefLista } from "@/lib/data/query";
+import { BarChart, ColumnChart, Proportion } from "@/components/charts/Charts";
+import { percent, percent1 } from "@/lib/data/analysis";
+import { panorama, memberOverview } from "@/lib/data/dashboard";
+import { listUrl } from "@/lib/data/query";
 import { n } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -18,17 +18,17 @@ export const metadata: Metadata = {
 
 const MAX = 3;
 
-export default async function Comparar({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function Compare({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const p = panorama();
   const { d } = p;
-  const pedidos = ([] as string[]).concat(sp.v ?? []);
-  const validos = new Set(d.vereadores.map((v) => v.slug));
-  const sel = [...new Set(pedidos.filter((s) => validos.has(s)))].slice(0, MAX);
-  const href = (lista: string[]) => (lista.length ? `/comparar?${lista.map((s) => `v=${s}`).join("&")}` : "/comparar");
-  const dados = sel.map((slug) => ({ v: d.vereadores.find((v) => v.slug === slug)!, x: raioX(slug) }));
-  const maxMes = Math.max(1, ...dados.flatMap((y) => y.x.mensal.map((m) => m.total)));
-  const maxTemaPct = Math.max(10, ...dados.flatMap((y) => y.x.temas.map((t) => percent(t.n, y.x.pedidos.length))));
+  const requests = ([] as string[]).concat(sp.v ?? []);
+  const valid = new Set(d.members.map((v) => v.slug));
+  const selected = [...new Set(requests.filter((s) => valid.has(s)))].slice(0, MAX);
+  const href = (list: string[]) => (list.length ? `/comparar?${list.map((s) => `v=${s}`).join("&")}` : "/comparar");
+  const data = selected.map((slug) => ({ v: d.members.find((v) => v.slug === slug)!, x: memberOverview(slug) }));
+  const maxMonth = Math.max(1, ...data.flatMap((y) => y.x.monthly.map((m) => m.total)));
+  const maxTopicPct = Math.max(10, ...data.flatMap((y) => y.x.temas.map((t) => percent(t.n, y.x.pedidos.length))));
 
   return (
     <>
@@ -38,114 +38,114 @@ export default async function Comparar({ searchParams }: { searchParams: Promise
           Selecione até {MAX} parlamentares para visualizar os gráficos na mesma escala. O volume de proposições não mede qualidade
           legislativa, e quem preside a Câmara exerce atribuições regimentais próprias.
         </p>
-        {sel.length >= 2 && (
-          <AcoesPagina
-            titulo={`Comparação: ${dados.map((item) => item.v.nome).join(" x ")}`}
-            texto="Comparação na mesma escala de proposições apresentadas na Câmara Municipal de Pindamonhangaba."
+        {selected.length >= 2 && (
+          <PageActions
+            title={`Comparação: ${data.map((item) => item.v.name).join(" x ")}`}
+            text="Comparação na mesma escala de proposições apresentadas na Câmara Municipal de Pindamonhangaba."
           />
         )}
       </div>
 
       <nav className="seletor section" aria-label="Escolher vereadores" style={{ marginTop: "1.25rem" }}>
-        {d.vereadores.map((v) => {
-          const ativo = sel.includes(v.slug);
-          const prox = ativo ? sel.filter((s) => s !== v.slug) : [...sel, v.slug].slice(-MAX);
+        {d.members.map((v) => {
+          const active = selected.includes(v.slug);
+          const next = active ? selected.filter((s) => s !== v.slug) : [...selected, v.slug].slice(-MAX);
           return (
-            <Link key={v.slug} className="chip" href={href(prox)} aria-current={ativo ? "true" : undefined} scroll={false}>
-              {v.foto && <Image className="avatar" src={v.foto} alt="" width={24} height={24} style={{ width: 24, height: 24 }} />}
-              {v.nome}
+            <Link key={v.slug} className="chip" href={href(next)} aria-current={active ? "true" : undefined} scroll={false}>
+              {v.photo && <Image className="avatar" src={v.photo} alt="" width={24} height={24} style={{ width: 24, height: 24 }} />}
+              {v.name}
             </Link>
           );
         })}
-        {sel.length > 0 && (
+        {selected.length > 0 && (
           <Link className="chip" href="/comparar" scroll={false}>
             Limpar seleção
           </Link>
         )}
       </nav>
 
-      {dados.length === 0 && (
+      {data.length === 0 && (
         <p className="nota section">Toque em dois ou três nomes acima para iniciar a comparação.</p>
       )}
-      {dados.length === 1 && (
+      {data.length === 1 && (
         <p className="small soft" style={{ marginTop: "0.75rem" }}>
           Selecione mais um ou dois parlamentares acima para visualizar lado a lado.
         </p>
       )}
 
-      {dados.length > 0 && (
-        <div className="comparacao section" style={{ ["--cols" as string]: dados.length }}>
-          {dados.map(({ v, x }) => (
+      {data.length > 0 && (
+        <div className="comparacao section" style={{ ["--cols" as string]: data.length }}>
+          {data.map(({ v, x }) => (
             <article key={v.slug} className="historia" aria-labelledby={`c-${v.slug}`}>
               <h2 className="sr-only" id={`c-${v.slug}`}>
-                {v.nome}
+                {v.name}
               </h2>
               <Link href={`/vereadores/${v.slug}`} className="cartao-v">
-                <span className="foto">{v.foto && <Image src={v.foto} alt="" width={136} height={136} />}</span>
+                <span className="foto">{v.photo && <Image src={v.photo} alt="" width={136} height={136} />}</span>
                 <span>
-                  <span className="nome">{v.nome}</span>
+                  <span className="nome">{v.name}</span>
                   <span className="meta">
                     {" "}
-                    {v.partido}
-                    {v.funcao && v.funcao !== "Vereador" ? `, ${v.funcao.toLowerCase()}` : ""}
+                    {v.party}
+                    {v.role && v.role !== "Vereador" ? `, ${v.role.toLowerCase()}` : ""}
                   </span>
                 </span>
               </Link>
               <ul className="fatos">
                 <li className="fato">
                   <strong>
-                    <Link href={hrefLista("/proposicoes", { autor: v.slug })}>{n(x.deles.length)}</Link>
+                    <Link href={listUrl("/proposicoes", { author: v.slug })}>{n(x.deles.length)}</Link>
                   </strong>
                   <span>{x.deles.length === 1 ? "proposição" : "proposições"} desde 2025</span>
                 </li>
                 <li className="fato">
                   <strong>
-                    <Link href={hrefLista("/proposicoes", { autor: v.slug, tipo: "Projetos-de-Lei-Ordinaria" })}>{n(x.projetos.length)}</Link>
+                    <Link href={listUrl("/proposicoes", { author: v.slug, type: "Projetos-de-Lei-Ordinaria" })}>{n(x.projetos.length)}</Link>
                   </strong>
                   <span>
                     {x.projetos.length === 1 ? "projeto de lei" : "projetos de lei"};{" "}
-                    <Link href={hrefLista("/proposicoes", x.filtroProjetosLei)}>{n(x.nProjetosLei)}</Link>{" "}
+                    <Link href={listUrl("/proposicoes", x.filtroProjetosLei)}>{n(x.nProjetosLei)}</Link>{" "}
                     {x.nProjetosLei === 1 ? "já citado" : "já citados"} como origem de uma lei
                   </span>
                 </li>
               </ul>
               <h3>Por mês</h3>
-              <Colunas
-                dados={x.mensal.map((m) => ({ ...m, total: m.total }))}
-                altura={90}
-                titulo={`Proposições de ${v.nome} por mês`}
-                href={(mes) => hrefLista("/proposicoes", { autor: v.slug, pub: mes })}
-                escalaMax={maxMes}
+              <ColumnChart
+                data={x.monthly.map((m) => ({ ...m, total: m.total }))}
+                height={90}
+                title={`Proposições de ${v.name} por mês`}
+                href={(month) => listUrl("/proposicoes", { author: v.slug, pub: month })}
+                maxScale={maxMonth}
               />
               <h3>Tipos</h3>
-              <Proporcao partes={x.grupos.map((g) => ({ slug: g.slug as "pedidos", nome: g.nome, n: g.n }))} />
+              <Proportion parts={x.groups.map((g) => ({ slug: g.slug as "pedidos", name: g.name, n: g.n }))} />
               <span className="rotulo-derivado" style={{ marginTop: "1.5rem", marginBottom: 0 }}>
-                <Icon nome="info" tamanho={14} /> Classificação automática pelo texto
+                <Icon name="info" size={14} /> Classificação automática pelo texto
               </span>
               <h3 style={{ marginTop: "0.35rem" }}>Assuntos dos pedidos (%)</h3>
               {x.temas.length > 0 ? (
-                <Barras
-                  titulo={`Assuntos de ${v.nome}`}
-                  unidade="%"
-                  max={maxTemaPct}
-                  itens={x.temas.slice(0, 5).map((t) => ({
-                    chave: t.slug,
-                    nome: t.nome,
+                <BarChart
+                  title={`Assuntos de ${v.name}`}
+                  unit="%"
+                  max={maxTopicPct}
+                  items={x.temas.slice(0, 5).map((t) => ({
+                    key: t.slug,
+                    name: t.name,
                     n: percent1(t.n, x.pedidos.length),
-                    href: hrefLista("/proposicoes", t.filtro),
+                    href: listUrl("/proposicoes", t.filter),
                   }))}
                 />
               ) : (
                 <p className="small soft">Nenhum pedido classificado neste período.</p>
               )}
               <span className="rotulo-derivado" style={{ marginTop: "1.5rem", marginBottom: 0 }}>
-                <Icon nome="info" tamanho={14} /> Classificação automática pelo texto
+                <Icon name="info" size={14} /> Classificação automática pelo texto
               </span>
               <h3 style={{ marginTop: "0.35rem" }}>Bairros mais citados</h3>
-              {x.bairros.length > 0 ? (
-                <Barras
-                  titulo={`Bairros de ${v.nome}`}
-                  itens={x.bairros.slice(0, 5).map((b) => ({ chave: b.slug, nome: b.nome, n: b.n, href: hrefLista("/proposicoes", b.filtro) }))}
+              {x.neighborhoods.length > 0 ? (
+                <BarChart
+                  title={`Bairros de ${v.name}`}
+                  items={x.neighborhoods.slice(0, 5).map((b) => ({ key: b.slug, name: b.name, n: b.n, href: listUrl("/proposicoes", b.filter) }))}
                 />
               ) : (
                 <p className="small soft">Nenhum bairro citado com frequência.</p>
@@ -154,7 +154,7 @@ export default async function Comparar({ searchParams }: { searchParams: Promise
           ))}
         </div>
       )}
-      <Fonte d={d} />
+      <Source d={d} />
     </>
   );
 }

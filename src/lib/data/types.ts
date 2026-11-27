@@ -1,67 +1,62 @@
-// Normalized dataset produced by scripts/collect.ts and read by the site.
-
-export interface Vereador {
+export interface CouncilMember {
   slug: string;
-  nome: string;
-  partido: string;
-  funcao: string;
-  /** Path under /public when the photo was downloaded, otherwise null. */
-  foto: string | null;
-  fotoOrigem: string;
+  name: string;
+  party: string;
+  role: string;
+
+  photo: string | null;
+  photoSource: string;
   link: string;
 }
 
-export interface Tipo {
+export interface RecordType {
   contract: string;
-  titulo: string;
-  grupo: "proposicao" | "norma";
+  title: string;
+  group: "proposicao" | "norma";
 }
 
-export interface Registro {
-  /** Numeric id taken from the official URL. */
+export interface LegislativeRecord {
+
   id: string;
-  tipo: string;
-  titulo: string;
-  numero: number | null;
-  ano: number | null;
-  ementa: string;
-  /** Authorship text exactly as published. */
-  autoria: string;
-  /** Names split from `autoria` (separator ";"). */
-  autores: string[];
-  /** Slugs of current vereadores found in `autores`. */
-  autoresVereadores: string[];
-  /** Publication date/time as published (America/Sao_Paulo, no offset). */
+  type: string;
+  title: string;
+  number: number | null;
+  year: number | null;
+  summary: string;
+
+  authorship: string;
+
+  authors: string[];
+
+  memberAuthors: string[];
+
   data: string;
   link: string;
 }
 
-export interface Norma extends Registro {
-  /**
-   * Derived, not official: vereador slugs found in the ementa text
-   * ("de autoria do Vereador ..."). Empty when the text does not say.
-   */
-  autoriaCitadaNaEmenta: string[];
+export interface EnactedMeasure extends LegislativeRecord {
+
+  authorshipCitedInSummary: string[];
 }
 
-export interface Execucao {
-  coletadoEm: string;
-  modo: "completo" | "incremental" | "amostra";
-  requisicoes: number;
-  duracaoMs: number;
-  avisos: string[];
+export interface CollectionRun {
+  collectedAt: string;
+  mode: "completo" | "incremental" | "amostra";
+  requests: number;
+  durationMs: number;
+  warnings: string[];
 }
 
 export interface Dataset {
-  fonte: {
-    nome: string;
+  source: {
+    name: string;
     url: string;
-    termos: string;
+    terms: string;
   };
-  escopo: { inicio: string; descricao: string };
-  execucao: Execucao;
-  vereadores: Vereador[];
-  tipos: Tipo[];
-  proposicoes: Registro[];
-  normas: Norma[];
+  scope: { start: string; description: string };
+  run: CollectionRun;
+  members: CouncilMember[];
+  types: RecordType[];
+  proposals: LegislativeRecord[];
+  measures: EnactedMeasure[];
 }

@@ -1,27 +1,27 @@
-import { buscar, interpretar, vereadoresQueCasam } from "@/lib/data/busca";
+import { searchRecords, parseQuery, matchingMembers } from "@/lib/data/search";
 import { dataset } from "@/lib/data/load";
 
-const CABECALHOS = { "Cache-Control": "private, no-store" } as const;
+const headers = { "Cache-Control": "private, no-store" } as const;
 
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams.get("q")?.slice(0, 120).trim() ?? "";
   if (q.length < 2) {
-    return Response.json({ q, total: 0, itens: [], vereadores: [], autores: [], normas: 0 }, { headers: CABECALHOS });
+    return Response.json({ q, total: 0, items: [], members: [], authors: [], measures: 0 }, { headers });
   }
   const d = dataset();
-  const itens = buscar(d.proposicoes, q);
-  const topo = itens.slice(0, 6);
-  const slugs = new Set(topo.flatMap((r) => r.autoresVereadores));
+  const matches = searchRecords(d.proposals, q);
+  const preview = matches.slice(0, 6);
+  const slugs = new Set(preview.flatMap((r) => r.memberAuthors));
   return Response.json(
     {
       q,
-      consulta: interpretar(q),
-      total: itens.length,
-      itens: topo,
-      vereadores: vereadoresQueCasam(q, d.vereadores).slice(0, 3),
-      autores: d.vereadores.filter((v) => slugs.has(v.slug)),
-      normas: buscar(d.normas, q).length,
+      query: parseQuery(q),
+      total: matches.length,
+      items: preview,
+      members: matchingMembers(q, d.members).slice(0, 3),
+      authors: d.members.filter((v) => slugs.has(v.slug)),
+      measures: searchRecords(d.measures, q).length,
     },
-    { headers: CABECALHOS },
+    { headers },
   );
 }

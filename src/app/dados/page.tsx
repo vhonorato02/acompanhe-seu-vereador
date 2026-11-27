@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { dataset } from "@/lib/data/load";
-import { dataColeta, n } from "@/lib/format";
+import { formatCollectionDate, n } from "@/lib/format";
 import { datasetLd } from "@/lib/seo/jsonld";
 import { SITE } from "@/lib/site";
 
@@ -12,58 +12,57 @@ export const metadata: Metadata = {
   alternates: { canonical: "/dados" },
 };
 
-export default function Dados() {
+export default function Data() {
   const d = dataset();
-  const arquivos = [
+  const files = [
     {
       href: "/dados/proposicoes.csv",
-      nome: "Proposições (CSV para planilhas)",
+      name: "Proposições (CSV para planilhas)",
       desc: "Requerimentos, indicações, moções e projetos desde 2025 em formato tabular.",
-      qtd: d.proposicoes.length,
+      count: d.proposals.length,
     },
     {
       href: "/dados/proposicoes.json",
-      nome: "Proposições (JSON estruturado)",
+      name: "Proposições (JSON estruturado)",
       desc: "Mesmos registros com lista de autores e slugs identificados.",
-      qtd: d.proposicoes.length,
+      count: d.proposals.length,
     },
     {
       href: "/dados/normas.csv",
-      nome: "Leis e normas (CSV para planilhas)",
+      name: "Leis e normas (CSV para planilhas)",
       desc: "Leis ordinárias, complementares, resoluções e decretos legislativos da legislatura.",
-      qtd: d.normas.length,
+      count: d.measures.length,
     },
     {
       href: "/dados/normas.json",
-      nome: "Leis e normas (JSON estruturado)",
+      name: "Leis e normas (JSON estruturado)",
       desc: "Inclui autores citados na ementa como origem da norma.",
-      qtd: d.normas.length,
+      count: d.measures.length,
     },
     {
       href: "/dados/vereadores.json",
-      nome: "Vereadores em exercício (JSON)",
+      name: "Vereadores em exercício (JSON)",
       desc: "Cadastro de vereadores ativos, partido, função na Mesa e retrato oficial.",
-      qtd: d.vereadores.length,
+      count: d.members.length,
     },
     {
       href: "/dados/manifesto.json",
-      nome: "Manifesto da coleta (JSON)",
+      name: "Manifesto da coleta (JSON)",
       desc: "Data e hora da execução, modo de coleta, avisos e totais exatos.",
-      qtd: null,
+      count: null,
     },
   ];
 
   return (
     <div className="prosa">
-      <JsonLd dados={datasetLd(d)} />
+      <JsonLd data={datasetLd(d)} />
       <h1>Dados abertos</h1>
       <p className="lede">
-        Os mesmos arquivos que alimentam todas as páginas do {SITE.nome} ficam disponíveis para download direto, permitindo auditar contagens
-        e elaborar análises próprias sobre a Câmara Municipal de {SITE.cidade}.
+        Quer conferir um número ou fazer sua própria pesquisa? Baixe as tabelas que o portal usa. Escolha CSV para abrir em uma planilha ou JSON para trabalhar com os dados em um programa.
       </p>
       <p>
-        Coleta publicada em <strong>{dataColeta(d.execucao.coletadoEm)}</strong>
-        {d.execucao.modo === "amostra" ? " (amostra reduzida de desenvolvimento)" : ""}.
+        Coleta publicada em <strong>{formatCollectionDate(d.run.collectedAt)}</strong>
+        {d.run.mode === "amostra" ? " (amostra reduzida de desenvolvimento)" : ""}.
       </p>
 
       <nav className="sumario" aria-label="Nesta página">
@@ -98,16 +97,16 @@ export default function Dados() {
 
       <h2 id="baixar">Arquivos desta coleta</h2>
       <ul className="verbetes">
-        {arquivos.map((a) => (
+        {files.map((a) => (
           <li key={a.href}>
             <h3>
               <a href={a.href} download>
-                {a.nome}
+                {a.name}
               </a>
             </h3>
             <p>
               {a.desc}
-              {a.qtd !== null && <span className="soft"> ({n(a.qtd)} registros)</span>}
+              {a.count !== null && <span className="soft"> ({n(a.count)} registros)</span>}
             </p>
           </li>
         ))}
@@ -234,8 +233,8 @@ export default function Dados() {
       <div className="exemplo">
         <p>
           <em>
-            Fonte: Câmara Municipal de {SITE.cidade} (API de Dados Abertos), organizado por {SITE.nome} ({SITE.organizacao}), coleta de{" "}
-            {dataColeta(d.execucao.coletadoEm)}.
+            Fonte: Câmara Municipal de {SITE.city} (API de Dados Abertos), organizado por {SITE.name} ({SITE.organization}), coleta de{" "}
+            {formatCollectionDate(d.run.collectedAt)}.
           </em>
         </p>
       </div>

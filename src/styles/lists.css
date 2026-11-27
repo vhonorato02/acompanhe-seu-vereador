@@ -1,0 +1,111 @@
+details.mais-filtros {
+  margin-top: 0.75rem;
+}
+details summary {
+  cursor: pointer;
+  color: var(--green);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  list-style: none;
+}
+details summary::-webkit-details-marker {
+  display: none;
+}
+details.mais-filtros summary::after,
+details.mais-barras summary::after,
+details.como-tabela summary::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.45em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.2em) rotate(45deg);
+  transition: transform 0.2s;
+}
+details.mais-filtros[open] > summary::after,
+details.mais-barras[open] > summary::after,
+details.como-tabela[open] > summary::after {
+  transform: translateY(0.05em) rotate(-135deg);
+}
+details.mais-filtros summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+}
+.form-filtros {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+}
+@media (min-width: 46rem) {
+  .form-filtros {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+  }
+}
+label {
+  display: block;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  margin-bottom: 0.3rem;
+}
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 0 0.75rem;
+}
+.form-filtros button,
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--on-green);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.botao:hover,
+.form-filtros button:hover {
+  background: var(--green-hover);
+  text-decoration: none;
+}
+.botao.secundario {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--green);
+}
+.botao.secundario:hover {
+  background: var(--fill);
+}
+.contagem {
+  margin: 1.25rem 0 0.65rem;
+  color: var(--ink-2);
+}
+.contagem strong {
+  color: var(--ink);
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.paginacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}

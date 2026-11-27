@@ -17,16 +17,16 @@ test.describe("PWA (ADR 0004)", () => {
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
-    // The first visit is not controlled yet; reload so the worker serves this page.
+
     await page.reload();
     await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
     await page.goto("/vereadores");
 
     await context.setOffline(true);
-    await page.goto("/vereadores").catch(() => undefined);
+    await page.goto("/vereadores?offline-check=1", { waitUntil: "commit" });
     await expect(page.getByRole("heading", { level: 1, name: "Sem conexão" })).toBeVisible();
-    // Data is never served from the cache.
-    const dado = await page.evaluate(async () => {
+
+    const datum = await page.evaluate(async () => {
       try {
         await fetch("/dados/manifesto.json", { cache: "no-store" });
         return "respondeu";
@@ -34,9 +34,9 @@ test.describe("PWA (ADR 0004)", () => {
         return "falhou";
       }
     });
-    expect(dado).toBe("falhou");
+    expect(datum).toBe("falhou");
     await context.setOffline(false);
     await page.goto("/vereadores");
-    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Sem conexão");
+    await expect(page.getByRole("heading", { level: 1, name: "Vereadores em exercício" })).toBeVisible();
   });
 });

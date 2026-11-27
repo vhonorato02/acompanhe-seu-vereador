@@ -4,17 +4,16 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sobre",
-  description: `Propósito institucional do ${SITE.nome}, mantido pelo ${SITE.organizacao}, instalação no celular e créditos de fontes.`,
+  description: `Propósito institucional do ${SITE.name}, mantido pelo ${SITE.organization}, instalação no celular e créditos de fontes.`,
   alternates: { canonical: "/sobre" },
 };
 
-export default function Sobre() {
+export default function About() {
   return (
     <div className="prosa">
-      <h1>Sobre o {SITE.nome}</h1>
+      <h1>Sobre o {SITE.name}</h1>
       <p className="lede">
-        O {SITE.nome} é uma iniciativa cívica e gratuita do <strong>{SITE.organizacao}</strong> que organiza em formato acessível os atos
-        legislativos apresentados na Câmara Municipal de {SITE.cidade}, com ligação direta ao documento oficial de cada registro.
+        O {SITE.name} é um projeto gratuito do <strong>{SITE.organization}</strong>. Ele reúne os pedidos e projetos apresentados na Câmara de {SITE.city}. Em cada resultado, você encontra o link para o documento oficial.
       </p>
 
       <nav className="sumario" aria-label="Nesta página">
@@ -31,8 +30,8 @@ export default function Sobre() {
 
       <h2 id="quem">Quem mantém e por quê</h2>
       <p>
-        O Observatório Social do Brasil – {SITE.cidade} (CNPJ {SITE.cnpj}) é uma associação civil sem fins lucrativos e apartidária, vinculada
-        à <a href={SITE.osb.rede}>rede Observatório Social do Brasil</a> e dedicada a {SITE.missao}. Mais ações da entidade ficam em{" "}
+        O Observatório Social do Brasil – {SITE.city} (CNPJ {SITE.cnpj}) é uma associação civil sem fins lucrativos e apartidária, vinculada
+        à <a href={SITE.osb.network}>rede Observatório Social do Brasil</a> e dedicada a {SITE.mission}. Mais ações da entidade ficam em{" "}
         <a href={SITE.osb.site}>{SITE.osb.site.replace("https://", "")}</a>.
       </p>
       <p>
@@ -73,7 +72,7 @@ export default function Sobre() {
 
       <h2 id="nao-e-camara">Independência institucional</h2>
       <p>
-        Este não é o site oficial da Câmara Municipal de {SITE.cidade}. Os processos completos e a validade jurídica permanecem em{" "}
+        Este não é o site oficial da Câmara Municipal de {SITE.city}. Os processos completos e a validade jurídica permanecem em{" "}
         <a href="https://www.pindamonhangaba.sp.leg.br">pindamonhangaba.sp.leg.br</a>.
       </p>
 
@@ -113,15 +112,15 @@ export default function Sobre() {
       <h2 id="creditos">Créditos de dados, imagens, fonte tipográfica e código</h2>
       <ul>
         <li>
-          <strong>Retratos oficiais:</strong> publicados pela Câmara Municipal de {SITE.cidade}, exibidos em suas cores originais e em círculos
+          <strong>Retratos oficiais:</strong> publicados pela Câmara Municipal de {SITE.city}, exibidos em suas cores originais e em círculos
           uniformes para todos os parlamentares.
         </li>
         <li>
           <strong>Dados legislativos:</strong> extraídos da{" "}
-          <a href="https://www.pindamonhangaba.sp.leg.br/dadosabertos">API de Dados Abertos</a> da Câmara Municipal de {SITE.cidade}.
+          <a href="https://www.pindamonhangaba.sp.leg.br/dadosabertos">API de Dados Abertos</a> da Câmara Municipal de {SITE.city}.
         </li>
         <li>
-          <strong>Identidade visual:</strong> marca institucional e paleta verde do {SITE.organizacao}.
+          <strong>Identidade visual:</strong> marca institucional e paleta verde do {SITE.organization}.
         </li>
         <li>
           <strong>Tipografia:</strong> utiliza a fonte padrão do próprio sistema operacional (San Francisco, Segoe ou Roboto), evitando
@@ -129,7 +128,7 @@ export default function Sobre() {
         </li>
         <li>
           <strong>Código aberto:</strong> licença MIT disponível em{" "}
-          <a href={SITE.repositorio}>{SITE.repositorio.replace("https://", "")}</a>.
+          <a href={SITE.repository}>{SITE.repository.replace("https://", "")}</a>.
         </li>
       </ul>
     </div>

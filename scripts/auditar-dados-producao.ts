@@ -1,27 +1,18 @@
-/**
- * Missão A — Independent production data truth & parity audit.
- *
- * Downloads (and caches in `.tmp-audit/dados-prod/`) the live open-data files from
- * `SITE.url/dados/`, recalculates all cover totals and 30 deterministic
- * `vereador × tipo × período` slices using independent raw loops, and verifies exact
- * parity against the portal's query/analysis engine (`analise.ts` / `query.ts`),
- * plus validates all 52+8 fixture records through `toRegistro` / `toNorma`.
- */
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { funilLeis, meses, pares, porGrupo, porMes } from "../src/lib/data/analise";
-import { decodificarEntidades, idDoLink, mapaVereadores, numeroAno, separarAutores, toNorma, toRegistro, toVereador } from "../src/lib/data/derive";
-import { contar, filtrar, type Filtro } from "../src/lib/data/query";
-import { proposicoesResponse, vereadoresResponse } from "../src/lib/camara/schema";
-import type { Dataset, Norma, Registro, Tipo, Vereador } from "../src/lib/data/types";
+import { legislativeFunnel, months, memberPairs, byGroup, byMonth } from "../src/lib/data/analysis";
+import { decodeEntities, officialId, memberMap, parseNumberAndYear, splitAuthors, toEnactedMeasure, toLegislativeRecord, toMember } from "../src/lib/data/derive";
+import { countBy, filterRecords, type Filters } from "../src/lib/data/query";
+import { proposalsResponse, membersResponse } from "../src/lib/council/schema";
+import type { Dataset, EnactedMeasure, LegislativeRecord, RecordType, CouncilMember } from "../src/lib/data/types";
 import { SITE } from "../src/lib/site";
 
-interface Manifesto {
-  fonte: Dataset["fonte"];
-  escopo: Dataset["escopo"];
-  execucao: Dataset["execucao"];
-  totais: { proposicoes: number; normas: number; vereadores: number };
+interface Manifest {
+  source: Dataset["source"];
+  scope: Dataset["scope"];
+  run: Dataset["run"];
+  totals: { proposals: number; measures: number; members: number };
 }
 
 const CACHE_DIR = path.resolve(process.cwd(), ".tmp-audit/dados-prod");
@@ -37,25 +28,25 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-async function fetchJsonCached<T>(nome: string): Promise<T> {
+async function fetchJsonCached<T>(name: string): Promise<T> {
   await mkdir(CACHE_DIR, { recursive: true });
-  const local = path.join(CACHE_DIR, nome);
+  const local = path.join(CACHE_DIR, name);
   if (existsSync(local)) {
     return JSON.parse(await readFile(local, "utf8")) as T;
   }
-  const url = `${SITE.url}/dados/${nome}`;
+  const url = `${SITE.url}/dados/${name}`;
   const res = await fetch(url, {
-    headers: { "User-Agent": `AcompanheSeuVereador-Auditoria/1.0 (+${SITE.repositorio})` },
+    headers: { "User-Agent": `AcompanheSeuVereador-Auditoria/1.0 (+${SITE.repository})` },
     signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} ao baixar ${url}`);
-  const texto = await res.text();
-  await writeFile(local, texto, "utf8");
-  return JSON.parse(texto) as T;
+  const text = await res.text();
+  await writeFile(local, text, "utf8");
+  return JSON.parse(text) as T;
 }
 
-const INDEP_PEDIDOS = new Set(["Indicacoes", "Requerimentos", "Indicacoes-de-Projetos-de-Lei"]);
-const INDEP_PROJETOS = new Set([
+const INDEP_REQUESTS = new Set(["Indicacoes", "Requerimentos", "Indicacoes-de-Projetos-de-Lei"]);
+const INDEP_BILLS = new Set([
   "Projetos-de-Lei-Ordinaria",
   "Projetos-de-Lei-Complementar",
   "Projetos-de-Lei-de-Iniciativa-Popular",
@@ -63,12 +54,12 @@ const INDEP_PROJETOS = new Set([
   "Emendas",
   "Vetos",
 ]);
-const INDEP_HOMENAGENS = new Set(["Mocoes", "Projetos-de-Decreto-Legislativo"]);
+const INDEP_HONORS = new Set(["Mocoes", "Projetos-de-Decreto-Legislativo"]);
 
-function indepGrupo(tipo: string): "pedidos" | "projetos" | "homenagens" | "camara" {
-  if (INDEP_PEDIDOS.has(tipo)) return "pedidos";
-  if (INDEP_PROJETOS.has(tipo)) return "projetos";
-  if (INDEP_HOMENAGENS.has(tipo)) return "homenagens";
+function indepGroup(type: string): "pedidos" | "projetos" | "homenagens" | "camara" {
+  if (INDEP_REQUESTS.has(type)) return "pedidos";
+  if (INDEP_BILLS.has(type)) return "projetos";
+  if (INDEP_HONORS.has(type)) return "homenagens";
   return "camara";
 }
 
@@ -79,200 +70,194 @@ function assertEqual(label: string, expected: unknown, actual: unknown, failures
 }
 
 async function main() {
-  const manifesto = await fetchJsonCached<Manifesto>("manifesto.json");
-  const vereadores = await fetchJsonCached<Vereador[]>("vereadores.json");
-  const tipos = await fetchJsonCached<Tipo[]>("tipos.json");
-  const proposicoes = await fetchJsonCached<Registro[]>("proposicoes.json");
-  const normas = await fetchJsonCached<Norma[]>("normas.json");
+  const manifest = await fetchJsonCached<Manifest>("manifesto.json");
+  const members = await fetchJsonCached<CouncilMember[]>("vereadores.json");
+  const types = await fetchJsonCached<RecordType[]>("tipos.json");
+  const proposals = await fetchJsonCached<LegislativeRecord[]>("proposicoes.json");
+  const measures = await fetchJsonCached<EnactedMeasure[]>("normas.json");
 
   const failures: string[] = [];
 
-  // 1. Totals parity
-  assertEqual("manifesto.totais.proposicoes", manifesto.totais.proposicoes, proposicoes.length, failures);
-  assertEqual("manifesto.totais.normas", manifesto.totais.normas, normas.length, failures);
-  assertEqual("manifesto.totais.vereadores", manifesto.totais.vereadores, vereadores.length, failures);
+  assertEqual("manifesto.totais.proposicoes", manifest.totals.proposals, proposals.length, failures);
+  assertEqual("manifesto.totais.normas", manifest.totals.measures, measures.length, failures);
+  assertEqual("manifesto.totais.vereadores", manifest.totals.members, members.length, failures);
 
-  // 2. Independent cover totals vs portal analise/query engine
-  const indepGrupos = { pedidos: 0, projetos: 0, homenagens: 0, camara: 0 };
-  const indepMeses = new Map<string, number>();
-  let indepUnicoAutor = 0;
-  let indepPlVereadores = 0;
-  let indepPlExecutivo = 0;
-  const plPorChave = new Map<string, Registro>();
+  const indepGroups = { pedidos: 0, projetos: 0, homenagens: 0, camara: 0 };
+  const indepMonths = new Map<string, number>();
+  let indepSingleAuthor = 0;
+  let indepMemberBills = 0;
+  let indepExecutiveBills = 0;
+  const billsByKey = new Map<string, LegislativeRecord>();
 
-  for (const r of proposicoes) {
-    indepGrupos[indepGrupo(r.tipo)]++;
+  for (const r of proposals) {
+    indepGroups[indepGroup(r.type)]++;
     const ym = r.data.slice(0, 7);
-    indepMeses.set(ym, (indepMeses.get(ym) ?? 0) + 1);
-    if (r.autoresVereadores.length === 1) indepUnicoAutor++;
-    if (r.tipo === "Projetos-de-Lei-Ordinaria") {
-      if (r.autoresVereadores.length > 0) indepPlVereadores++;
-      else if (/poder executivo/i.test(r.autoria)) indepPlExecutivo++;
+    indepMonths.set(ym, (indepMonths.get(ym) ?? 0) + 1);
+    if (r.memberAuthors.length === 1) indepSingleAuthor++;
+    if (r.type === "Projetos-de-Lei-Ordinaria") {
+      if (r.memberAuthors.length > 0) indepMemberBills++;
+      else if (/poder executivo/i.test(r.authorship)) indepExecutiveBills++;
     }
-    if (r.numero !== null && r.ano !== null) {
-      plPorChave.set(`${r.tipo}:${r.numero}/${r.ano}`, r);
+    if (r.number !== null && r.year !== null) {
+      billsByKey.set(`${r.type}:${r.number}/${r.year}`, r);
     }
   }
 
-  const indepPlCitados = new Set<string>();
-  const reProjeto = /projeto de (lei complementar|lei|decreto legislativo|resolucao|emenda a lei organica)\s*n?\s*[.º°o]*\s*([\d.]+)\s*\/\s*(\d{4})/;
-  const mapTipoLei: Record<string, string> = {
+  const indepCitedBills = new Set<string>();
+  const billPattern = /projeto de (lei complementar|lei|decreto legislativo|resolucao|emenda a lei organica)\s*n?\s*[.º°o]*\s*([\d.]+)\s*\/\s*(\d{4})/;
+  const lawTypeMap: Record<string, string> = {
     "lei complementar": "Projetos-de-Lei-Complementar",
     lei: "Projetos-de-Lei-Ordinaria",
     "decreto legislativo": "Projetos-de-Decreto-Legislativo",
     resolucao: "Projetos-de-Resolucao",
     "emenda a lei organica": "Propostas-de-Emenda-a-Lei-Organica",
   };
-  for (const l of normas) {
-    const norm = l.ementa.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
-    const m = reProjeto.exec(norm);
+  for (const l of measures) {
+    const norm = l.summary.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+    const m = billPattern.exec(norm);
     if (!m?.[1] || !m[2] || !m[3]) continue;
-    const t = mapTipoLei[m[1]];
+    const t = lawTypeMap[m[1]];
     if (!t) continue;
-    const orig = plPorChave.get(`${t}:${Number(m[2].replace(/\./g, ""))}/${Number(m[3])}`);
-    if (orig && orig.tipo === "Projetos-de-Lei-Ordinaria" && orig.autoresVereadores.length > 0) {
-      indepPlCitados.add(`${orig.tipo}:${orig.id}`);
+    const orig = billsByKey.get(`${t}:${Number(m[2].replace(/\./g, ""))}/${Number(m[3])}`);
+    if (orig && orig.type === "Projetos-de-Lei-Ordinaria" && orig.memberAuthors.length > 0) {
+      indepCitedBills.add(`${orig.type}:${orig.id}`);
     }
   }
 
-  const portalGrupos = Object.fromEntries(porGrupo(proposicoes).map((g) => [g.slug, g.n]));
-  assertEqual("cover.grupos", indepGrupos, portalGrupos, failures);
+  const portalGroups = Object.fromEntries(byGroup(proposals).map((g) => [g.slug, g.n]));
+  assertEqual("cover.grupos", indepGroups, portalGroups, failures);
 
-  const listaMeses = meses(manifesto.escopo.inicio, manifesto.execucao.coletadoEm);
-  const portalMensal = porMes(proposicoes, listaMeses);
-  const portalPico = portalMensal.reduce((a, b) => (b.total > a.total ? b : a), portalMensal[0]!);
-  const indepPico = [...indepMeses.entries()].sort((a, b) => b[1] - a[1])[0]!;
-  assertEqual("cover.pico.mes", indepPico[0], portalPico.mes, failures);
-  assertEqual("cover.pico.total", indepPico[1], portalPico.total, failures);
+  const monthList = months(manifest.scope.start, manifest.run.collectedAt);
+  const portalMonthly = byMonth(proposals, monthList);
+  const portalPeak = portalMonthly.reduce((a, b) => (b.total > a.total ? b : a), portalMonthly[0]!);
+  const indepPeak = [...indepMonths.entries()].sort((a, b) => b[1] - a[1])[0]!;
+  assertEqual("cover.pico.mes", indepPeak[0], portalPeak.month, failures);
+  assertEqual("cover.pico.total", indepPeak[1], portalPeak.total, failures);
 
-  const portalFunil = funilLeis({ proposicoes, normas });
-  const portalFVer = portalFunil.find((f) => f.autor === "vereadores")!;
-  const portalFExe = portalFunil.find((f) => f.autor === "executivo")!;
-  assertEqual("cover.funil.vereadores.apresentados", indepPlVereadores, portalFVer.apresentados, failures);
-  assertEqual("cover.funil.vereadores.viraramLei", indepPlCitados.size, portalFVer.viraramLei, failures);
-  assertEqual("cover.funil.executivo.apresentados", indepPlExecutivo, portalFExe.apresentados, failures);
+  const portalFunnel = legislativeFunnel({ proposals, measures });
+  const portalMemberFunnel = portalFunnel.find((f) => f.author === "vereadores")!;
+  const portalFExe = portalFunnel.find((f) => f.author === "executivo")!;
+  assertEqual("cover.funil.vereadores.apresentados", indepMemberBills, portalMemberFunnel.submitted, failures);
+  assertEqual("cover.funil.vereadores.viraramLei", indepCitedBills.size, portalMemberFunnel.enacted, failures);
+  assertEqual("cover.funil.executivo.apresentados", indepExecutiveBills, portalFExe.submitted, failures);
 
-  const indepPares = new Map<string, number>();
-  for (const r of proposicoes) {
-    const s = [...r.autoresVereadores].sort();
+  const indepPairs = new Map<string, number>();
+  for (const r of proposals) {
+    const s = [...r.memberAuthors].sort();
     for (let i = 0; i < s.length; i++) {
       for (let j = i + 1; j < s.length; j++) {
         const k = `${s[i]}|${s[j]}`;
-        indepPares.set(k, (indepPares.get(k) ?? 0) + 1);
+        indepPairs.set(k, (indepPairs.get(k) ?? 0) + 1);
       }
     }
   }
-  const portalPares = pares(proposicoes);
-  assertEqual("cover.pares.count", indepPares.size, portalPares.length, failures);
-  for (const p of portalPares) {
-    assertEqual(`cover.par.${p.a}|${p.b}`, indepPares.get(`${p.a}|${p.b}`), p.n, failures);
+  const portalPairs = memberPairs(proposals);
+  assertEqual("cover.pares.count", indepPairs.size, portalPairs.length, failures);
+  for (const p of portalPairs) {
+    assertEqual(`cover.par.${p.a}|${p.b}`, indepPairs.get(`${p.a}|${p.b}`), p.n, failures);
   }
 
-  // 3. 30 deterministic slices: vereador × tipo × período (ano/mês)
   const rng = mulberry32(20261118);
-  const tiposProp = [...new Set(proposicoes.map((p) => p.tipo))].sort();
-  const anosDisponiveis = [2025, 2026];
-  const recortes30: Array<{ idx: number; autor: string; tipo?: string; ano?: number; mes?: number; indep: number; portal: number }> = [];
+  const proposalTypes = [...new Set(proposals.map((p) => p.type))].sort();
+  const availableYears = [2025, 2026];
+  const windows30: Array<{ idx: number; author: string; type?: string; year?: number; month?: number; indep: number; portal: number }> = [];
 
   for (let i = 0; i < 30; i++) {
-    const v = vereadores[i % vereadores.length]!;
-    const tipo = tiposProp[Math.floor(rng() * tiposProp.length)];
-    const ano = anosDisponiveis[i % anosDisponiveis.length];
-    const usarMes = i % 3 === 0;
-    const mes = usarMes ? 1 + Math.floor(rng() * 10) : undefined;
-    const f: Filtro = { autor: v.slug, tipo, ano, ...(mes ? { mes } : {}) };
+    const v = members[i % members.length]!;
+    const type = proposalTypes[Math.floor(rng() * proposalTypes.length)];
+    const year = availableYears[i % availableYears.length];
+    const useMonth = i % 3 === 0;
+    const month = useMonth ? 1 + Math.floor(rng() * 10) : undefined;
+    const f: Filters = { author: v.slug, type, year, ...(month ? { month } : {}) };
 
     let indep = 0;
-    for (const r of proposicoes) {
-      if (!r.autoresVereadores.includes(v.slug)) continue;
-      if (tipo && r.tipo !== tipo) continue;
-      if (ano !== undefined && r.ano !== ano) continue;
-      if (mes !== undefined && Number(r.data.slice(5, 7)) !== mes) continue;
+    for (const r of proposals) {
+      if (!r.memberAuthors.includes(v.slug)) continue;
+      if (type && r.type !== type) continue;
+      if (year !== undefined && r.year !== year) continue;
+      if (month !== undefined && Number(r.data.slice(5, 7)) !== month) continue;
       indep++;
     }
-    const portalContar = contar(proposicoes, f);
-    const portalFiltrar = filtrar(proposicoes, f).length;
-    assertEqual(`recorte[${i}] contar vs indep`, indep, portalContar, failures);
-    assertEqual(`recorte[${i}] filtrar vs indep`, indep, portalFiltrar, failures);
-    recortes30.push({ idx: i + 1, autor: v.slug, tipo, ano, mes, indep, portal: portalContar });
+    const portalCount = countBy(proposals, f);
+    const portalFilter = filterRecords(proposals, f).length;
+    assertEqual(`recorte[${i}] contar vs indep`, indep, portalCount, failures);
+    assertEqual(`recorte[${i}] filtrar vs indep`, indep, portalFilter, failures);
+    windows30.push({ idx: i + 1, author: v.slug, type, year, month, indep, portal: portalCount });
   }
 
-  // 4. Sample 30 production propositions + verify all 52+8 fixture propositions/normas
-  const amostra30: Array<{ id: string; tipo: string; titulo: string; data: string; autoria: string; autoresVereadores: string[]; link: string; numero: number | null; ano: number | null }> = [];
-  const usados = new Set<number>();
-  while (amostra30.length < 30 && usados.size < proposicoes.length) {
-    const idx = Math.floor(rng() * proposicoes.length);
-    if (usados.has(idx)) continue;
-    usados.add(idx);
-    const r = proposicoes[idx]!;
-    // Basic consistency invariants for every sampled record
+  const sample30: Array<{ id: string; type: string; title: string; data: string; authorship: string; memberAuthors: string[]; link: string; number: number | null; year: number | null }> = [];
+  const used = new Set<number>();
+  while (sample30.length < 30 && used.size < proposals.length) {
+    const idx = Math.floor(rng() * proposals.length);
+    if (used.has(idx)) continue;
+    used.add(idx);
+    const r = proposals[idx]!;
+
     if (!/^https:\/\/(www\.)?pindamonhangaba\.sp\.leg\.br\//.test(r.link)) {
       failures.push(`amostra30[${r.id}] link fora da origem oficial: ${r.link}`);
     }
-    const na = numeroAno(r.titulo);
-    if (na.numero !== r.numero || na.ano !== r.ano) {
-      failures.push(`amostra30[${r.id}] numeroAno diverge: ${JSON.stringify(na)} vs ${r.numero}/${r.ano}`);
+    const parsed = parseNumberAndYear(r.title);
+    if (parsed.number !== r.number || parsed.year !== r.year) {
+      failures.push(`amostra30[${r.id}] numeroAno diverge: ${JSON.stringify(parsed)} vs ${r.number}/${r.year}`);
     }
-    const idLink = idDoLink(r.link);
+    const idLink = officialId(r.link);
     if (idLink !== r.id) {
       failures.push(`amostra30[${r.id}] idDoLink=${idLink} != ${r.id}`);
     }
-    amostra30.push({
+    sample30.push({
       id: r.id,
-      tipo: r.tipo,
-      titulo: r.titulo,
+      type: r.type,
+      title: r.title,
       data: r.data,
-      autoria: r.autoria,
-      autoresVereadores: r.autoresVereadores,
+      authorship: r.authorship,
+      memberAuthors: r.memberAuthors,
       link: r.link,
-      numero: r.numero,
-      ano: r.ano,
+      number: r.number,
+      year: r.year,
     });
   }
 
-  // Verify raw API fixture transformation (52 proposições + 8 normas)
   const fx = JSON.parse(await readFile(path.resolve(process.cwd(), "fixtures/camara-amostra.json"), "utf8")) as {
     vereadores: unknown;
     proposicoes: Record<string, unknown>;
     legislacoes: Record<string, unknown>;
   };
-  const fxVer = vereadoresResponse.parse(fx.vereadores).map((v) => toVereador(v, null));
-  const mapaFx = mapaVereadores(fxVer);
+  const fixtureMemberFunnel = membersResponse.parse(fx.vereadores).map((v) => toMember(v, null));
+  const fixtureMap = memberMap(fixtureMemberFunnel);
   let fxPropsCount = 0;
-  let fxNormasCount = 0;
-  for (const [tipo, raw] of Object.entries(fx.proposicoes)) {
-    for (const p of proposicoesResponse.parse(raw)) {
-      const r = toRegistro(p, tipo, mapaFx);
-      assertEqual(`fx.${tipo}.${r.id}.autores`, separarAutores(decodificarEntidades(p.autoria)), r.autores, failures);
+  let fxMeasuresCount = 0;
+  for (const [type, raw] of Object.entries(fx.proposicoes)) {
+    for (const p of proposalsResponse.parse(raw)) {
+      const r = toLegislativeRecord(p, type, fixtureMap);
+      assertEqual(`fx.${type}.${r.id}.autores`, splitAuthors(decodeEntities(p.autoria)), r.authors, failures);
       fxPropsCount++;
     }
   }
-  for (const [tipo, raw] of Object.entries(fx.legislacoes)) {
-    for (const p of proposicoesResponse.parse(raw)) {
-      const norm = toNorma(p, tipo, fxVer);
+  for (const [type, raw] of Object.entries(fx.legislacoes)) {
+    for (const p of proposalsResponse.parse(raw)) {
+      const norm = toEnactedMeasure(p, type, fixtureMemberFunnel);
       if (!norm.id) failures.push(`fx norma sem id: ${p.titulo}`);
-      fxNormasCount++;
+      fxMeasuresCount++;
     }
   }
 
-  // Unique ID check across production dataset
-  const uniquePropKeys = new Set(proposicoes.map((r) => `${r.tipo}:${r.id}`));
-  assertEqual("proposicoes.uniqueKeys", proposicoes.length, uniquePropKeys.size, failures);
+  const uniquePropKeys = new Set(proposals.map((r) => `${r.type}:${r.id}`));
+  assertEqual("proposicoes.uniqueKeys", proposals.length, uniquePropKeys.size, failures);
 
   const report = {
-    coletadoEm: manifesto.execucao.coletadoEm,
-    totais: manifesto.totais,
-    capa: {
-      grupos: indepGrupos,
-      pico: { mes: indepPico[0], total: indepPico[1] },
-      unicoAutor: indepUnicoAutor,
-      funil: { vereadoresApresentados: indepPlVereadores, vereadoresViraramLei: indepPlCitados.size, executivoApresentados: indepPlExecutivo },
-      pares: indepPares.size,
-      tiposCatalogados: tipos.length,
+    collectedAt: manifest.run.collectedAt,
+    totals: manifest.totals,
+    cover: {
+      groups: indepGroups,
+      peak: { month: indepPeak[0], total: indepPeak[1] },
+      singleAuthor: indepSingleAuthor,
+      funnel: { memberSubmitted: indepMemberBills, memberEnacted: indepCitedBills.size, executiveSubmitted: indepExecutiveBills },
+      pairs: indepPairs.size,
+      catalogedTypes: types.length,
     },
-    recortes30: { total: recortes30.length, divergencias: 0, exemplos: recortes30 },
-    amostra30,
-    fixtureVerificada: { proposicoes: fxPropsCount, normas: fxNormasCount },
+    windows30: { total: windows30.length, divergences: 0, examples: windows30 },
+    amostra30: sample30,
+    verifiedFixture: { proposals: fxPropsCount, measures: fxMeasuresCount },
     failures,
   };
 
@@ -284,8 +269,8 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    `[missao-a] OK: ${proposicoes.length} proposições, ${normas.length} normas, ${vereadores.length} vereadores; ` +
-      `capa=0 divergências; 30/30 recortes idênticos; 30/30 amostra consistente; ${fxPropsCount}+${fxNormasCount} fixture ok.`,
+    `[missao-a] OK: ${proposals.length} proposições, ${measures.length} normas, ${members.length} vereadores; ` +
+      `capa=0 divergências; 30/30 recortes idênticos; 30/30 amostra consistente; ${fxPropsCount}+${fxMeasuresCount} fixture ok.`,
   );
 }
 

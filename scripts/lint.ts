@@ -1,8 +1,3 @@
-/**
- * Static quality gate for project rules (CLAUDE.md):
- * forbids `any`, compiler-suppression directives, empty `catch` blocks,
- * unfinished work markers in comments, and version drift between `package.json` and `SITE.versao`.
- */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
@@ -21,8 +16,8 @@ function collectFiles(dir: string): string[] {
   return out;
 }
 
-function lineOf(source: ts.SourceFile, pos: number): number {
-  return source.getLineAndCharacterOfPosition(pos).line + 1;
+function lineOf(source: ts.SourceFile, position: number): number {
+  return source.getLineAndCharacterOfPosition(position).line + 1;
 }
 
 const FORBIDDEN_COMMENT = new RegExp(`@ts-${"ignore"}|@ts-${"nocheck"}|\\b(${"TO" + "DO"}|${"FIX" + "ME"})\\b`);
@@ -67,8 +62,8 @@ function main() {
   const errors: string[] = [];
 
   const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { version?: string };
-  if (pkg.version !== SITE.versao) {
-    errors.push(`package.json version (${pkg.version ?? "?"}) !== SITE.versao (${SITE.versao})`);
+  if (pkg.version !== SITE.version) {
+    errors.push(`package.json version (${pkg.version ?? "?"}) !== SITE.versao (${SITE.version})`);
   }
 
   const files = ROOTS.flatMap((dir) => collectFiles(path.join(root, dir)));
@@ -83,7 +78,7 @@ function main() {
     console.error(`[lint] ${errors.length} violation(s) found:\n` + errors.map((e) => `  - ${e}`).join("\n"));
     process.exit(1);
   }
-  console.log(`[lint] OK (${files.length} files checked; version ${SITE.versao})`);
+  console.log(`[lint] OK (${files.length} files checked; version ${SITE.version})`);
 }
 
 main();

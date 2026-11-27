@@ -1,56 +1,56 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fonte } from "@/components/Fonte";
-import { Barras, Colunas } from "@/components/graficos/Graficos";
+import { Source } from "@/components/Source";
+import { BarChart, ColumnChart } from "@/components/charts/Charts";
 import { Icon } from "@/components/Icon";
 import { Feed } from "@/components/Item";
 import { JsonLd } from "@/components/JsonLd";
-import { percent, porMes, porTema } from "@/lib/data/analise";
-import { panorama } from "@/lib/data/painel";
-import { contar, filtrar, hrefLista, ordenar } from "@/lib/data/query";
+import { percent, byMonth, byTopic } from "@/lib/data/analysis";
+import { panorama } from "@/lib/data/dashboard";
+import { countBy, filterRecords, listUrl, sortRecords } from "@/lib/data/query";
 import { n } from "@/lib/format";
 import { breadcrumbLd } from "@/lib/seo/jsonld";
 
 export function generateStaticParams() {
-  return panorama().bairros.map((b) => ({ slug: b.slug }));
+  return panorama().neighborhoods.map((b) => ({ slug: b.slug }));
 }
 
 export const dynamicParams = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const b = panorama().bairros.find((x) => x.slug === slug);
+  const b = panorama().neighborhoods.find((x) => x.slug === slug);
   return b
     ? {
-        title: b.nome,
-        description: `O que os vereadores de Pindamonhangaba pediram para ${b.nome}: ${b.n} proposições citam o bairro desde 2025.`,
+        title: b.name,
+        description: `O que os vereadores de Pindamonhangaba pediram para ${b.name}: ${b.n} proposições citam o bairro desde 2025.`,
         alternates: { canonical: `/bairros/${b.slug}` },
       }
     : {};
 }
 
-export default async function PaginaBairro({ params }: { params: Promise<{ slug: string }> }) {
+export default async function NeighborhoodPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = panorama();
   const { d } = p;
-  const b = p.bairros.find((x) => x.slug === slug);
+  const b = p.neighborhoods.find((x) => x.slug === slug);
   if (!b) notFound();
-  const itens = filtrar(d.proposicoes, { bairro: slug });
-  const temas = porTema(itens, { bairro: slug });
-  const tema1 = temas[0];
-  const porVereador = d.vereadores
-    .map((v) => ({ v, c: contar(d.proposicoes, { bairro: slug, autor: v.slug }) }))
+  const items = filterRecords(d.proposals, { neighborhood: slug });
+  const topics = byTopic(items, { neighborhood: slug });
+  const topic1 = topics[0];
+  const byMember = d.members
+    .map((v) => ({ v, c: countBy(d.proposals, { neighborhood: slug, author: v.slug }) }))
     .filter((y) => y.c > 0);
-  const recentes = ordenar(itens);
+  const recent = sortRecords(items);
 
   return (
     <>
       <JsonLd
-        dados={breadcrumbLd([
-          { nome: "Início", url: "/" },
-          { nome: "Bairros", url: "/bairros" },
-          { nome: b.nome, url: `/bairros/${b.slug}` },
+        data={breadcrumbLd([
+          { name: "Início", url: "/" },
+          { name: "Bairros", url: "/bairros" },
+          { name: b.name, url: `/bairros/${b.slug}` },
         ])}
       />
       <div className="prosa">
@@ -58,18 +58,18 @@ export default async function PaginaBairro({ params }: { params: Promise<{ slug:
           <Link href="/bairros">Bairros</Link>
         </p>
         <h1>
-          {b.nome}
+          {b.name}
         </h1>
         <p className="lede">
           Citado em{" "}
-          <Link href={hrefLista("/proposicoes", { bairro: slug })}>
+          <Link href={listUrl("/proposicoes", { neighborhood: slug })}>
             {n(b.n)} {b.n === 1 ? "proposição" : "proposições"}
           </Link>{" "}
           desde 2025
-          {tema1 ? `, sobretudo sobre ${tema1.nome.toLowerCase()} (${percent(tema1.n, b.n)}%)` : ""}.
+          {topic1 ? `, sobretudo sobre ${topic1.name.toLowerCase()} (${percent(topic1.n, b.n)}%)` : ""}.
         </p>
         <span className="rotulo-derivado">
-          <Icon nome="info" tamanho={14} /> Bairro identificado no texto da ementa
+          <Icon name="info" size={14} /> Bairro identificado no texto da ementa
         </span>
       </div>
 
@@ -78,9 +78,9 @@ export default async function PaginaBairro({ params }: { params: Promise<{ slug:
           <article className="historia" aria-labelledby="h-temas">
             <h2 id="h-temas">Assuntos</h2>
             <p className="lede">Um pedido pode receber mais de um assunto quando trata de frentes distintas, como pavimentação e iluminação.</p>
-            <Barras
-              titulo={`Assuntos em ${b.nome}`}
-              itens={temas.map((t) => ({ chave: t.slug, nome: t.nome, n: t.n, href: hrefLista("/proposicoes", t.filtro) }))}
+            <BarChart
+              title={`Assuntos em ${b.name}`}
+              items={topics.map((t) => ({ key: t.slug, name: t.name, n: t.n, href: listUrl("/proposicoes", t.filter) }))}
             />
           </article>
           <article className="historia" aria-labelledby="h-quem">
@@ -88,26 +88,26 @@ export default async function PaginaBairro({ params }: { params: Promise<{ slug:
             <p className="lede">
               Em ordem alfabética. Quando dois ou mais vereadores assinam juntos a mesma proposição, ela conta no total de cada autor.
             </p>
-            <Barras
-              titulo={`Vereadores que citaram ${b.nome}`}
-              itens={porVereador.map(({ v, c }) => ({
-                chave: v.slug,
-                nome: v.nome,
+            <BarChart
+              title={`Vereadores que citaram ${b.name}`}
+              items={byMember.map(({ v, c }) => ({
+                key: v.slug,
+                name: v.name,
                 n: c,
-                href: hrefLista("/proposicoes", { bairro: slug, autor: v.slug }),
+                href: listUrl("/proposicoes", { neighborhood: slug, author: v.slug }),
               }))}
             />
           </article>
         </div>
         <article className="historia" aria-labelledby="h-ritmo" style={{ marginTop: "1rem" }}>
           <h2 id="h-ritmo">Ao longo do tempo</h2>
-          <p className="lede">Proposições que citam {b.nome}, por mês de publicação.</p>
-          <Colunas
-            dados={porMes(itens, p.listaMeses)}
-            empilhado
-            altura={120}
-            titulo={`Proposições sobre ${b.nome} por mês`}
-            href={(mes) => hrefLista("/proposicoes", { bairro: slug, pub: mes })}
+          <p className="lede">Proposições que citam {b.name}, por mês de publicação.</p>
+          <ColumnChart
+            data={byMonth(items, p.listaMeses)}
+            stacked
+            height={120}
+            title={`Proposições sobre ${b.name} por mês`}
+            href={(month) => listUrl("/proposicoes", { neighborhood: slug, pub: month })}
           />
         </article>
       </div>
@@ -115,11 +115,11 @@ export default async function PaginaBairro({ params }: { params: Promise<{ slug:
       <section className="section" aria-labelledby="t-recentes">
         <div className="section-head">
           <h2 id="t-recentes">Mais recentes</h2>
-          <Link href={hrefLista("/proposicoes", { bairro: slug })}>Ver as {n(itens.length)}</Link>
+          <Link href={listUrl("/proposicoes", { neighborhood: slug })}>Ver as {n(items.length)}</Link>
         </div>
-        <Feed itens={recentes.slice(0, 8)} vereadores={d.vereadores} />
+        <Feed items={recent.slice(0, 8)} members={d.members} />
       </section>
-      <Fonte d={d} />
+      <Source d={d} />
     </>
   );
 }

@@ -1,17 +1,13 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
 
-/**
- * Installable app. The service worker (public/sw.js, ADR 0004) caches only static assets; pages
- * and data always come from the network, so an old collection is never shown as current.
- */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: `${SITE.nome} · ${SITE.cidade}`,
-    // Fits under the icon on a phone home screen (about 12 characters).
+    name: `${SITE.name} · ${SITE.city}`,
+
     short_name: "Vereadores",
-    description: SITE.lema,
+    description: SITE.motto,
     lang: "pt-BR",
     start_url: "/",
     scope: "/",

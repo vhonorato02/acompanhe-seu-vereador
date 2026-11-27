@@ -1,38 +1,32 @@
-import type { Dataset, Vereador } from "../data/types";
+import type { Dataset, CouncilMember } from "../data/types";
 import { SITE } from "../site";
-
-/**
- * Schema.org descriptions for search engines and AI answer engines. Facts only: who publishes
- * the portal, what the open data is and who each councillor is. No ratings, no party colours,
- * nothing that ranks one councillor over another.
- */
 
 type Ld = Record<string, unknown>;
 
 const ORG_ID = `${SITE.url}/#organizacao`;
-const CAMARA = {
+const COUNCIL = {
   "@type": "GovernmentOrganization",
   name: "Câmara Municipal de Pindamonhangaba",
   url: "https://www.pindamonhangaba.sp.leg.br",
 } as const;
-const CIDADE = {
+const CITY = {
   "@type": "City",
   name: "Pindamonhangaba",
   containedInPlace: { "@type": "State", name: "São Paulo" },
 } as const;
 
-export function organizacaoLd(): Ld {
+export function organizationLd(): Ld {
   return {
     "@context": "https://schema.org",
     "@type": "NGO",
     "@id": ORG_ID,
-    name: SITE.organizacao,
-    legalName: SITE.razaoSocial,
+    name: SITE.organization,
+    legalName: SITE.legalName,
     taxID: SITE.cnpj,
     url: SITE.osb.site,
     logo: `${SITE.url}/marca/logo-osb.png`,
-    email: SITE.contatoEmail,
-    description: `Associação civil apartidária que busca ${SITE.missao}.`,
+    email: SITE.contactEmail,
+    description: `Associação civil apartidária que busca ${SITE.mission}.`,
     address: {
       "@type": "PostalAddress",
       streetAddress: "Rua Deputado Claro César, 44, sobreloja",
@@ -41,9 +35,9 @@ export function organizacaoLd(): Ld {
       postalCode: "12400-220",
       addressCountry: "BR",
     },
-    areaServed: CIDADE,
+    areaServed: CITY,
     sameAs: [SITE.osb.instagram, SITE.osb.facebook, SITE.osb.youtube],
-    parentOrganization: { "@type": "NGO", name: "Observatório Social do Brasil", url: SITE.osb.rede },
+    parentOrganization: { "@type": "NGO", name: "Observatório Social do Brasil", url: SITE.osb.network },
   };
 }
 
@@ -52,12 +46,12 @@ export function websiteLd(): Ld {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${SITE.url}/#site`,
-    name: `${SITE.nome} — ${SITE.cidade}`,
+    name: `${SITE.name} — ${SITE.city}`,
     url: SITE.url,
-    description: SITE.lema,
+    description: SITE.motto,
     inLanguage: "pt-BR",
     publisher: { "@id": ORG_ID },
-    about: CAMARA,
+    about: COUNCIL,
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE.url}/proposicoes?q={search_term_string}`,
@@ -66,66 +60,65 @@ export function websiteLd(): Ld {
   };
 }
 
-export function breadcrumbLd(itens: ReadonlyArray<{ nome: string; url: string }>): Ld {
+export function breadcrumbLd(items: ReadonlyArray<{ name: string; url: string }>): Ld {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: itens.map((item, idx) => ({
+    itemListElement: items.map((item, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
-      name: item.nome,
+      name: item.name,
       item: item.url.startsWith("http") ? item.url : `${SITE.url}${item.url === "/" ? "" : item.url}`,
     })),
   };
 }
 
 export function datasetLd(d: Dataset): Ld {
-  const arquivo = (nome: string, formato: string) => ({
+  const file = (name: string, format: string) => ({
     "@type": "DataDownload",
-    encodingFormat: formato,
-    contentUrl: `${SITE.url}/dados/${nome}`,
+    encodingFormat: format,
+    contentUrl: `${SITE.url}/dados/${name}`,
   });
   return {
     "@context": "https://schema.org",
     "@type": "Dataset",
     name: "Proposições, normas e vereadores da Câmara Municipal de Pindamonhangaba",
-    description: `${d.escopo.descricao}. Coletado da API de dados abertos da Câmara, com o link para o documento oficial de cada registro.`,
+    description: `${d.scope.description}. Coletado da API de dados abertos da Câmara, com o link para o documento oficial de cada registro.`,
     url: `${SITE.url}/dados`,
     inLanguage: "pt-BR",
     isAccessibleForFree: true,
     license: `${SITE.url}/termos`,
     creator: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
-    isBasedOn: d.fonte.url,
-    spatialCoverage: CIDADE,
-    temporalCoverage: `${d.escopo.inicio}/..`,
-    dateModified: d.execucao.coletadoEm,
+    isBasedOn: d.source.url,
+    spatialCoverage: CITY,
+    temporalCoverage: `${d.scope.start}/..`,
+    dateModified: d.run.collectedAt,
     variableMeasured: ["tipo", "número", "ano", "data de publicação", "autoria", "ementa", "link oficial"],
     distribution: [
-      arquivo("proposicoes.csv", "text/csv"),
-      arquivo("proposicoes.json", "application/json"),
-      arquivo("normas.csv", "text/csv"),
-      arquivo("normas.json", "application/json"),
-      arquivo("vereadores.json", "application/json"),
+      file("proposicoes.csv", "text/csv"),
+      file("proposicoes.json", "application/json"),
+      file("normas.csv", "text/csv"),
+      file("normas.json", "application/json"),
+      file("vereadores.json", "application/json"),
     ],
   };
 }
 
-export function vereadorLd(v: Vereador): Ld {
+export function memberLd(v: CouncilMember): Ld {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: v.nome,
-    jobTitle: v.funcao && v.funcao !== "Vereador" ? `Vereador (${v.funcao} da Mesa Diretora)` : "Vereador",
+    name: v.name,
+    jobTitle: v.role && v.role !== "Vereador" ? `Vereador (${v.role} da Mesa Diretora)` : "Vereador",
     url: `${SITE.url}/vereadores/${v.slug}`,
-    ...(v.foto ? { image: `${SITE.url}${v.foto}` } : {}),
+    ...(v.photo ? { image: `${SITE.url}${v.photo}` } : {}),
     sameAs: [v.link],
-    worksFor: CAMARA,
-    workLocation: CIDADE,
+    worksFor: COUNCIL,
+    workLocation: CITY,
   };
 }
 
-/** Serialises for an inline <script>: "<" is escaped so no text can close the tag. */
-export function serializarLd(ld: Ld | Ld[]): string {
+export function serializeLd(ld: Ld | Ld[]): string {
   return JSON.stringify(ld).replace(/</g, "\\u003c");
 }
