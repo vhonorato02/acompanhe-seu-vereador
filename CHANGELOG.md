@@ -5,6 +5,15 @@ projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/): a
 versão principal muda quando um nome de campo, arquivo ou URL pública dos
 dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
 
+## 1.0.0-rc.2 (2026-11-29)
+
+### Correções
+
+- A atualização agendada voltava a ser adiada a cada execução depois que o
+  repositório passou a ser privado, porque o workflow não tinha permissão para
+  consultar as execuções anteriores. A permissão foi concedida e respostas de
+  erro da API do GitHub não são mais lidas como horário da última atualização.
+
 ## 1.0.0-rc.1 (2026-11-27)
 
 Primeira versão candidata.

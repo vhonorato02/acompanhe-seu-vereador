@@ -91,7 +91,7 @@ padrão.
 Responde, com `Cache-Control: no-store`:
 
 ```json
-{ "ok": true, "version": "1.0.0-rc.1", "sha": "<12 caracteres>", "collectedAt": "<ISO 8601>", "proposals": 0 }
+{ "ok": true, "version": "1.0.0-rc.2", "sha": "<12 caracteres>", "collectedAt": "<ISO 8601>", "proposals": 0 }
 ```
 
 `sha` é `VERCEL_GIT_COMMIT_SHA`, ou `GIT_COMMIT_SHA`, ou `local`, cortado em 12
