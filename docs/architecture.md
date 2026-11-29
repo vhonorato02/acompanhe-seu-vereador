@@ -91,7 +91,7 @@ padrão.
 Responde, com `Cache-Control: no-store`:
 
 ```json
-{ "ok": true, "version": "1.0.0-rc.2", "sha": "<12 caracteres>", "collectedAt": "<ISO 8601>", "proposals": 0 }
+{ "ok": true, "version": "1.0.0-rc.3", "sha": "<12 caracteres>", "collectedAt": "<ISO 8601>", "proposals": 0 }
 ```
 
 `sha` é `VERCEL_GIT_COMMIT_SHA`, ou `GIT_COMMIT_SHA`, ou `local`, cortado em 12
@@ -167,15 +167,22 @@ sem o endereço.
 `Cache-Control: no-cache`, para que o navegador procure uma versão nova a cada
 carregamento.
 
-| Requisição                                | Estratégia                                        |
-| ----------------------------------------- | ------------------------------------------------- |
-| Navegação entre páginas                   | Só rede. Sem conexão: o `/offline.html` pré-armazenado. |
-| `/_next/static/*`, `/icones/*`, `/marca/*`, ícones | Cache primeiro, preenchido no primeiro uso. |
-| Todo o resto (dados, API, fotos)          | Não interceptado.                                 |
+| Requisição                                | Estratégia                                                                 |
+| ----------------------------------------- | -------------------------------------------------------------------------- |
+| Navegação entre páginas                   | Rede primeiro (`no-store`); a resposta é salva com o horário. Sem conexão: a cópia do mesmo endereço ou o `/offline.html`. |
+| `/_next/static/*`, `/icones/*`, `/marca/*`, ícones | Cache primeiro, preenchido no primeiro uso e a partir das páginas salvas. |
+| `/fotos/*`                                | Cache primeiro, revalidado em segundo plano.                               |
+| Dados (`/dados/*`), API e todo o resto    | Não interceptado.                                                          |
 
-O cache se chama `acompanhe-v3`. Na ativação, todo outro cache cujo nome começa
-com `acompanhe-` é apagado. Dados nunca vão para o cache, então um morador sem
-conexão vê um aviso, e não contagens antigas apresentadas como atuais.
+Há dois caches: `acompanhe-static-v4` (arquivos estáticos, até 600 itens) e
+`acompanhe-pages-v4` (páginas, até 60). Na instalação, o worker pré-armazena a
+página offline, os ícones e a marca e salva o início, `/vereadores`, `/bairros`
+e `/como-funciona`. Cada página salva leva os cabeçalhos
+`x-acompanhe-salvo-em` (ISO 8601) e `x-acompanhe-titulo`, lidos por
+`src/components/OfflineNotice.tsx`, que mostra a data da cópia, e pelo
+`/offline.html`, que lista as páginas salvas. Na ativação, todo outro cache
+cujo nome começa com `acompanhe-` é apagado. Os motivos estão em
+[decisions/0006](decisions/0006-offline-reading.md).
 `tests/sw-precache.test.ts` confere que todo arquivo pré-armazenado existe.
 
 Altere a constante de versão em `sw.js` sempre que a lista de pré-armazenamento

@@ -43,3 +43,28 @@ describe("brand icons and assets in PNG", () => {
     expect(bytes.readUInt32BE(20)).toBe(alt);
   });
 });
+
+describe("manifest screenshots in JPEG", () => {
+  const shots: ReadonlyArray<[string, number, number]> = [
+    ["public/capturas/inicio-largo.jpg", 1280, 800],
+    ["public/capturas/inicio-estreito.jpg", 824, 1830],
+    ["public/capturas/vereadores-estreito.jpg", 824, 1830],
+  ];
+
+  function jpegSize(bytes: Buffer): [number, number] {
+    let i = 2;
+    while (i < bytes.length) {
+      const marker = bytes[i + 1] ?? 0;
+      const length = bytes.readUInt16BE(i + 2);
+      if (marker >= 0xc0 && marker <= 0xc3) return [bytes.readUInt16BE(i + 7), bytes.readUInt16BE(i + 5)];
+      i += 2 + length;
+    }
+    return [0, 0];
+  }
+
+  it.each(shots)("%s is a %ix%i JPEG", (file, width, height) => {
+    const bytes = readFileSync(path.join(process.cwd(), file));
+    expect(bytes.subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
+    expect(jpegSize(bytes)).toEqual([width, height]);
+  });
+});

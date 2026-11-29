@@ -5,6 +5,25 @@ projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/): a
 versão principal muda quando um nome de campo, arquivo ou URL pública dos
 dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
 
+## 1.0.0-rc.3 (2026-11-29)
+
+### Novidades
+
+- Leitura sem internet: as páginas abertas ficam salvas no aparelho e
+  continuam disponíveis sem conexão, sempre com um aviso da data e da hora da
+  cópia. O início, os vereadores, os bairros e o "Como funciona" já ficam
+  salvos na instalação.
+- Sem conexão, uma página ainda não aberta mostra a lista das páginas salvas
+  neste aparelho.
+- O aplicativo instalado ganhou capturas de tela na instalação, descrições nos
+  atalhos, abertura na janela já aberta e rotação livre da tela.
+
+### Documentação
+
+- O registro de decisão 0006 substitui o 0004 e explica a leitura offline.
+- A política de privacidade e a página Sobre descrevem as cópias salvas no
+  aparelho.
+
 ## 1.0.0-rc.2 (2026-11-29)
 
 ### Correções

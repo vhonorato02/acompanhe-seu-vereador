@@ -86,3 +86,6 @@
   align-items: center;
   min-height: 1.5rem;
 }
+.offline-notice {
+  margin-bottom: 1.25rem;
+}

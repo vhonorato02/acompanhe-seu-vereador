@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JsonLd } from "@/components/JsonLd";
+import { OfflineNotice } from "@/components/OfflineNotice";
 import { AppMenuDialog } from "@/components/AppMenu";
 import { TopBar, TabBar } from "@/components/Navigation";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <TopBar />
         </header>
         <main id="conteudo" className="page" tabIndex={-1}>
+          <OfflineNotice />
           {children}
         </main>
         <RegisterServiceWorker />

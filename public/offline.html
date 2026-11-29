@@ -9,14 +9,59 @@
     :root { color-scheme: light dark; font: 1.125rem/1.6 system-ui, sans-serif; }
     main { max-width: 34rem; margin: 12vh auto; padding: 1.5rem; }
     a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+    ul { padding-left: 1.25rem; }
+    li { margin: 0.5rem 0; }
+    small { display: block; opacity: 0.75; }
   </style>
 </head>
 <body>
   <main>
     <p>Acompanhe seu Vereador</p>
     <h1>Sem conexão</h1>
-    <p>Você precisa de internet para consultar os documentos atualizados da Câmara.</p>
+    <p>Esta página ainda não foi aberta neste aparelho, por isso não há cópia salva dela.</p>
     <p>Quando a conexão voltar, <a href="">tente abrir esta página novamente</a>.</p>
+    <section id="salvas" hidden aria-labelledby="salvas-titulo">
+      <h2 id="salvas-titulo">Páginas salvas neste aparelho</h2>
+      <p>Estas cópias mostram os registros do momento em que cada página foi aberta.</p>
+      <ul id="salvas-lista"></ul>
+    </section>
   </main>
+  <script>
+    (async () => {
+      if (!("caches" in self)) return;
+      const names = (await caches.keys()).filter((n) => n.startsWith("acompanhe-pages-"));
+      const items = [];
+      for (const name of names) {
+        const cache = await caches.open(name);
+        for (const req of await cache.keys()) {
+          const res = await cache.match(req);
+          if (!res) continue;
+          const raw = decodeURIComponent(res.headers.get("x-acompanhe-titulo") || "");
+          const text = new DOMParser().parseFromString(raw, "text/html").documentElement.textContent || "";
+          const title = text.replace(/ · Acompanhe seu Vereador$/, "") || new URL(req.url).pathname;
+          const savedAt = res.headers.get("x-acompanhe-salvo-em") || "";
+          items.push({ url: req.url, title, savedAt });
+        }
+      }
+      if (items.length === 0) return;
+      items.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+      const fmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
+      const list = document.getElementById("salvas-lista");
+      for (const item of items) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = new URL(item.url).pathname + new URL(item.url).search;
+        a.textContent = item.title;
+        li.append(a);
+        if (item.savedAt) {
+          const small = document.createElement("small");
+          small.textContent = "Salva em " + fmt.format(new Date(item.savedAt));
+          li.append(small);
+        }
+        list.append(li);
+      }
+      document.getElementById("salvas").hidden = false;
+    })();
+  </script>
 </body>
 </html>

@@ -68,8 +68,9 @@ export function PrivacyContent() {
           <strong>Buscas sem histórico.</strong> O que você digita na busca é usado apenas para responder àquela consulta e não é gravado.
         </li>
         <li>
-          <strong>Portal instalado no celular.</strong> O navegador guarda apenas estilos e ícones. Nenhuma consulta ou lista fica salva no
-          aparelho.
+          <strong>Leitura sem internet.</strong> O navegador guarda no próprio aparelho uma cópia das páginas abertas (até 60), com estilos,
+          ícones e fotos, para que possam ser lidas sem conexão. Essas cópias não são enviadas a ninguém e são apagadas quando você limpa os
+          dados do site no navegador. O que você digita na busca não é guardado.
         </li>
         <li>
           <strong>Registros técnicos da hospedagem.</strong> A Vercel Inc., operadora da infraestrutura, registra automaticamente dados

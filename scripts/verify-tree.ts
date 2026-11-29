@@ -30,6 +30,10 @@ for (const file of files) {
       if (bytes.readUInt32BE(0) !== 0x89504e47 || bytes.readUInt32BE(4) !== 0x0d0a1a0a) throw new Error("invalid PNG header");
       continue;
     }
+    if (file.endsWith(".jpg")) {
+      if (bytes.readUInt16BE(0) !== 0xffd8 || bytes.readUInt16BE(bytes.length - 2) !== 0xffd9) throw new Error("invalid JPEG markers");
+      continue;
+    }
     const text = utf8.decode(bytes);
     if (file.endsWith(".json")) JSON.parse(text);
     if (file.endsWith(".md")) checkLinks(file, text);
@@ -40,4 +44,4 @@ for (const file of files) {
 }
 
 if (errors.length) throw new Error(errors.join("\n"));
-console.log(`Verified ${files.length} tracked paths, text encodings, JSON documents, PNG headers and local documentation links.`);
+console.log(`Verified ${files.length} tracked paths, text encodings, JSON documents, PNG and JPEG markers and local documentation links.`);

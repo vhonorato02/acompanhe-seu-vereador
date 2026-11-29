@@ -104,8 +104,8 @@ export function AboutContent() {
         </section>
       </div>
       <p className="small soft">
-        O aparelho guarda só ícones e estilos. Os números nunca ficam salvos: sem internet, o portal mostra um aviso em vez de contagens
-        desatualizadas.
+        As páginas que você abre ficam salvas no aparelho para leitura sem internet. Sem conexão, cada cópia aparece com o aviso da data e
+        da hora em que foi salva, para que nenhum número antigo pareça atual.
       </p>
 
       <h2 id="privacidade">Privacidade e aparência</h2>

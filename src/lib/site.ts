@@ -1,7 +1,7 @@
 import { INSTITUTION } from "./content/institution";
 
 export const SITE = {
-  version: "1.0.0-rc.2",
+  version: "1.0.0-rc.3",
   ...INSTITUTION,
   city: INSTITUTION.postal.locality,
   url: "https://acompanhe-seu-vereador.vercel.app",
@@ -18,7 +18,7 @@ export const SITE = {
     network: "https://www.osbrasil.org.br",
   },
   anpd: "https://www.gov.br/anpd",
-  policiesEffectiveDate: "2026-11-26",
+  policiesEffectiveDate: "2026-11-29",
 } as const;
 
 const ascii = (value: string) =>
