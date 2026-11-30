@@ -1,6 +1,9 @@
 name: Publish council portal
 on:
   workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -23,6 +26,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: .next/cache/acompanhe
+          key: council-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: council-v1-
       - run: npm run build
         env:
           VERCEL_ENV: production

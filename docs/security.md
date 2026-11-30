@@ -43,7 +43,7 @@ comprometimento da cadeia de dependências e dados desatualizados sem aviso.
 | Monitoramento | Imposto | `/api/health` informa versão, commit, horário da coleta e totais. O `data-watch` confere frescor e consistência de forma agendada e abre uma issue em caso de falha. | `src/app/api/health/route.ts`, `.github/workflows/data-watch.yml`; [operations.md](operations.md#monitoramento-de-frescor) |
 | Integridade dos dados | Imposto | O coletor recusa totais implausíveis, mudança de esquema e dados de amostra em produção, e grava a saída numa área temporária, de modo que um build que falha nunca substitui a publicação no ar. | [collector.md](collector.md) |
 | Privacidade | Imposto | Sem cookies, analytics, requisições a terceiros ou buscas armazenadas. Ementas com dados pessoais sensíveis são omitidas. | [data-format.md](data-format.md#ementas-omitidas); `/privacidade` |
-| Reversão | Documentada | Promoção da última publicação conferida na Vercel, seguida de um revert no Git. | [operations.md](operations.md#reversão) |
+| Reversão | Documentada | Restauração da última imagem conferida na VPS, seguida de um revert no Git. | [operations.md](operations.md#reversão) |
 
 ## Controles que não se aplicam
 

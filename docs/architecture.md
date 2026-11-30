@@ -17,7 +17,7 @@ descrevem a mesma execução da coleta.
 prebuild   scripts/collect.ts      -> data/generated/dataset.json
                                     -> public/dados/*  public/fotos/*
 build      next build              -> páginas estáticas + funções de servidor
-runtime    Vercel                  -> serve páginas, arquivos e /api/*
+runtime    VPS                     -> serve páginas, arquivos e /api/*
 ```
 
 ## Acesso aos dados em execução
@@ -26,7 +26,7 @@ runtime    Vercel                  -> serve páginas, arquivos e /api/*
 servidor e mantém o valor interpretado em memória. O módulo importa
 `server-only`, então não pode ser empacotado no código do navegador.
 
-As funções de servidor da Vercel só contêm os arquivos que o Next.js consegue
+Os pacotes de servidor do Next.js só contêm os arquivos que o Next.js consegue
 rastrear a partir do código. O dataset é lido com `readFileSync` num caminho
 calculado, que o rastreamento não enxerga, por isso o `next.config.ts` o inclui
 explicitamente:

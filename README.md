@@ -86,10 +86,9 @@ repositório.
 | ------------------------ | ----------------- | --------------------------------------------------------------------------------------------------- |
 | `CAMARA_API_TOKEN`       | coletor           | Chave da API da Câmara. Ausente: dados de amostra (só desenvolvimento). Obrigatória com `VERCEL_ENV=production`. |
 | `COLLECT_FULL`           | coletor           | `1` força uma coleta completa em vez da incremental.                                                |
-| `VERCEL_ENV`             | coletor           | Definida pela Vercel. `production` ativa as salvaguardas descritas na documentação do coletor.      |
+| `VERCEL_ENV`             | coletor           | Definida no workflow. `production` ativa as salvaguardas descritas na documentação do coletor.      |
 | `VERCEL_GIT_COMMIT_SHA`  | `/api/health`     | Definida pela Vercel. Informada como a revisão publicada.                                           |
 | `E2E_URL`                | Playwright        | Roda os testes de ponta a ponta contra um endereço publicado em vez de um servidor local.           |
-| `VERCEL_DEPLOY_HOOK_URL` | CI `refresh-data` | Segredo do GitHub Actions. Quando existe, a atualização agendada chama esse hook.                   |
 
 A identidade do site (nome, mantenedor, contato, CNPJ, endereço, links e
 licenças) é lida só do objeto `SITE` de `src/lib/site.ts`, que reúne os textos
@@ -148,11 +147,11 @@ data/generated/dataset.json   public/dados/*.json|csv   public/fotos/*
         ▼
 next build ── páginas estáticas e renderizadas no servidor leem o dataset
         ▼
-Publicação na Vercel (páginas, downloads e API na mesma revisão)
+Publicação na VPS (páginas, downloads e API na mesma revisão)
 ```
 
 A coleta roda dentro de todo build de produção. Se qualquer verificação falhar,
-o build falha e a Vercel continua servindo a publicação anterior. Dado antigo e
+o build falha e a VPS continua servindo a publicação anterior. Dado antigo e
 correto vale mais que dado novo e quebrado. O pipeline completo está descrito
 em [docs/collector.md](docs/collector.md).
 
@@ -206,11 +205,7 @@ deve terminar com `OK` e deixa um relatório em `.tmp-audit/production-audit.jso
 
 ## Publicação e reversão
 
-A produção é um projeto da Vercel ligado ao branch `main`. Um push no `main`,
-uma chamada ao deploy hook ou a atualização agendada iniciam um build, e esse
-build coleta dados novos. Os procedimentos de operação (atualização agendada,
-monitoramento de frescor, resposta a incidentes, reversão, troca de chave)
-estão em [docs/operations.md](docs/operations.md).
+A Vercel encaminha o endereço público para a VPS. O GitHub Actions coleta os dados, compila a aplicação e publica uma imagem no GHCR. A VPS executa a imagem aprovada pelo teste de saúde. Os procedimentos de atualização e recuperação estão em [docs/operations.md](docs/operations.md).
 
 ## Documentação
 

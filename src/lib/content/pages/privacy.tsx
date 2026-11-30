@@ -73,10 +73,7 @@ export function PrivacyContent() {
           dados do site no navegador. O que você digita na busca não é guardado.
         </li>
         <li>
-          <strong>Registros técnicos da hospedagem.</strong> A Vercel Inc., operadora da infraestrutura, registra automaticamente dados
-          técnicos de cada acesso (endereço IP, data, página e navegador) para segurança e defesa contra ataques, conforme a política de
-          privacidade dela. Esses dados podem ser processados fora do Brasil. O Observatório não usa esses registros para identificar
-          visitantes.
+          <strong>Registros técnicos da hospedagem.</strong> O endereço público passa pela Vercel e encaminha a consulta ao servidor do portal. A infraestrutura pode registrar o endereço IP, o horário, a página solicitada e informações do navegador para entregar o serviço e investigar falhas. Esses dados podem ser processados fora do Brasil. O Observatório não usa esses registros para identificar visitantes.
         </li>
         <li>
           <strong>Links externos.</strong> Ao abrir documentos da Câmara ou páginas de terceiros, valem as políticas desses sites.

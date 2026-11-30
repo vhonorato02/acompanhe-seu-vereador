@@ -26,7 +26,7 @@ simuladas da API, incluindo cada falha listada abaixo. `tests/client.test.ts`,
 ## Princípio
 
 Um build ou publica um dataset completo e conferido, ou falha. Quando falha, a
-Vercel continua servindo a publicação anterior. Dado com algumas horas de atraso,
+VPS continua servindo a publicação anterior. Dado com algumas horas de atraso,
 mas correto, sempre vale mais que dado novo e incompleto.
 
 ## Ambiente
@@ -38,7 +38,7 @@ mas correto, sempre vale mais que dado novo e incompleto.
 | `COLLECT_FULL`     | `1` força uma coleta completa.                                             |
 
 O coletor não lê arquivos `.env`. Exporte as variáveis no terminal ou defina-as
-no projeto da Vercel.
+no workflow de publicação.
 
 As salvaguardas de produção são:
 
@@ -79,7 +79,7 @@ pelo menos a cada 30 dias.
 | `.next/cache/acompanhe/collection.json`      | Registros brutos dentro do escopo, por tipo, e o horário da última coleta completa. |
 | `.next/cache/acompanhe/photos/`              | Fotos baixadas, com nome `<slug>-<hash>.<ext>`.       |
 
-A Vercel restaura `.next/cache` entre builds do mesmo projeto, e é isso que
+O GitHub Actions restaura o cache do coletor entre builds, e é isso que
 permite coletas incrementais em produção. O cache tem uma versão de formato
 (hoje, 2). Um cache ausente, ilegível ou em formato antigo é ignorado: a
 execução vira uma coleta completa e registra um aviso. Apagar o diretório é

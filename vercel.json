@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "node --version",
+  "buildCommand": "node -e \"require('node:fs').mkdirSync('gateway-output', { recursive: true }); require('node:fs').writeFileSync('gateway-output/404.html', 'Página indisponível')\"",
+  "outputDirectory": "gateway-output",
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "https://vereador.zewithane.vps.brz.dev.br/$1"
+    }
+  ]
+}
