@@ -4,6 +4,10 @@ on:
   workflow_call:
   push:
     branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - ".github/workflows/**"
 permissions:
   contents: read
 concurrency:

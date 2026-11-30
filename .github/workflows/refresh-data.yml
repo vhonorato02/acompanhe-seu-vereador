@@ -50,7 +50,7 @@ jobs:
           fi
           last_at=""
           for id in $runs; do
-            if jobs=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$id/jobs" --jq '.jobs[] | select(.name == "trigger" and .conclusion != "skipped" and .started_at != null) | .started_at'); then
+            if jobs=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$id/jobs" --jq '.jobs[] | select((.name == "trigger" or (.name | startswith("trigger /"))) and .conclusion != "skipped" and .started_at != null) | .started_at'); then
               last_at=$(epoch "$(echo "$jobs" | head -n 1)")
               [ -n "$last_at" ] && break
             fi

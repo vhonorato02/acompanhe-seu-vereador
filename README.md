@@ -87,7 +87,7 @@ repositório.
 | `CAMARA_API_TOKEN`       | coletor           | Chave da API da Câmara. Ausente: dados de amostra (só desenvolvimento). Obrigatória com `VERCEL_ENV=production`. |
 | `COLLECT_FULL`           | coletor           | `1` força uma coleta completa em vez da incremental.                                                |
 | `VERCEL_ENV`             | coletor           | Definida no workflow. `production` ativa as salvaguardas descritas na documentação do coletor.      |
-| `VERCEL_GIT_COMMIT_SHA`  | `/api/health`     | Definida pela Vercel. Informada como a revisão publicada.                                           |
+| `GIT_COMMIT_SHA`         | `/api/health`     | Revisão incorporada à imagem pelo workflow de publicação.                                           |
 | `E2E_URL`                | Playwright        | Roda os testes de ponta a ponta contra um endereço publicado em vez de um servidor local.           |
 
 A identidade do site (nome, mantenedor, contato, CNPJ, endereço, links e

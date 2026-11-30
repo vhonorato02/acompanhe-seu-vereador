@@ -25,9 +25,8 @@ deles (contagens, temas, bairros).
 
 ## Chave de acesso
 
-Toda requisição leva um token de cidadão emitido pela Câmara. A chave do
-portal fica guardada só como `CAMARA_API_TOKEN` no ambiente de produção da
-Vercel (ver [../operations.md](../operations.md#segredos)).
+Toda requisição leva um token de cidadão emitido pela Câmara. O GitHub Actions fornece a chave ao coletor pelo segredo
+`CAMARA_API_TOKEN` durante a publicação (ver [../operations.md](../operations.md#segredos)).
 
 Uma chave inválida costuma aparecer como corpo de resposta vazio, e não como
 erro HTTP. O coletor trata corpo vazio como recusa do tipo `empty`.
