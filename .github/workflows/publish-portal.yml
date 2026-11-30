@@ -1,0 +1,54 @@
+name: Publish council portal
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: council-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VERCEL_ENV: production
+          STANDALONE_BUILD: "1"
+          CAMARA_API_TOKEN: ${{ secrets.CAMARA_API_TOKEN }}
+      - name: Publish immutable release image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_SHA:0:12}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          image="ghcr.io/$GITHUB_REPOSITORY:$tag"
+          docker build --build-arg REVISION="$GITHUB_SHA" -t "$image" .
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
+      - name: Deploy and verify release
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST_KEYS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$HOST_KEYS" > ~/.ssh/known_hosts
+          printf '%s:%s\n' "$GITHUB_ACTOR" "$REGISTRY_TOKEN" |
+            ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -p 22322 deploy@ssh.zewithane.vps.brz.dev.br "deploy $RELEASE_TAG"
+          curl --fail --retry 5 --retry-all-errors -sS https://vereador.zewithane.vps.brz.dev.br/api/health |
+            jq -e --arg sha "${GITHUB_SHA:0:12}" '.ok and .sha == $sha and .proposals > 0'
