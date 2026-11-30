@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { legislativeFunnel, months, memberPairs, byGroup, byMonth } from "../src/lib/data/analysis";
@@ -20,7 +19,6 @@ import {
 } from "../src/lib/collection/exports";
 import { COLLECTOR_PRODUCT, SITE } from "../src/lib/site";
 
-const CACHE_DIR = path.resolve(process.cwd(), ".tmp-audit/production-data");
 const REPORT_PATH = path.resolve(process.cwd(), ".tmp-audit/production-audit.json");
 
 function mulberry32(seed: number): () => number {
@@ -33,20 +31,15 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-async function fetchJsonCached<T>(name: string): Promise<T> {
-  await mkdir(CACHE_DIR, { recursive: true });
-  const local = path.join(CACHE_DIR, name);
-  if (existsSync(local)) {
-    return JSON.parse(await readFile(local, "utf8")) as T;
-  }
+async function fetchPublishedJson<T>(name: string): Promise<T> {
   const url = `${SITE.url}/dados/${name}`;
   const res = await fetch(url, {
     headers: { "User-Agent": `${COLLECTOR_PRODUCT}-Audit/${SITE.version} (+${SITE.url})` },
+    cache: "no-store",
     signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} while downloading ${url}`);
   const text = await res.text();
-  await writeFile(local, text, "utf8");
   return JSON.parse(text) as T;
 }
 
@@ -75,11 +68,11 @@ function assertEqual(label: string, expected: unknown, actual: unknown, failures
 }
 
 async function main() {
-  const manifest = readPublicManifest(await fetchJsonCached<PublicManifest>("manifesto.json"));
-  const members = (await fetchJsonCached<PublicMember[]>("vereadores.json")).map(readPublicMember);
-  const types = (await fetchJsonCached<PublicType[]>("tipos.json")).map(readPublicType);
-  const proposals = (await fetchJsonCached<PublicRecord[]>("proposicoes.json")).map(readPublicRecord);
-  const measures = (await fetchJsonCached<PublicMeasure[]>("normas.json")).map(readPublicMeasure);
+  const manifest = readPublicManifest(await fetchPublishedJson<PublicManifest>("manifesto.json"));
+  const members = (await fetchPublishedJson<PublicMember[]>("vereadores.json")).map(readPublicMember);
+  const types = (await fetchPublishedJson<PublicType[]>("tipos.json")).map(readPublicType);
+  const proposals = (await fetchPublishedJson<PublicRecord[]>("proposicoes.json")).map(readPublicRecord);
+  const measures = (await fetchPublishedJson<PublicMeasure[]>("normas.json")).map(readPublicMeasure);
 
   const failures: string[] = [];
 
@@ -165,7 +158,7 @@ async function main() {
   const rng = mulberry32(20261118);
   const proposalTypes = [...new Set(proposals.map((p) => p.type))].sort();
   const availableYears = [2025, 2026];
-  const windows30: Array<{ idx: number; author: string; type?: string; year?: number; month?: number; indep: number; portal: number }> = [];
+  const windows30: Array<{ idx: number; author: string; type?: string; year?: number; month?: number; indep: number; portal: number; filtered: number }> = [];
 
   for (let i = 0; i < 30; i++) {
     const v = members[i % members.length]!;
@@ -179,7 +172,7 @@ async function main() {
     for (const r of proposals) {
       if (!r.memberAuthors.includes(v.slug)) continue;
       if (type && r.type !== type) continue;
-      if (year !== undefined && r.year !== year) continue;
+      if (year !== undefined && (r.year ?? Number(r.publishedAt.slice(0, 4))) !== year) continue;
       if (month !== undefined && Number(r.publishedAt.slice(5, 7)) !== month) continue;
       indep++;
     }
@@ -187,7 +180,7 @@ async function main() {
     const portalFilter = filterRecords(proposals, f).length;
     assertEqual(`window[${i}] count vs independent`, indep, portalCount, failures);
     assertEqual(`window[${i}] filter vs independent`, indep, portalFilter, failures);
-    windows30.push({ idx: i + 1, author: v.slug, type, year, month, indep, portal: portalCount });
+    windows30.push({ idx: i + 1, author: v.slug, type, year, month, indep, portal: portalCount, filtered: portalFilter });
   }
 
   const sample30: Array<{ id: string; type: string; title: string; publishedAt: string; authorship: string; memberAuthors: string[]; link: string; number: number | null; year: number | null }> = [];
@@ -249,6 +242,9 @@ async function main() {
   const uniquePropKeys = new Set(proposals.map((r) => `${r.type}:${r.id}`));
   assertEqual("proposicoes.uniqueKeys", proposals.length, uniquePropKeys.size, failures);
 
+  const finalManifest = readPublicManifest(await fetchPublishedJson<PublicManifest>("manifesto.json"));
+  assertEqual("snapshot.collectedAt", manifest.run.collectedAt, finalManifest.run.collectedAt, failures);
+
   const report = {
     collectedAt: manifest.run.collectedAt,
     totals: manifest.totals,
@@ -260,7 +256,7 @@ async function main() {
       pairs: indepPairs.size,
       catalogedTypes: types.length,
     },
-    windows30: { total: windows30.length, divergences: 0, examples: windows30 },
+    windows30: { total: windows30.length, divergences: windows30.filter((row) => row.indep !== row.portal || row.indep !== row.filtered).length, examples: windows30 },
     sample30,
     verifiedFixture: { proposals: fxPropsCount, measures: fxMeasuresCount },
     failures,
