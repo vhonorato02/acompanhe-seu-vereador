@@ -8,15 +8,22 @@ on:
       - "**/*.md"
       - "docs/**"
       - "scripts/audit-*.ts"
-      - ".github/workflows/**"
+      - ".github/scheduled-refresh"
 permissions:
   contents: read
 concurrency:
   group: council-production
   cancel-in-progress: false
 jobs:
-  publish:
+  quality:
     if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/quality-gates.yml
+    permissions:
+      contents: read
+  publish:
+    needs: quality
+    outputs:
+      tag: ${{ steps.image.outputs.tag }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -42,6 +49,7 @@ jobs:
           STANDALONE_BUILD: "1"
           CAMARA_API_TOKEN: ${{ secrets.CAMARA_API_TOKEN }}
       - name: Publish immutable release image
+        id: image
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -50,18 +58,55 @@ jobs:
           docker build --build-arg REVISION="$GITHUB_SHA" -t "$image" .
           printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$image"
-          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
-      - name: Deploy and verify release
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      SITE_URL: ${{ vars.VPS_SITE_URL }}
+      RELEASE_TAG: ${{ needs.publish.outputs.tag }}
+    steps:
+      - name: Check destination and release
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ $DEPLOY_HOST =~ ^ssh[.]([a-z0-9-]+[.]vps[.]brz[.]dev[.]br)$ ]]
+          [[ $SITE_URL == "https://vereador.${BASH_REMATCH[1]}" ]]
+          [[ $RELEASE_TAG =~ ^${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}-[1-9][0-9]*$ ]]
+      - name: Deploy through the restricted SSH command
+        shell: bash
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           HOST_KEYS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           umask 077
-          mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
-          printf '%s\n' "$HOST_KEYS" > ~/.ssh/known_hosts
-          printf '%s:%s\n' "$GITHUB_ACTOR" "$REGISTRY_TOKEN" |
-            ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -p 22322 deploy@ssh.zewithane.vps.brz.dev.br "deploy $RELEASE_TAG"
-          curl --fail --retry 5 --retry-all-errors -sS https://vereador.zewithane.vps.brz.dev.br/api/health |
-            jq -e --arg sha "${GITHUB_SHA:0:12}" '.ok and .sha == $sha and .proposals > 0'
+          keydir=$(mktemp -d "$RUNNER_TEMP/portal.XXXXXXXX")
+          trap 'rm -f -- "$keydir/key" "$keydir/hosts"; rmdir "$keydir"' EXIT
+          printf '%s\n' "${DEPLOY_KEY:?}" > "$keydir/key"
+          printf '%s\n' "${HOST_KEYS:?}" > "$keydir/hosts"
+          printf '%s:%s\n' "$GITHUB_ACTOR" "${REGISTRY_TOKEN:?}" |
+            ssh -i "$keydir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="$keydir/hosts" -o ConnectTimeout=15 -o ServerAliveInterval=20 \
+              -o ServerAliveCountMax=3 -p 22322 "deploy@$DEPLOY_HOST" "deploy $RELEASE_TAG"
+      - name: Verify revision and data on the public origin
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..10}; do
+            if curl -fsS --connect-timeout 5 --max-time 12 "$SITE_URL/api/health" |
+              jq -e --arg sha "${GITHUB_SHA:0:12}" '.ok == true and .sha == $sha and (.proposals | type == "number" and . > 0)' >/dev/null; then
+              echo "Verified $RELEASE_TAG"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Origin did not report the expected revision and proposals"
+          exit 1

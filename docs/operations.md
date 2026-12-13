@@ -1,6 +1,12 @@
 # Operação
 
-O endereço público é https://acompanhe-seu-vereador.vercel.app. A Vercel encaminha as requisições para a origem https://vereador.zewithane.vps.brz.dev.br. O Caddy da VPS entrega as páginas, os arquivos públicos e as rotas de API do serviço vereador.
+O endereço público é https://acompanhe-seu-vereador.vercel.app. A Vercel encaminha as requisições para a origem definida em `vercel.json`. O Caddy da VPS entrega as páginas, os arquivos públicos e as rotas de API do serviço vereador.
+
+## Destino e validação
+
+As variáveis de repositório `DEPLOY_HOST` e `VPS_SITE_URL` identificam o SSH e a origem HTTPS. Use `ssh.<domínio da VPS>` e `https://vereador.<domínio da VPS>` sem barra final. Confira o DNS, o certificado, a chave da porta 22322 e o destino de `vercel.json` antes de trocar essas variáveis.
+
+Toda publicação na main, inclusive a coleta agendada, exige a aprovação automática de `quality-gates.yml`. O build publica uma imagem com tag única. Outro runner, sem checkout e com acesso de leitura ao registro, envia a tag pelo comando SSH restrito. A etapa final verifica a revisão e a presença de proposições na origem.
 
 ## Segredos
 

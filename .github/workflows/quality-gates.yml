@@ -1,8 +1,9 @@
 name: quality-gates
 
 on:
+  workflow_call:
   push:
-    branches: [main, "release/**"]
+    branches: ["release/**"]
     paths-ignore:
       - .github/scheduled-refresh
   pull_request:
@@ -13,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.ref }}
+  group: quality-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
