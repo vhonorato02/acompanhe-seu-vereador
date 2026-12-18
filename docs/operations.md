@@ -87,3 +87,9 @@ Markdown com:
 Toda ocorrência de dado pessoal exige uma decisão humana: omitir ou não a
 ementa (ver [data-format.md](data-format.md#ementas-omitidas)) é uma escolha
 editorial do Observatório, e não do script.
+
+## Falha no dependency audit
+
+Execute `npm ci` e `npm audit --audit-level=moderate`. Consulte o advisory e `npm explain <pacote>` para identificar o caminho da dependência. Atualize o lockfile para uma versão corrigida compatível, execute novamente o audit e os testes e registre a decisão no changelog. Não desative o audit. Em dezembro de 2026, GHSA-rfgr-cjwv-66j6 afetou semver 7.8.5, transitivo via next e sharp; a versão 7.8.6 corrige o advisory. Se não houver correção compatível, registre impacto e mitigação antes de decidir.
+
+Para forçar uma atualização, use `gh workflow run refresh-data.yml --ref main`. Consulte o run, incluindo quality, publish e deploy. Compare `execucao.coletadoEm` no manifesto público antes e depois; sucesso do workflow sozinho não garante que os dados avançaram. Verifique os totais e a integridade com `npm run audit:production` após garantir que o cache desse comando corresponde à publicação atual.
