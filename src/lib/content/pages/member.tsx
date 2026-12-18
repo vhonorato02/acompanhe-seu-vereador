@@ -12,6 +12,9 @@ import { MemberDashboard } from "@/components/MemberDashboard";
 import { Avatar } from "@/components/MemberPortrait";
 import { GLOSSARY } from "@/lib/content/glossary";
 import { SHORT_LABELS } from "@/lib/content/types";
+import { MemberGaps, RepeatedRequests } from "@/lib/content/gaps";
+import { NATURE } from "@/lib/content/nature";
+import { byNature } from "@/lib/data/nature";
 import { lawUnits, percent, percent1 } from "@/lib/data/analysis";
 import { memberOverview, panorama } from "@/lib/data/dashboard";
 import { yearRanges } from "@/lib/data/profile";
@@ -216,6 +219,9 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
         </article>
       </div>
 
+      <RepeatedRequests records={x.records} author={v.slug} />
+      <MemberGaps name={v.name} records={x.records} />
+
       <div className="two-columns">
         <article className="story" aria-labelledby="h-network">
           <h2 id="h-network">Com quem assina junto</h2>
@@ -252,6 +258,15 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
           </p>
           {laws.length > 0 && (
             <div className="space-top">
+              <h3>{NATURE.title}</h3>
+              <ul className="gap-list">
+                {byNature(laws).map((k) => (
+                  <li key={k.name}>
+                    {k.name}: {n(k.n)}
+                  </li>
+                ))}
+              </ul>
+              <p className="small soft">{NATURE.note}</p>
               <Feed items={laws.slice(0, VISIBLE_LAWS)} members={d.members} />
               {laws.length > VISIBLE_LAWS && (
                 <details className="more-bars">

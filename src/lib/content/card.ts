@@ -1,9 +1,9 @@
 export const OUTCOME = {
-  norm: "Norma publicada. A fonte não informa se está sendo cumprida.",
+  norm: "Norma publicada. Os dados coletados não dizem se está sendo cumprida.",
   law: "Virou norma publicada",
   bill: "Nenhuma norma coletada cita este projeto na ementa.",
-  request: "A fonte não publica resposta da Prefeitura nem execução.",
-  other: "A fonte não publica o desfecho.",
+  request: "Os dados coletados não trazem resposta da Prefeitura nem execução.",
+  other: "Os dados coletados não trazem o desfecho.",
 };
 
 export const CARD = {

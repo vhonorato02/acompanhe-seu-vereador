@@ -34,6 +34,7 @@ export const MENU_EXPLORE: readonly MenuLink[] = [
 export const MENU_INSTITUTIONAL: readonly MenuLink[] = [
   { href: "/como-funciona", label: "Como funciona a Câmara", icon: "info" },
   { href: "/metodologia", label: "Metodologia e limites", icon: "doc" },
+  { href: "/lacunas", label: "O que não dá para saber", icon: "info" },
   { href: "/dados", label: "Dados abertos (CSV e JSON)", icon: "install" },
   { href: "/correcoes", label: "Comunicar erro ou revisão", icon: "request" },
   { href: "/sobre", label: "Sobre o Observatório", icon: "people" },

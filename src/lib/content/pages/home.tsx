@@ -6,6 +6,9 @@ import { NetworkChart } from "@/components/charts/NetworkChart";
 import { DerivedLabel } from "@/components/DerivedLabel";
 import { MemberPortrait } from "@/components/MemberPortrait";
 import { percent } from "@/lib/data/analysis";
+import { peaks } from "@/lib/data/peaks";
+import { START } from "@/lib/content/start";
+import { shortDate } from "@/lib/format";
 import { panorama } from "@/lib/data/dashboard";
 import { listUrl } from "@/lib/data/query";
 import { formatCollectionDate, monthName, monthYear, n } from "@/lib/format";
@@ -41,6 +44,10 @@ export function HomeContent() {
         </p>
 
         <SearchBox />
+
+        <p>
+          <Link href="/comecar">{START.link}</Link>
+        </p>
 
         <nav aria-label="Assuntos mais pedidos">
           <ul className="shortcuts">
@@ -133,6 +140,17 @@ export function HomeContent() {
               title="Proposições publicadas por mês"
               href={(month) => listUrl("/proposicoes", { pub: month })}
             />
+            <h4>Meses fora do padrão</h4>
+            <ul className="gap-list">
+              {peaks(d.proposals).map((k) => (
+                <li key={k.month}>
+                  <Link href={listUrl("/proposicoes", { pub: k.month })}>
+                    {monthYear(k.month)}: {n(k.total)} documentos, {n(k.onDay)} publicados em {shortDate(k.day)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="small soft">A data é a da publicação no sistema da Câmara. Os dados coletados não explicam o motivo do acúmulo.</p>
           </article>
         )}
 

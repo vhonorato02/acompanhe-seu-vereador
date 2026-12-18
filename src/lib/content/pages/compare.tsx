@@ -89,14 +89,6 @@ export function CompareContent({ selected }: { selected: string[] }) {
               <ul className="facts">
                 <li className="fact">
                   <strong>
-                    <Link href={listUrl("/proposicoes", { author: v.slug })}>{n(x.records.length)}</Link>
-                  </strong>
-                  <span>
-                    {word(x.records.length, "proposição", "proposições")} desde {since}
-                  </span>
-                </li>
-                <li className="fact">
-                  <strong>
                     <Link href={listUrl("/proposicoes", { author: v.slug, type: "Projetos-de-Lei-Ordinaria" })}>{n(x.bills.length)}</Link>
                   </strong>
                   <span>
@@ -106,6 +98,10 @@ export function CompareContent({ selected }: { selected: string[] }) {
                   </span>
                 </li>
               </ul>
+              <p className="small soft">
+                <Link href={listUrl("/proposicoes", { author: v.slug })}>{n(x.records.length)}</Link>{" "}
+                {word(x.records.length, "documento", "documentos")} no total desde {since}. Soma tipos de peso diferente e não mede o mandato.
+              </p>
               <h3>Por mês</h3>
               <ColumnChart
                 data={x.monthly}
