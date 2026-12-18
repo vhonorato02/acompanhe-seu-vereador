@@ -28,6 +28,7 @@ const securityHeaders = [
 
 const config: NextConfig = {
   ...(process.env.STANDALONE_BUILD === "1" ? { output: "standalone" as const } : {}),
+  expireTime: 360,
   poweredByHeader: false,
   agentRules: false,
   outputFileTracingIncludes: { "/**": ["./data/generated/**"] },
