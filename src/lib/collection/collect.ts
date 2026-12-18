@@ -15,7 +15,7 @@ import {
   type CouncilMemberResponse,
 } from "../council/schema";
 import { DATA_SOURCE, SCOPE_DESCRIPTION, COLLECTION_WARNINGS as W } from "../content/collection";
-import { writeExports } from "./exports";
+import { diffAgainst, writeExports } from "./exports";
 import { FULL_REFRESH_DAYS, LEGISLATION_TYPES, OVERLAP_DAYS, SCOPE_START, START_YEAR } from "./scope";
 import { StagedFiles } from "./staged-files";
 import { officialId, memberMap, parseNumberAndYear, toEnactedMeasure, toLegislativeRecord, toMember } from "../data/derive";
@@ -35,7 +35,7 @@ export interface PublishedTotals {
   measures: number;
 }
 
-export type PublishedBaseline = PublishedTotals | "absent";
+export type PublishedBaseline = (PublishedTotals & { collectedAt?: string; records?: ReadonlyMap<string, string> }) | "absent";
 
 export interface CollectionOptions {
   root: string;
@@ -176,7 +176,12 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
       .sort(stableOrder);
     if (proposals.length === 0) throw new CollectionError("No proposals in scope; the collector is broken.", "plausibility");
 
-    if (mode !== "sample" && o.lastPublished) await checkAgainstPublished(o.lastPublished, proposals.length, measures.length, log);
+    const before =
+      mode !== "sample" && o.lastPublished ? await checkAgainstPublished(o.lastPublished, proposals.length, measures.length, log) : null;
+    const diff =
+      before?.collectedAt && before.records
+        ? diffAgainst({ collectedAt: before.collectedAt, records: before.records }, [...proposals, ...measures])
+        : undefined;
 
     for (const v of members) {
       if (!proposals.some((r) => r.memberAuthors.includes(v.slug))) {
@@ -194,7 +199,7 @@ export async function collectDataset(o: CollectionOptions): Promise<Dataset> {
     const dataset: Dataset = {
       source: { ...DATA_SOURCE },
       scope: { start: SCOPE_START, description: SCOPE_DESCRIPTION },
-      run: { collectedAt: now().toISOString(), mode, requests, durationMs: now().getTime() - start, warnings: [...new Set(warnings)] },
+      run: { collectedAt: now().toISOString(), mode, requests, durationMs: now().getTime() - start, warnings: [...new Set(warnings)], diff },
       members,
       types,
       proposals,
@@ -222,7 +227,7 @@ async function checkAgainstPublished(
   proposals: number,
   measures: number,
   log: (m: string) => void,
-): Promise<void> {
+): Promise<Exclude<PublishedBaseline, "absent"> | null> {
   let before: PublishedBaseline;
   try {
     before = await lastPublished();
@@ -231,13 +236,14 @@ async function checkAgainstPublished(
   }
   if (before === "absent") {
     log("No published manifest yet: first publication of this instance, totals check skipped.");
-    return;
+    return null;
   }
   for (const [name, current, previous] of [["proposals", proposals, before.proposals], ["measures", measures, before.measures]] as const) {
     if (previous > 20 && current < previous * (1 - MAX_DROP)) {
       throw new CollectionError(`${current} ${name} now against ${previous} in the last publication; a sudden drop means the collector is broken.`, "plausibility");
     }
   }
+  return before;
 }
 
 async function readCache(file: string, log: (m: string) => void): Promise<Cache | null> {

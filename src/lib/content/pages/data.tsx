@@ -59,11 +59,12 @@ const EXTRA_FIELDS = [
 ] as const;
 
 function files(d: Dataset) {
+  const publishedMeasures = d.measures.reduce((total, m) => total + 1 + (m.alsoPublished?.length ?? 0), 0);
   return [
     { href: "/dados/proposicoes.csv", name: "Proposições (CSV)", desc: "Requerimentos, indicações, moções e projetos.", count: d.proposals.length },
     { href: "/dados/proposicoes.json", name: "Proposições (JSON)", desc: "Mesmos registros, com autores em lista.", count: d.proposals.length },
-    { href: "/dados/normas.csv", name: "Leis e normas (CSV)", desc: "Leis, resoluções e decretos legislativos.", count: d.measures.length },
-    { href: "/dados/normas.json", name: "Leis e normas (JSON)", desc: "Inclui a autoria citada na ementa.", count: d.measures.length },
+    { href: "/dados/normas.csv", name: "Leis e normas (CSV)", desc: "Leis, resoluções e decretos legislativos.", count: publishedMeasures },
+    { href: "/dados/normas.json", name: "Leis e normas (JSON)", desc: "Inclui a autoria citada na ementa.", count: publishedMeasures },
     { href: "/dados/vereadores.json", name: "Vereadores em exercício (JSON)", desc: "Nome, partido, função na Mesa e retrato.", count: d.members.length },
     { href: "/dados/tipos.json", name: "Tipos de documento (JSON)", desc: "Nome oficial de cada tipo e seu grupo.", count: d.types.length },
     { href: "/dados/manifesto.json", name: "Manifesto da coleta (JSON)", desc: "Data, modo, avisos e totais da coleta.", count: null },

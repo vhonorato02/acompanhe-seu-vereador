@@ -53,6 +53,15 @@ jobs:
               problems=$(printf '%s\n%s' "$problems" "- O endpoint $SITE/api/health informa $health_collected, diferente do manifesto ($collected)." | sed '/^$/d')
             else
               echo "Health endpoint OK: $health_collected"
+              db_hash=$(printf '%s' "$health" | jq -r '.digest // empty' 2>/dev/null || true)
+              file_hash=$(printf '%s' "$manifest" | jq -r '.hash.conjunto // empty')
+              if [ -n "$file_hash" ] && [ "$db_hash" != "$file_hash" ]; then
+                problems=$(printf '%s\n%s' "$problems" "- O conjunto carregado do banco (${db_hash:-sem hash}) difere do manifesto ($file_hash)." | sed '/^$/d')
+              fi
+              storage=$(printf '%s' "$health" | jq -r '.storage // empty' 2>/dev/null || true)
+              if [ "$storage" != "postgres" ]; then
+                problems=$(printf '%s\n%s' "$problems" "- O site não está lendo do PostgreSQL (storage: ${storage:-ausente})." | sed '/^$/d')
+              fi
             fi
             if [ -n "$warnings" ]; then
               problems=$(printf '%s\n%s' "$problems" "$warnings" | sed '/^$/d')
@@ -74,7 +83,7 @@ jobs:
           open=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
           run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           if [ -n "$(printf '%s' "$PROBLEMS" | tr -d '[:space:]')" ]; then
-            body=$(printf 'A verificação automática encontrou problemas nos dados publicados em %s:\n\n%s\n\nProcedimento: consulte o último build de produção na Vercel e as execuções do workflow `refresh-data`, conforme `docs/operations.md`.\n\nExecução: %s\n' "$SITE" "$PROBLEMS" "$run_url")
+            body=$(printf 'A verificação automática encontrou problemas nos dados publicados em %s:\n\n%s\n\nProcedimento: consulte as execuções do workflow `refresh-data` e o contêiner na VPS, conforme `docs/operations.md`.\n\nExecução: %s\n' "$SITE" "$PROBLEMS" "$run_url")
             if [ -n "$open" ]; then
               gh issue comment "$open" --body "$body"
               echo "Issue #$open updated."

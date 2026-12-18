@@ -138,7 +138,7 @@ export function CompareContent({ selected }: { selected: string[] }) {
               {x.neighborhoods.length > 0 ? (
                 <BarChart
                   title={`Bairros citados por ${v.name}`}
-                  items={x.neighborhoods.slice(0, 5).map((b) => ({ key: b.slug, name: b.name, n: b.n, href: listUrl("/proposicoes", b.filter) }))}
+                  items={x.neighborhoods.filter((b) => b.validated && !b.slug.startsWith("distrito-")).slice(0, 5).map((b) => ({ key: b.slug, name: b.name, n: b.n, href: listUrl("/proposicoes", b.filter) }))}
                 />
               ) : (
                 <p className="small soft">Nenhum bairro citado com frequência.</p>

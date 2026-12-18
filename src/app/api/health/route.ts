@@ -11,6 +11,7 @@ export function GET() {
       sha: publishedRevision(),
       collectedAt: d.run.collectedAt,
       proposals: d.proposals.length,
+      digest: process.env.PORTAL_DATA_DIGEST ?? null,
     },
     { headers: { "Cache-Control": "no-store" } },
   );

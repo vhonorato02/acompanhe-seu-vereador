@@ -145,13 +145,14 @@ export function recipientOf(summary: string, type = ""): Recipient {
 
 export function originatingBill(summary: string): { type: string; number: number; year: number } | null {
   const m =
-    /projeto de (lei complementar|lei|decreto legislativo|resolucao|emenda a lei organica)\s*n?\s*[.º°o]*\s*([\d.]+)\s*\/\s*(\d{4})/.exec(
+    /projeto de (lei complementar|lei(?: ordinaria)?|decreto legislativo|resolucao|emenda a lei organica)\s*n?\s*[.º°o]*\s*([\d.]+)\s*\/\s*(\d{4})/.exec(
       normalizeText(summary),
     );
   if (!m?.[1] || !m[2] || !m[3]) return null;
   const type = {
     "lei complementar": "Projetos-de-Lei-Complementar",
     lei: "Projetos-de-Lei-Ordinaria",
+    "lei ordinaria": "Projetos-de-Lei-Ordinaria",
     "decreto legislativo": "Projetos-de-Decreto-Legislativo",
     resolucao: "Projetos-de-Resolucao",
     "emenda a lei organica": "Propostas-de-Emenda-a-Lei-Organica",

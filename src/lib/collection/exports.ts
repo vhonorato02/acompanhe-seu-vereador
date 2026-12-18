@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
+import { WITHHELD_SUMMARY } from "../content/omissions";
+import { SITE } from "../site";
 import type { CollectionRun, CouncilMember, Dataset, EnactedMeasure, LegislativeRecord, RecordType } from "../data/types";
 import { csv } from "../data/csv";
 import type { StagedFiles } from "./staged-files";
@@ -40,7 +43,45 @@ export function publicType(t: RecordType) {
   return { contract: t.contract, titulo: t.title, grupo: PUBLIC_GROUP[t.group] };
 }
 
+export const RULES_VERSION = "2026-12-18";
+
+export function datasetDigest(serialized: string): string {
+  return createHash("sha256").update(serialized).digest("hex");
+}
+
+export function recordKey(r: LegislativeRecord): string {
+  return `${r.type}:${r.id}`;
+}
+
+export function fingerprint(r: LegislativeRecord): string {
+  return datasetDigest(JSON.stringify([r.title, r.number, r.year, r.summary, r.authorship, r.publishedAt, r.link]));
+}
+
+export function diffAgainst(
+  previous: { collectedAt: string; records: ReadonlyMap<string, string> },
+  records: readonly LegislativeRecord[],
+) {
+  const current = new Map(records.map((r) => [recordKey(r), fingerprint(r)]));
+  const removedKeys = [...previous.records.keys()].filter((k) => !current.has(k)).sort();
+  let added = 0;
+  let changed = 0;
+  for (const [key, value] of current) {
+    const before = previous.records.get(key);
+    if (before === undefined) added += 1;
+    else if (before !== value) changed += 1;
+  }
+  return { previous: previous.collectedAt, added, removed: removedKeys.length, changed, removedKeys: removedKeys.slice(0, 50) };
+}
+
+function countByType(records: readonly LegislativeRecord[]) {
+  const out: Record<string, number> = {};
+  for (const r of records) out[r.type] = (out[r.type] ?? 0) + 1;
+  return out;
+}
+
 export function publicManifest(d: Dataset) {
+  const all = [...d.proposals, ...d.measures];
+  const diff = d.run.diff;
   return {
     fonte: { nome: d.source.name, url: d.source.url, termos: d.source.terms },
     escopo: { inicio: d.scope.start, descricao: d.scope.description },
@@ -52,6 +93,13 @@ export function publicManifest(d: Dataset) {
       avisos: d.run.warnings,
     },
     totais: { proposicoes: d.proposals.length, normas: d.measures.length, vereadores: d.members.length },
+    versoes: { coletor: SITE.version, regras: RULES_VERSION },
+    hash: { algoritmo: "sha256", conjunto: datasetDigest(JSON.stringify(d)) },
+    porTipo: countByType(all),
+    mascarados: { ementasOmitidas: all.filter((r) => r.summary === WITHHELD_SUMMARY).length },
+    diferencas: diff
+      ? { anterior: diff.previous, novos: diff.added, removidos: diff.removed, alterados: diff.changed, chavesRemovidas: diff.removedKeys }
+      : null,
   };
 }
 

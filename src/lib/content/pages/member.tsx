@@ -12,11 +12,11 @@ import { MemberDashboard } from "@/components/MemberDashboard";
 import { Avatar } from "@/components/MemberPortrait";
 import { GLOSSARY } from "@/lib/content/glossary";
 import { SHORT_LABELS } from "@/lib/content/types";
-import { percent, percent1 } from "@/lib/data/analysis";
+import { lawUnits, percent, percent1 } from "@/lib/data/analysis";
 import { memberOverview, panorama } from "@/lib/data/dashboard";
 import { yearRanges } from "@/lib/data/profile";
-import { listUrl, sortRecords } from "@/lib/data/query";
-import type { CouncilMember } from "@/lib/data/types";
+import { countBy, listUrl, sortRecords } from "@/lib/data/query";
+import type { CouncilMember, LegislativeRecord } from "@/lib/data/types";
 import { monthYear, n, plural } from "@/lib/format";
 import { breadcrumbLd, memberLd } from "@/lib/seo/jsonld";
 import { SITE } from "@/lib/site";
@@ -52,6 +52,14 @@ function initials(name: string) {
     .join("");
 }
 
+function coauthorOutcome(records: readonly LegislativeRecord[], enacted: ReadonlyArray<{ bill: { id: string } }>, other: string) {
+  const joint = records.filter((r) => r.memberAuthors.includes(other));
+  const bills = joint.filter((r) => r.type === "Projetos-de-Lei-Ordinaria" || r.type === "Projetos-de-Lei-Complementar");
+  const withLaw = new Set(enacted.map((e) => e.bill.id));
+  const became = bills.filter((r) => withLaw.has(r.id)).length;
+  return `${n(joint.length)} docs · ${n(bills.length)} PL · ${n(became)} com lei`;
+}
+
 export function MemberContent({ member: v }: { member: CouncilMember }) {
   const p = panorama();
   const { d } = p;
@@ -59,11 +67,15 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
   const role = v.role && v.role !== "Vereador" ? v.role : null;
   const explanations = Object.fromEntries(GLOSSARY.map((g) => [g.contract, g.short]));
   const total = x.records.length;
-  const requestsPct = percent(x.groups.find((g) => g.slug === "pedidos")?.n ?? 0, total);
+  const ofType = (type: string) => countBy(x.records, { type });
+  const indications = ofType("Indicacoes");
+  const inquiries = ofType("Requerimentos");
+  const motions = ofType("Mocoes");
+  const units = lawUnits(x.enacted);
   const topic1 = x.topics[0];
-  const neighborhoods = x.neighborhoods.filter((b) => !b.slug.startsWith("distrito-"));
+  const neighborhoods = x.neighborhoods.filter((b) => b.validated && !b.slug.startsWith("distrito-"));
   const neighborhood1 = neighborhoods[0];
-  const laws = sortRecords(x.enacted.filter((y) => y.law.type.startsWith("Leis")).map((y) => y.law));
+  const laws = sortRecords(units.laws);
   const partners = p.pairs.filter((q) => q.a === v.slug || q.b === v.slug).sort((a, b) => b.n - a.n);
   const partner = partners[0];
   const nameOf = (s: string) => d.members.find((y) => y.slug === s)?.name ?? s;
@@ -124,32 +136,32 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
         <ul className="facts">
           <li className="fact">
             <strong>
-              <Link href={listUrl("/proposicoes", { author: v.slug })}>{n(total)}</Link>
-            </strong>
-            <span>
-              {word(total, "proposição", "proposições")} desde {since}; {requestsPct}% {total === 1 ? "é pedido" : "são pedidos"}
-            </span>
-          </li>
-          <li className="fact">
-            <strong>
               <Link href={listUrl("/proposicoes", { author: v.slug, type: "Projetos-de-Lei-Ordinaria" })}>{n(x.bills.length)}</Link>
             </strong>
             <span>
-              {word(x.bills.length, "projeto de lei", "projetos de lei")} como autor ou coautor;{" "}
+              {word(x.bills.length, "projeto de lei ordinária", "projetos de lei ordinária")}, que podem criar ou mudar regras;{" "}
               <Link href={listUrl("/proposicoes", x.billsFilter)}>{n(x.nBills)}</Link>{" "}
               {x.nBills === 1 ? "já citado" : "já citados"} como origem de uma lei
             </span>
           </li>
           <li className="fact">
             <strong>
-              <Link href={listUrl("/proposicoes", { author: v.slug, joint: true })}>{n(x.coauthored)}</Link>
+              <Link href={listUrl("/proposicoes", { author: v.slug, type: "Indicacoes" })}>{n(indications)}</Link>
             </strong>
-            <span>
-              {x.coauthored === 1 ? "assinada" : "assinadas"} com outro vereador ({percent(x.coauthored, total)}% do total)
-              {partner ? `; a parceria mais frequente é com ${nameOf(partner.a === v.slug ? partner.b : partner.a)}` : ""}
-            </span>
+            <span>{word(indications, "indicação", "indicações")}: sugestão de serviço ou obra, sem obrigar a Prefeitura a executar</span>
+          </li>
+          <li className="fact">
+            <strong>
+              <Link href={listUrl("/proposicoes", { author: v.slug, type: "Requerimentos" })}>{n(inquiries)}</Link>
+            </strong>
+            <span>{word(inquiries, "requerimento", "requerimentos")}: pedido formal de informação ou providência</span>
           </li>
         </ul>
+        <p className="small soft space-top">
+          Também há <Link href={listUrl("/proposicoes", { author: v.slug, type: "Mocoes" })}>{plural(motions, "moção", "moções")}</Link>. No
+          total, <Link href={listUrl("/proposicoes", { author: v.slug })}>{plural(total, "documento", "documentos")}</Link> desde {since}. O
+          total soma tipos de peso diferente e não mede a qualidade do mandato.
+        </p>
         {role === "Presidente" && (
           <p className="note space-top">
             Como presidente da Câmara, conduz as sessões, organiza a pauta e assina atos da Mesa Diretora. Leve essas funções em conta ao
@@ -168,8 +180,7 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
           <h2 id="h-topics">Do que tratam os pedidos</h2>
           {topic1 ? (
             <p className="lede">
-              {topic1.name} aparece em {percent(topic1.n, x.requests.length)}% dos pedidos. A linha vertical mostra a média da Câmara, para
-              dar contexto sem criar ranking.
+              {topic1.name} aparece em {n(topic1.n)} de {n(x.requests.length)} pedidos ({percent(topic1.n, x.requests.length)}%).
             </p>
           ) : (
             <p className="lede">Nenhum pedido com assunto identificado no período.</p>
@@ -178,15 +189,12 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
             title="Pedidos por assunto, em porcentagem"
             unit="%"
             visible={6}
-            max={Math.max(10, ...x.topics.map((t) => percent(t.n, x.requests.length)), ...[...x.referenceTopic.values()].map(Math.round))}
-            reference
-            referenceLabel="Média da Câmara"
+            max={Math.max(10, ...x.topics.map((t) => percent(t.n, x.requests.length)))}
             items={x.topics.map((t) => ({
               key: t.slug,
               name: t.name,
               n: percent1(t.n, x.requests.length),
               note: plural(t.n, "pedido", "pedidos"),
-              ref: Math.round(x.referenceTopic.get(t.slug) ?? 0),
               href: listUrl("/proposicoes", t.filter),
             }))}
           />
@@ -211,7 +219,8 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
       <div className="two-columns">
         <article className="story" aria-labelledby="h-network">
           <h2 id="h-network">Com quem assina junto</h2>
-          <p className="lede">Vereadores que dividiram autoria com {v.name}. Escolha um nome para ver os documentos em comum.</p>
+          <p className="lede">Vereadores que dividiram autoria com {v.name}. Os dados coletados não informam o papel de cada um na autoria. Em projetos de lei, o número
+            diz quantos viraram lei.</p>
           {partners.length > 0 ? (
             <ul className="partners">
               {partners.slice(0, 5).map((q) => {
@@ -222,7 +231,7 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
                     <Link href={listUrl("/proposicoes", { author: v.slug, coauthor: other })}>
                       {ov ? <Avatar v={ov} size={32} /> : <span />}
                       <span className="p-name">{nameOf(other)}</span>
-                      <span className="p-num">{n(q.n)}</span>
+                      <span className="p-num">{coauthorOutcome(x.records, p.enacted, other)}</span>
                     </Link>
                   </li>
                 );
@@ -238,7 +247,7 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
           <h2 id="t-laws">Projetos que viraram lei</h2>
           <p className="lede">
             {laws.length > 0
-              ? `${n(laws.length)} ${laws.length === 1 ? "lei desta legislatura cita" : "leis desta legislatura citam"} na ementa um projeto de autoria ou coautoria de ${v.name}.`
+              ? `${plural(laws.length, "lei desta legislatura cita", "leis desta legislatura citam")} na ementa ${plural(units.bills, "projeto", "projetos")} de autoria ou coautoria de ${v.name}: ${n(units.ordinary)} de lei ordinária e ${n(units.bills - units.ordinary)} de outros tipos.`
               : `Até a última atualização, nenhuma lei desta legislatura cita um projeto de ${v.name}.`}
           </p>
           {laws.length > 0 && (

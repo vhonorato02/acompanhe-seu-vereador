@@ -40,6 +40,7 @@ describe("application health (/api/health)", () => {
       sha: "1234567890ab",
       collectedAt: "2026-11-18T04:17:33.473Z",
       proposals: 2,
+      digest: null,
     });
   });
 });

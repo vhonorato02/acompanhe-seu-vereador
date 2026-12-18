@@ -51,7 +51,7 @@ export function NeighborhoodsContent() {
         </aside>
       ))}
       <h2>Bairros e localidades</h2>
-      <NeighborhoodList neighborhoods={p.neighborhoods.map((b) => ({ slug: b.slug, name: b.name, n: b.n }))} min={MIN_NEIGHBORHOOD} />
+      <NeighborhoodList neighborhoods={p.neighborhoods.map((b) => ({ slug: b.slug, name: b.name, n: b.n, validated: b.validated }))} min={MIN_NEIGHBORHOOD} />
       <Source d={p.d} />
     </>
   );
@@ -88,7 +88,13 @@ export function NeighborhoodContent({ neighborhood: b }: { neighborhood: Neighbo
           {monthYear(d.scope.start)}
           {topic1 ? `. O assunto mais frequente é ${topic1.name.toLowerCase()} (${percent(topic1.n, b.n)}%)` : ""}.
         </p>
-        <DerivedLabel>{slug.startsWith("distrito-") ? "Distrito citado na ementa, sem somar os bairros" : "Bairro identificado no texto da ementa"}</DerivedLabel>
+        <DerivedLabel>
+          {slug.startsWith("distrito-")
+            ? "Distrito citado na ementa, sem somar os bairros"
+            : b.validated
+              ? "Bairro identificado no texto da ementa e conferido no OpenStreetMap"
+              : "Nome identificado no texto da ementa e não conferido no OpenStreetMap: pode não ser um bairro"}
+        </DerivedLabel>
       </div>
 
       <div className="section">

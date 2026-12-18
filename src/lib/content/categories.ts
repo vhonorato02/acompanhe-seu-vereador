@@ -10,7 +10,7 @@ export const RECIPIENTS = [
 
 export const GROUPS = [
   { slug: "pedidos", name: "Pedidos", description: "Indicações e requerimentos", types: ["Indicacoes", "Requerimentos", "Indicacoes-de-Projetos-de-Lei"] },
-  { slug: "projetos", name: "Projetos de lei", description: "Projetos, emendas e vetos", types: ["Projetos-de-Lei-Ordinaria", "Projetos-de-Lei-Complementar", "Projetos-de-Lei-de-Iniciativa-Popular", "Propostas-de-Emenda-a-Lei-Organica", "Emendas", "Vetos"] },
+  { slug: "projetos", name: "Projetos e emendas", description: "Projetos de lei, emendas (inclusive impositivas) e vetos", types: ["Projetos-de-Lei-Ordinaria", "Projetos-de-Lei-Complementar", "Projetos-de-Lei-de-Iniciativa-Popular", "Propostas-de-Emenda-a-Lei-Organica", "Emendas", "Emenda-Impositiva-Individual--Saude-", "Emenda-Impositiva-Individual--Geral-", "Vetos"] },
   { slug: "homenagens", name: "Homenagens", description: "Moções e decretos legislativos", types: ["Mocoes", "Projetos-de-Decreto-Legislativo"] },
   { slug: "camara", name: "Funcionamento da Câmara", description: "Resoluções, relatórios e representações", types: ["Projetos-de-Resolucao", "Relatorio-Final---Comissao-de-Assuntos-Relevantes", "Representacao-ao-Conselho-de-Etica-e-Decoro-Parlamentar"] },
 ] as const;

@@ -1,3 +1,4 @@
+import { GAZETTEER_SOURCE } from "@/lib/content/gazetteer";
 import Link from "next/link";
 import { Toc } from "@/components/Toc";
 import { RECIPIENTS } from "@/lib/content/categories";
@@ -162,6 +163,11 @@ export function MethodologyContent() {
       </div>
 
       <h3 id="bairros">Bairros e distritos citados no texto</h3>
+      <p>
+        Cada nome é comparado com a lista de bairros e localidades de Pindamonhangaba do{" "}
+        <a href={GAZETTEER_SOURCE.url}>{GAZETTEER_SOURCE.name}</a> (licença {GAZETTEER_SOURCE.license}, consulta em 18/12/2026). Nome fora da
+        lista aparece como não conferido e fica fora dos destaques. A lista pode estar incompleta.
+      </p>
       <p>Procuramos nomes após “bairro”, “bairros” ou “distrito de”. Também reconhecemos “distrito Moreira César”. Cada local conta uma vez por proposição. Não somamos bairros ao distrito. Para encontrar outras menções, inclusive destinatários, use a busca geral.</p>
       <p>
         A API da Câmara não preenche o campo de bairro. O portal procura menções explícitas na ementa (como <em>“no bairro Araretama”</em>{" "}
@@ -197,6 +203,10 @@ export function MethodologyContent() {
       </p>
 
       <h3 id="leis">Vínculo entre projeto e lei</h3>
+      <p>
+        A Câmara publica algumas normas duas vezes. Quando tipo, número, ano e início da ementa coincidem, o portal conta uma só e mantém o
+        link da outra publicação. Os arquivos CSV e JSON trazem os registros como a fonte publicou.
+      </p>
       <p>
         Quando a ementa de uma norma cita o projeto de origem (por exemplo, <em>“Projeto de Lei nº 148/2026”</em>), os dois registros são
         ligados e a norma passa a aparecer no perfil de quem assinou o projeto. Nesta coleta, {n(pa.enacted.length)} normas têm esse vínculo.

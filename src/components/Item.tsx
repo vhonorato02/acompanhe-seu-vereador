@@ -1,29 +1,35 @@
 import Link from "next/link";
 import { Icon } from "./Icon";
 import { Avatar } from "./MemberPortrait";
+import { ShareRecord } from "./ShareRecord";
+import { CARD } from "@/lib/content/card";
 import { MEMBER_ALIASES } from "@/lib/content/aliases";
 import { displayLabel, recordTitle } from "@/lib/content/types";
 import { UI } from "@/lib/content/ui";
 import { normalizeText } from "@/lib/data/derive";
 import { shortDate } from "@/lib/format";
-import type { LegislativeRecord, CouncilMember } from "@/lib/data/types";
+import type { EnactedMeasure, LegislativeRecord, CouncilMember } from "@/lib/data/types";
 
 export function Item({ r, bySlug }: { r: LegislativeRecord; bySlug: ReadonlyMap<string, CouncilMember> }) {
   const members = r.memberAuthors.map((s) => bySlug.get(s)).filter((v): v is CouncilMember => v !== undefined);
 
   const known = new Set(members.flatMap((v) => [v.name, ...(MEMBER_ALIASES[v.slug] ?? [])].map(normalizeText)));
   const others = r.authors.filter((a) => !known.has(normalizeText(a)));
+  const title = recordTitle(r.type, r.number, r.year, r.title);
+  const summary = r.summary ? displayLabel(r.summary) : UI.noSummary;
+  const also = (r as Partial<EnactedMeasure>).alsoPublished ?? [];
   return (
     <article className="item">
       <div className="item-header">
         <a className="item-name" href={r.link}>
-          {recordTitle(r.type, r.number, r.year, r.title)}
+          {title}
           <Icon name="external" size={14} />
         </a>
         <time className="item-date" dateTime={r.publishedAt.replace(" ", "T")}>
           {shortDate(r.publishedAt)}
         </time>
       </div>
+      {r.card?.subject && <p className="item-subject">{r.card.subject}</p>}
       <p className="item-summary">{r.summary ? displayLabel(r.summary) : <span className="soft">{UI.noSummary}</span>}</p>
       <div className="item-footer">
         {members.length > 0 && (
@@ -48,6 +54,27 @@ export function Item({ r, bySlug }: { r: LegislativeRecord; bySlug: ReadonlyMap<
           )}
         </span>
       </div>
+      {r.card && (
+        <p className="item-outcome">
+          {r.card.law ? (
+            <>
+              {r.card.outcome}: <a href={r.card.law.link}>{r.card.law.title}</a>
+            </>
+          ) : (
+            r.card.outcome
+          )}
+          {r.card.relation && ` ${r.card.relation}`}
+        </p>
+      )}
+      <p className="item-provenance">
+        <span>{CARD.provenance(r.id)}</span>
+        {also.map((a) => (
+          <a key={a.id} href={a.link}>
+            {CARD.alsoPublished}
+          </a>
+        ))}
+        <ShareRecord title={title} text={[summary, r.card?.outcome].filter(Boolean).join(" ")} url={r.link} />
+      </p>
     </article>
   );
 }

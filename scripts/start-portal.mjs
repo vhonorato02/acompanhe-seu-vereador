@@ -23,6 +23,7 @@ try {
   });
   await writeFile("/tmp/portal-dataset.json", payload, { mode: 0o600 });
   process.env.PORTAL_DATA_FILE = "/tmp/portal-dataset.json";
+  process.env.PORTAL_DATA_DIGEST = digest;
   console.log("[storage] PostgreSQL", run.collectedAt, proposals.length);
 } catch (error) {
   console.error("[storage] Failed to load collection", error.code ?? "integrity");

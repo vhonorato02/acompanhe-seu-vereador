@@ -1,4 +1,5 @@
 import { slugify } from "./derive";
+import { isKnownPlace } from "./gazetteer";
 import { deriveFields } from "./enrichment";
 import { GROUPS, RECIPIENTS } from "@/lib/content/categories";
 import { originatingBill, type RecordGroup } from "./extraction";
@@ -15,6 +16,7 @@ export interface Count {
   name: string;
   n: number;
   filter: Filters;
+  validated?: boolean;
 }
 
 export interface MonthlyCount {
@@ -97,7 +99,10 @@ export function byNeighborhood(records: readonly LegislativeRecord[], base: Filt
   }
   return [...counter.entries()]
     .filter(([, n]) => n >= minimum)
-    .map(([slug, n]) => ({ slug, name: mostUsedName(names.get(slug), slug), n, filter: { ...base, neighborhood: slug } }))
+    .map(([slug, n]) => {
+      const name = mostUsedName(names.get(slug), slug);
+      return { slug, name, n, filter: { ...base, neighborhood: slug }, validated: isKnownPlace(name) };
+    })
     .sort((x, y) => y.n - x.n || x.name.localeCompare(y.name, "pt-BR"));
 }
 
@@ -177,6 +182,16 @@ export function legislativeFunnel(d: Pick<Dataset, "proposals" | "measures">): F
 
 export function billsOf(d: Dataset, slug: string): LegislativeRecord[] {
   return d.proposals.filter((p) => BILLS.includes(p.type) && p.memberAuthors.includes(slug));
+}
+
+export function lawUnits<L extends { id: string; type: string }>(pairs: ReadonlyArray<{ law: L; bill: { id: string; type: string } }>) {
+  const laws = pairs.filter((p) => p.law.type.startsWith("Leis"));
+  const bills = new Map(laws.map((p) => [p.bill.id, p.bill.type]));
+  return {
+    laws: [...new Map(laws.map((p) => [p.law.id, p.law])).values()],
+    bills: bills.size,
+    ordinary: [...bills.values()].filter((t) => t === "Projetos-de-Lei-Ordinaria").length,
+  };
 }
 
 export function percent(part: number, whole: number): number {

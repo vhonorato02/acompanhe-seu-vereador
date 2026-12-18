@@ -26,10 +26,19 @@ export interface LegislativeRecord {
   memberAuthors: string[];
   publishedAt: string;
   link: string;
+  card?: CardNote;
+}
+
+export interface CardNote {
+  subject: string;
+  outcome: string;
+  relation?: string;
+  law?: { title: string; link: string };
 }
 
 export interface EnactedMeasure extends LegislativeRecord {
   authorshipCitedInSummary: string[];
+  alsoPublished?: Array<{ id: string; link: string; publishedAt: string }>;
 }
 
 export interface CollectionRun {
@@ -38,6 +47,15 @@ export interface CollectionRun {
   requests: number;
   durationMs: number;
   warnings: string[];
+  diff?: CollectionDiff;
+}
+
+export interface CollectionDiff {
+  previous: string;
+  added: number;
+  removed: number;
+  changed: number;
+  removedKeys: string[];
 }
 
 export interface Dataset {
