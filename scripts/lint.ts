@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import ts from "typescript";
+import { parse } from "@babel/parser";
+import * as t from "@babel/types";
 import { SITE } from "../src/lib/site";
 
 const ROOTS = ["src", "scripts", "tests", "e2e"];
@@ -23,82 +24,42 @@ function collectFiles(dir: string): string[] {
   return out;
 }
 
-function lineOf(source: ts.SourceFile, position: number): number {
-  return source.getLineAndCharacterOfPosition(position).line + 1;
-}
-
-function staticText(node: ts.Node): string | null {
-  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
-  if (ts.isTemplateExpression(node)) return [node.head.text, ...node.templateSpans.map((s) => s.literal.text)].join(" ");
-  return null;
-}
-
-function insideJsxChildren(node: ts.Node): boolean {
-  for (let n: ts.Node | undefined = node.parent; n; n = n.parent) {
-    if (ts.isJsxAttribute(n)) return false;
-    if (ts.isJsxExpression(n)) return ts.isJsxElement(n.parent) || ts.isJsxFragment(n.parent);
-  }
-  return false;
-}
-
-const EQUALITY = new Set([
-  ts.SyntaxKind.EqualsEqualsEqualsToken,
-  ts.SyntaxKind.ExclamationEqualsEqualsToken,
-  ts.SyntaxKind.EqualsEqualsToken,
-  ts.SyntaxKind.ExclamationEqualsToken,
-]);
-
-function isComparisonOperand(node: ts.Node): boolean {
-  return ts.isBinaryExpression(node.parent) && EQUALITY.has(node.parent.operatorToken.kind);
-}
-
-function copyViolation(node: ts.Node): string | null {
-  if (ts.isJsxText(node)) return LETTER.test(node.text) ? "user-facing text in JSX" : null;
-  if (ts.isJsxAttribute(node) && USER_FACING_ATTRIBUTES.has(node.name.getText())) {
-    const value = node.initializer && ts.isJsxExpression(node.initializer) ? node.initializer.expression : node.initializer;
-    const literal = value ? staticText(value) : null;
-    return literal !== null && LETTER.test(literal) ? `user-facing attribute \`${node.name.getText()}\`` : null;
-  }
-  const literal = staticText(node);
-  if (literal === null || !LETTER.test(literal) || isComparisonOperand(node)) return null;
-  if (ts.isPropertyAssignment(node.parent) && node.parent.initializer === node && USER_FACING_PROPERTIES.has(node.parent.name.getText())) {
-    return `user-facing property \`${node.parent.name.getText()}\``;
-  }
-  if (insideJsxChildren(node)) return "user-facing text in JSX";
-  if (ACCENTED_LETTER.test(literal)) return "natural-language string";
-  return null;
+function staticText(node: t.Node): string {
+  if (t.isStringLiteral(node)) return node.value;
+  if (t.isTemplateLiteral(node)) return node.quasis.map((q) => q.value.cooked ?? q.value.raw).join(" ");
+  return "";
 }
 
 function checkAst(file: string, text: string, errors: string[]): void {
-  const kind = file.endsWith(".tsx") ? ts.ScriptKind.TSX : file.endsWith(".js") ? ts.ScriptKind.JS : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
-
-  const reported = new Set<number>();
+  const ast = parse(text, { sourceType: "module", plugins: file.endsWith(".tsx") ? ["typescript", "jsx"] : ["typescript"] });
+  for (const c of ast.comments ?? []) errors.push(file + ":" + c.loc?.start.line + ": comments are not allowed in source files");
   const checkCopy = COPY_SCOPE.test(file) && !COPY_HOME.test(file);
-  const visit = (node: ts.Node) => {
-    if (checkCopy) {
-      const violation = copyViolation(node);
-      if (violation) errors.push(`${file}:${lineOf(sf, node.getStart(sf))}: ${violation} belongs in src/lib/content`);
+  t.traverse(ast, (node, ancestors) => {
+    const report = (message: string) => errors.push(file + ":" + node.loc?.start.line + ": " + message);
+    if (t.isTSAnyKeyword(node)) report("explicit any is forbidden");
+    if (t.isCatchClause(node) && !node.body.body.length) report("empty catch block");
+    if (!checkCopy) return;
+    const copy = () => report("user-facing text belongs in src/lib/content");
+    if (t.isJSXText(node) && LETTER.test(node.value)) copy();
+    if (t.isJSXAttribute(node) && t.isJSXIdentifier(node.name) && USER_FACING_ATTRIBUTES.has(node.name.name)) {
+      const v = t.isJSXExpressionContainer(node.value) ? node.value.expression : node.value;
+      if (v && LETTER.test(staticText(v))) copy();
     }
-    if (node.kind !== ts.SyntaxKind.JsxText) {
-      for (const range of [...(ts.getLeadingCommentRanges(text, node.getFullStart()) ?? []), ...(ts.getTrailingCommentRanges(text, node.getFullStart()) ?? [])]) {
-        if (reported.has(range.pos)) continue;
-        reported.add(range.pos);
-        errors.push(`${file}:${lineOf(sf, range.pos)}: comments are not allowed in source files`);
+    const literal = staticText(node);
+    const parent = ancestors.at(-1)?.node;
+    if (!LETTER.test(literal) || (t.isBinaryExpression(parent) && ["===", "!==", "==", "!="].includes(parent.operator))) return;
+    if (t.isObjectProperty(parent) && parent.value === node && t.isIdentifier(parent.key) && USER_FACING_PROPERTIES.has(parent.key.name)) copy();
+    for (let i = ancestors.length - 1; i >= 0; i--) {
+      const a = ancestors[i]?.node;
+      if (t.isJSXAttribute(a)) break;
+      if (t.isJSXExpressionContainer(a)) {
+        const outer = ancestors[i - 1]?.node;
+        if (t.isJSXElement(outer) || t.isJSXFragment(outer)) copy();
+        break;
       }
     }
-    if (node.kind === ts.SyntaxKind.AnyKeyword) {
-      errors.push(`${file}:${lineOf(sf, node.getStart(sf))}: explicit \`any\` is forbidden`);
-    }
-    if (ts.isCatchClause(node) && node.block.statements.length === 0) {
-      const inner = text.slice(node.block.getStart(sf) + 1, node.block.getEnd() - 1).trim();
-      if (inner === "") {
-        errors.push(`${file}:${lineOf(sf, node.getStart(sf))}: empty catch block`);
-      }
-    }
-    for (const child of node.getChildren(sf)) visit(child);
-  };
-  visit(sf);
+    if (ACCENTED_LETTER.test(literal)) copy();
+  });
 }
 
 function main() {

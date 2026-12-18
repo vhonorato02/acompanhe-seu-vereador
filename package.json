@@ -1,6 +1,6 @@
 {
   "name": "acompanhe-seu-vereador",
-  "version": "1.0.0-rc.4",
+  "version": "1.0.0-rc.5",
   "private": true,
   "description": "Acompanhe seu Vereador: portal independente do Observatório Social do Brasil – Pindamonhangaba para acompanhar o que os vereadores de Pindamonhangaba apresentam na Câmara.",
   "license": "MIT",
@@ -23,7 +23,7 @@
     "verify:tree": "tsx scripts/verify-tree.ts"
   },
   "dependencies": {
-    "next": "16.4.6",
+    "next": "16.5.3",
     "postgres": "4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -32,12 +32,14 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
+    "@babel/parser": "8.1.8",
+    "@babel/types": "8.1.8",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "tsx": "4.23.15",
-    "typescript": "6.0.3",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
   "allowScripts": {
