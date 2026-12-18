@@ -7,7 +7,7 @@ let cache: Dataset | null = null;
 
 export function dataset(): Dataset {
   if (cache) return cache;
-  const file = path.join(process.cwd(), "data/generated/dataset.json");
+  const file = process.env.PORTAL_DATA_FILE ?? path.join(process.cwd(), "data/generated/dataset.json");
   cache = JSON.parse(readFileSync(file, "utf8")) as Dataset;
   return cache;
 }

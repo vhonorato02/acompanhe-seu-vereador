@@ -9,6 +9,8 @@ import { organizationLd, websiteLd } from "@/lib/seo/jsonld";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   applicationName: SITE.name,

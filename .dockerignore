@@ -1,5 +1,11 @@
 **
 !Dockerfile
+!scripts/
+!scripts/start-portal.mjs
+!node_modules/
+node_modules/*
+!node_modules/postgres/
+!node_modules/postgres/**
 !.next/
 !.next/standalone/
 !.next/standalone/**

@@ -35,6 +35,7 @@ describe("application health (/api/health)", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     await expect(res.json()).resolves.toEqual({
       ok: true,
+      storage: "file",
       version: SITE.version,
       sha: "1234567890ab",
       collectedAt: "2026-11-18T04:17:33.473Z",

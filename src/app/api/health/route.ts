@@ -6,6 +6,7 @@ export function GET() {
   return Response.json(
     {
       ok: true,
+      storage: process.env.PORTAL_DATA_FILE ? "postgres" : "file",
       version: SITE.version,
       sha: publishedRevision(),
       collectedAt: d.run.collectedAt,
