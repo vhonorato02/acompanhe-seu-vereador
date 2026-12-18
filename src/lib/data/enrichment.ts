@@ -14,7 +14,7 @@ export interface DerivedData {
 const cache = new Map<string, DerivedData>();
 
 export function deriveFields(r: LegislativeRecord): DerivedData {
-  const k = `${r.type}:${r.id}`;
+  const k = `${r.type}:${r.id}:${r.summary}`;
   const hit = cache.get(k);
   if (hit) return hit;
   const neighborhoods = neighborhoodsOf(r.summary);

@@ -161,11 +161,12 @@ export function MethodologyContent() {
         </details>
       </div>
 
-      <h3 id="bairros">Bairros citados no texto</h3>
+      <h3 id="bairros">Bairros e distritos citados no texto</h3>
+      <p>Procuramos nomes após “bairro”, “bairros” ou “distrito de”. Também reconhecemos “distrito Moreira César”. Cada local conta uma vez por proposição. Não somamos bairros ao distrito. Para encontrar outras menções, inclusive destinatários, use a busca geral.</p>
       <p>
         A API da Câmara não preenche o campo de bairro. O portal procura menções explícitas na ementa (como <em>“no bairro Araretama”</em>{" "}
         ou <em>“distrito de Moreira César”</em>) e encontrou {n(withNeighborhood)} proposições com bairro nesta coleta. A página de bairros
-        mostra os lugares com pelo menos <strong>{MIN_NEIGHBORHOOD} menções</strong> ({n(pa.neighborhoods.length)} bairros, {n(citations)}{" "}
+        mostra os lugares com pelo menos <strong>{MIN_NEIGHBORHOOD} menções</strong> ({n(pa.neighborhoods.length)} locais, {n(citations)}{" "}
         menções); nos perfis dos vereadores, o mínimo é {MIN_MEMBER_NEIGHBORHOOD}. Citar um bairro significa que ele aparece no texto do
         pedido, não que uma obra foi feita.
       </p>

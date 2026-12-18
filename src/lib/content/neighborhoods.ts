@@ -1,4 +1,5 @@
 export const NEIGHBORHOOD_VARIANTS: ReadonlyArray<{ name: string; variants: readonly string[] }> = [
+  { name: "Araretama", variants: ["Araretama - SP"] },
   { name: "Shangrilá", variants: ["Shangri-lá", "Shangri-la", "Shangrila", "Shangri Lá", "Shangri"] },
   { name: "Bom Sucesso", variants: ["Bonsucesso"] },
   { name: "Jardim Eloyna", variants: ["Jardim Eloina", "Jardim Eloína", "Jardim Heloyna"] },

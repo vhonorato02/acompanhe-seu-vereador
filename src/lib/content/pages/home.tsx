@@ -88,15 +88,15 @@ export function HomeContent() {
       <section className="band section" aria-labelledby="t-neighborhoods">
         <div>
           <div className="section-head">
-            <h2 id="t-neighborhoods">Pedidos por bairro</h2>
-            <Link href="/bairros">Ver os {n(p.neighborhoods.length)} bairros</Link>
+            <h2 id="t-neighborhoods">Bairros mais citados</h2>
+            <Link href="/bairros">Ver bairros e distritos</Link>
           </div>
-          <p className="lede section-lede">Bairros e localidades citados nas ementas, os resumos oficiais de cada proposição.</p>
+          <p className="lede section-lede">Cada proposição conta uma vez por bairro citado. Os distritos aparecem em seção própria na lista completa.</p>
           <DerivedLabel>Leitura automática do texto da ementa</DerivedLabel>
           <BarChart
             title="Bairros mais citados"
             twoColumns
-            items={p.neighborhoods.slice(0, 8).map((b) => ({ key: b.slug, name: b.name, n: b.n, href: `/bairros/${b.slug}` }))}
+            items={p.neighborhoods.filter((b) => !b.slug.startsWith("distrito-")).slice(0, 8).map((b) => ({ key: b.slug, name: b.name, n: b.n, href: `/bairros/${b.slug}` }))}
           />
         </div>
       </section>

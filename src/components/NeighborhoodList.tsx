@@ -14,13 +14,14 @@ function norm(s: string) {
 export function NeighborhoodList({ neighborhoods, min }: { neighborhoods: ReadonlyArray<{ slug: string; name: string; n: number }>; min: number }) {
   const [q, setQ] = useState("");
   const [order, setOrder] = useState<"citacoes" | "az">("citacoes");
-  const max = Math.max(1, ...neighborhoods.map((b) => b.n));
+
   const list = useMemo(() => {
     const t = norm(q.trim());
-    const f = t ? neighborhoods.filter((b) => norm(b.name).includes(t)) : neighborhoods;
+    const f = t ? neighborhoods.filter((b) => norm(b.name).includes(t)) : neighborhoods.filter((b) => !b.slug.startsWith("distrito-"));
     return order === "az" ? [...f].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")) : f;
   }, [q, order, neighborhoods]);
 
+  const max = Math.max(1, ...list.map((b) => b.n));
   return (
     <>
       <div className="search">

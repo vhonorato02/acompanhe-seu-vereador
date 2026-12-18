@@ -101,6 +101,14 @@ describe("full collection", () => {
 });
 
 describe("incremental collection", () => {
+  it("checks beyond an isolated old page before ending pagination", async () => {
+    const api = new FakeApi(initialProps(), [law(7000, "2026-05-01")]);
+    api.fail = (call, params) => call === "proposicoes" && params.pagina === 1 ? [item(888, "2024-01-01")] : undefined;
+    const d = await collectDataset(base(api));
+    expect(d.proposals.length).toBeGreaterThan(0);
+    expect(d.proposals.every((r) => r.id !== "888")).toBe(true);
+  });
+
   it("uses the cache, fetches only recent pages and adds new records", async () => {
     await collectDataset(base(new FakeApi(initialProps(), [law(7000, "2026-05-01")])));
     const api = new FakeApi([item(20, "2026-11-04"), ...initialProps()], [law(7000, "2026-05-01")]);
@@ -109,7 +117,7 @@ describe("incremental collection", () => {
     expect(d.proposals.map((r) => r.id)).toContain("20");
     expect(d.proposals).toHaveLength(7);
 
-    expect(api.calls.filter((c) => c.startsWith("proposicoes:")).length).toBeLessThan(3);
+    expect(api.calls.filter((c) => c.startsWith("proposicoes:")).length).toBe(3);
   });
 
   it("within the 45-day overlap, a source correction replaces the cached version", async () => {

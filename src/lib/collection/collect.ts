@@ -279,6 +279,7 @@ async function collectType(
   const cutoff = incremental && mostRecent ? daysAgo(mostRecent, OVERLAP_DAYS) : null;
   const seen = new Set<string>();
 
+  let pastBoundary = false;
   for (let pageNumber = 1; pageNumber <= MAX_PAGES; pageNumber++) {
     const raw = await client.get(call, { tipo: contract, pagina: pageNumber });
     const extras = unknownKeys("proposal", raw);
@@ -308,8 +309,11 @@ async function collectType(
     }
 
     if (newOnPage === 0 && page.length >= 5) throw new CollectionError(`${call}/${contract}: page ${pageNumber} only repeats records (pagination loop).`, "plausibility");
-    if (page.every((it) => it.data.slice(0, 10) < SCOPE_START)) break;
-    if (cutoff && page.every((it) => it.data.slice(0, 10) < cutoff)) break;
+    const boundary = cutoff && cutoff > SCOPE_START ? cutoff : SCOPE_START;
+    const older = page.every((it) => it.data.slice(0, 10) < boundary);
+    if (older && pastBoundary) break;
+    pastBoundary = older;
+
     if (pageNumber === MAX_PAGES) throw new CollectionError(`${contract}: page limit reached`, "plausibility");
   }
 

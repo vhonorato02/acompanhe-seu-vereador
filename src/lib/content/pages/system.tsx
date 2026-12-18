@@ -7,7 +7,7 @@ export const OFFLINE = { title: "Sem conexão" } as const;
 const SECTIONS = [
   { href: "/vereadores", label: "Vereadores em exercício", hint: "um perfil para cada vereador, em ordem alfabética" },
   { href: "/proposicoes", label: "Buscar proposições", hint: "requerimentos, indicações, moções e projetos" },
-  { href: "/bairros", label: "Pedidos por bairro", hint: "o que foi pedido para cada localidade citada" },
+  { href: "/bairros", label: "Bairros e distritos", hint: "locais citados nas proposições" },
   { href: "/como-funciona", label: "Como funciona", hint: "o que a Câmara faz e o que significa cada termo" },
 ] as const;
 

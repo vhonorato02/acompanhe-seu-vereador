@@ -41,8 +41,8 @@ jobs:
       - uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809
         with:
           path: .next/cache/acompanhe
-          key: council-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: council-v1-
+          key: council-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: council-v2-
       - run: npm run build
         env:
           VERCEL_ENV: production

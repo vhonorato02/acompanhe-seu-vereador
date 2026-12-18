@@ -5,6 +5,13 @@ import { countBy } from "@/lib/data/query";
 import type { LegislativeRecord } from "@/lib/data/types";
 
 describe("neighborhoods cited in the summary (derived information)", () => {
+  it("distinguishes explicit places from recipients and deduplicates spellings", () => {
+    expect(neighborhoodsOf("Distrito Moreira Cesar, distrito de MOREIRA CÉSAR.")).toEqual(["Distrito de Moreira César"]);
+    expect(neighborhoodsOf("À Subprefeitura de Moreira César, limpeza no bairro araretama.")).toEqual(["Araretama"]);
+    expect(neighborhoodsOf("No bairro Pasin, distrito Moreira César.")).toEqual(["Pasin", "Distrito de Moreira César"]);
+    expect(neighborhoodsOf("Subprefeitura do Araretama")).toEqual([]);
+  });
+
   it("recognizes capitalized 'Bairro'", () => {
     expect(neighborhoodsOf("solicitando estudos e providências para limpeza da área do parque localizado na Rua Papa João XXIII, no Bairro Alto do Cardoso.")).toEqual(["Alto do Cardoso"]);
     expect(neighborhoodsOf("A colocação de um novo portão e cobertura no campo do Bairro Cidade Nova.")).toEqual(["Cidade Nova"]);

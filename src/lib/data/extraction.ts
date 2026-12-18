@@ -2,7 +2,7 @@ import { EXCLUDED_NEIGHBORHOODS, NEIGHBORHOOD_VARIANTS } from "../content/neighb
 import { normalizeText, slugify } from "./derive";
 import { GROUPS, RECIPIENTS } from "@/lib/content/categories";
 
-const TRIGGER = /\b(bairros?|distrito\s+de)\b/giu;
+const TRIGGER = /\b(bairros?|distrito(?:\s+de|(?=\s+moreira\s+c[eé]sar\b)))\b/giu;
 const ARTICLE = new Set(["de", "do", "da", "dos", "das"]);
 
 const END = new Set([
@@ -96,7 +96,7 @@ export function neighborhoodsOf(text: string): string[] {
   const findings = new Map<string, string>();
   const keep = (raw: string | null, prefix: string) => {
     if (!raw) return;
-    const name = canonical(`${prefix}${raw}`);
+    const name = canonical(prefix + raw.replace(/[.]+$/, ""));
     const slug = slugify(name);
     if (slug.length < 3 || BLOCKED.has(slug) || /^(?:zona|regiao)(?:-|$)/.test(slug)) return;
     findings.set(slug, name);
@@ -106,6 +106,11 @@ export function neighborhoodsOf(text: string): string[] {
     const start = (m.index ?? 0) + m[0].length;
 
     const rest = text.slice(start).replace(/Nossa Sra\.?/gi, "Nossa Senhora").split(/[.;:!?()\n/–—]\s|[;:()\n/–—]|\.$/)[0] ?? "";
+    const exact = rest.trim().match(/^(?:(?:do|de)\s+)?(araretama|moreira\s+c[eé]sar)\b/iu);
+    if (exact && trigger !== "bairros" && !/^\s+e\s+/iu.test(rest.trim().slice(exact[0].length))) {
+      keep(exact[1] ?? null, "");
+      continue;
+    }
     if (trigger.startsWith("distrito")) {
       keep(readName(rest.split(",")[0] ?? "", false), "Distrito de ");
     } else if (trigger === "bairros") {

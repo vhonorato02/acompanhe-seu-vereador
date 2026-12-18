@@ -61,7 +61,8 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
   const total = x.records.length;
   const requestsPct = percent(x.groups.find((g) => g.slug === "pedidos")?.n ?? 0, total);
   const topic1 = x.topics[0];
-  const neighborhood1 = x.neighborhoods[0];
+  const neighborhoods = x.neighborhoods.filter((b) => !b.slug.startsWith("distrito-"));
+  const neighborhood1 = neighborhoods[0];
   const laws = sortRecords(x.enacted.filter((y) => y.law.type.startsWith("Leis")).map((y) => y.law));
   const partners = p.pairs.filter((q) => q.a === v.slug || q.b === v.slug).sort((a, b) => b.n - a.n);
   const partner = partners[0];
@@ -202,7 +203,7 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
           <BarChart
             title="Bairros mais citados"
             visible={6}
-            items={x.neighborhoods.slice(0, 12).map((b) => ({ key: b.slug, name: b.name, n: b.n, href: listUrl("/proposicoes", b.filter) }))}
+            items={neighborhoods.slice(0, 12).map((b) => ({ key: b.slug, name: b.name, n: b.n, href: listUrl("/proposicoes", b.filter) }))}
           />
         </article>
       </div>

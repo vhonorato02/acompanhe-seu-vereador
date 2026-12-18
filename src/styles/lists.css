@@ -109,3 +109,27 @@ select {
   gap: 1rem;
   margin-top: 1.5rem;
 }
+
+.district-note {
+  margin-block: 1.5rem 2rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border-inline-start: 4px solid var(--green);
+  background: var(--fill);
+  border-radius: 0 1rem 1rem 0;
+}
+.district-note h2 a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5rem 1.5rem;
+  color: var(--ink);
+}
+.district-note strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--green);
+}
+.district-note p {
+  max-width: 70ch;
+  margin-block: .75rem;
+}

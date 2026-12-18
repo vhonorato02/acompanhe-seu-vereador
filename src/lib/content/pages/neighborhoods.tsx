@@ -17,13 +17,13 @@ type Neighborhood = ReturnType<typeof panorama>["neighborhoods"][number];
 
 export const NEIGHBORHOODS = {
   title: "Bairros",
-  description: `O que os vereadores de ${SITE.city} pediram para cada bairro, com link para cada documento oficial.`,
+  description: `Locais citados nas proposições de ${SITE.city}, com link para cada documento oficial.`,
 } as const;
 
 export function neighborhoodMetadata(b: Neighborhood, start: string): Metadata {
   return {
     title: b.name,
-    description: `O que os vereadores de ${SITE.city} pediram para ${b.name}: ${plural(b.n, "proposição cita", "proposições citam")} o bairro desde ${monthYear(start)}.`,
+    description: `Proposições de ${SITE.city} que mencionam ${b.name}: ${plural(b.n, "proposição cita", "proposições citam")} a localidade desde ${monthYear(start)}.`,
   };
 }
 
@@ -32,17 +32,25 @@ export function NeighborhoodsContent() {
   return (
     <>
       <div className="prose">
-        <h1>O que pediram para o seu bairro</h1>
+        <h1>Bairros e distritos</h1>
         <p className="soft">
-          Bairros e localidades citados no texto das proposições apresentadas desde {monthYear(p.d.scope.start)}. Escolha um bairro para
-          ver os assuntos mais frequentes, quem fez os pedidos e os documentos oficiais.
+          Cada proposição conta uma vez por local citado desde {monthYear(p.d.scope.start)}. Um documento pode mencionar
+          vários locais. A contagem não mede obras nem investimentos.
         </p>
         <p>
           <DerivedLabel>
-            {`A Câmara não organiza os documentos por bairro: o portal procura os nomes no texto da ementa. Só aparecem bairros citados em pelo menos ${MIN_NEIGHBORHOOD} proposições.`}
+            {`A Câmara não organiza os documentos por bairro: o portal procura os nomes no texto da ementa. Só aparecem locais citados em pelo menos ${MIN_NEIGHBORHOOD} proposições.`}
           </DerivedLabel>
         </p>
       </div>
+      {p.neighborhoods.filter((b) => b.slug.startsWith("distrito-")).map((b) => (
+        <aside key={b.slug} className="district-note" aria-label={b.name}>
+          <h2><Link href={"/bairros/" + b.slug}>{b.name}<strong>{plural(b.n, "proposição", "proposições")}</strong></Link></h2>
+          <p>O distrito reúne vários bairros. Uma ementa que cita apenas um bairro não entra no total do distrito. Uma cópia enviada à subprefeitura, por si só, também não entra.</p>
+          <Link href="/metodologia#bairros">Como a contagem funciona</Link>
+        </aside>
+      ))}
+      <h2>Bairros e localidades</h2>
       <NeighborhoodList neighborhoods={p.neighborhoods.map((b) => ({ slug: b.slug, name: b.name, n: b.n }))} min={MIN_NEIGHBORHOOD} />
       <Source d={p.d} />
     </>
@@ -80,7 +88,7 @@ export function NeighborhoodContent({ neighborhood: b }: { neighborhood: Neighbo
           {monthYear(d.scope.start)}
           {topic1 ? `. O assunto mais frequente é ${topic1.name.toLowerCase()} (${percent(topic1.n, b.n)}%)` : ""}.
         </p>
-        <DerivedLabel>Bairro identificado no texto da ementa</DerivedLabel>
+        <DerivedLabel>{slug.startsWith("distrito-") ? "Distrito citado na ementa, sem somar os bairros" : "Bairro identificado no texto da ementa"}</DerivedLabel>
       </div>
 
       <div className="section">
