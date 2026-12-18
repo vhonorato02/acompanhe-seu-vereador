@@ -50,6 +50,8 @@ const INDEP_BILLS = new Set([
   "Projetos-de-Lei-de-Iniciativa-Popular",
   "Propostas-de-Emenda-a-Lei-Organica",
   "Emendas",
+  "Emenda-Impositiva-Individual--Saude-",
+  "Emenda-Impositiva-Individual--Geral-",
   "Vetos",
 ]);
 const INDEP_HONORS = new Set(["Mocoes", "Projetos-de-Decreto-Legislativo"]);
@@ -102,10 +104,11 @@ async function main() {
   }
 
   const indepCitedBills = new Set<string>();
-  const billPattern = /projeto de (lei complementar|lei|decreto legislativo|resolucao|emenda a lei organica)\s*n?\s*[.º°o]*\s*([\d.]+)\s*\/\s*(\d{4})/;
+  const billPattern = /projeto de (lei complementar|lei ordinaria|lei|decreto legislativo|resolucao|emenda a lei organica)\s*n?\s*[.º°o]*\s*([\d.]+)\s*\/\s*(\d{4})/;
   const lawTypeMap: Record<string, string> = {
     "lei complementar": "Projetos-de-Lei-Complementar",
     lei: "Projetos-de-Lei-Ordinaria",
+    "lei ordinaria": "Projetos-de-Lei-Ordinaria",
     "decreto legislativo": "Projetos-de-Decreto-Legislativo",
     resolucao: "Projetos-de-Resolucao",
     "emenda a lei organica": "Propostas-de-Emenda-a-Lei-Organica",

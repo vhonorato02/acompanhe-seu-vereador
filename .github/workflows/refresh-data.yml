@@ -42,7 +42,7 @@ jobs:
             fi
           }
           now=$(date -u +%s)
-          collected=$(curl -sS -m 30 -A "refresh-data (+https://github.com/${GITHUB_REPOSITORY})" "$SITE/dados/manifesto.json" | jq -r '.execucao.coletadoEm // empty' 2>/dev/null || true)
+          collected=$(curl -sSL -m 30 -A "refresh-data (+https://github.com/${GITHUB_REPOSITORY})" "$SITE/dados/manifesto.json" | jq -r '.execucao.coletadoEm // empty' 2>/dev/null || true)
           collected_at=$(epoch "$collected")
           if ! runs=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/refresh-data.yml/runs?per_page=12" --jq ".workflow_runs[] | select(.id != ${GITHUB_RUN_ID}) | .id"); then
             echo "::warning::Could not list previous runs; assuming no recent trigger."

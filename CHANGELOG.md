@@ -22,6 +22,11 @@ dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
 - A metodologia publica a amostragem manual da classificação.
 - O conteúdo ganha altura mínima, e o rodapé deixa de se deslocar durante o carregamento (CLS de 0,100 para 0,000).
 
+### Ajustes após a publicação
+
+- data-watch e refresh-data seguem o redirecionamento do endereço público até a VPS. Sem isso, o alerta abria uma issue falsa (#14).
+- A auditoria de produção reconhece as emendas impositivas como projetos e leis que citam "Projeto de Lei Ordinária". As comparações não mudaram.
+
 ### Verificação e reversão
 
 - Verifique com npm audit, npm run lint, npm run typecheck, npm test, npm run build, npm run test:e2e e npm run audit:production. No ar, confira versão e sha em /api/health e os campos novos em /dados/manifesto.json.

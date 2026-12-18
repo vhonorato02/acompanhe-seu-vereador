@@ -26,7 +26,7 @@ jobs:
       - name: Check the published manifest and the health endpoint
         id: check
         run: |
-          fetch() { curl -sS -m 30 -A "data-watch (+https://github.com/${GITHUB_REPOSITORY})" "$1" || true; }
+          fetch() { curl -sSL -m 30 -A "data-watch (+https://github.com/${GITHUB_REPOSITORY})" "$1" || true; }
           manifest=$(fetch "$SITE/dados/manifesto.json")
           if ! printf '%s' "$manifest" | jq -e '.execucao.coletadoEm' > /dev/null 2>&1; then
             sleep 120
