@@ -86,7 +86,7 @@ export function NeighborhoodContent({ neighborhood: b }: { neighborhood: Neighbo
         <p className="lede">
           Citado em <Link href={listUrl("/proposicoes", { neighborhood: slug })}>{plural(b.n, "proposição", "proposições")}</Link> desde{" "}
           {monthYear(d.scope.start)}
-          {topic1 ? `. O assunto mais frequente é ${topic1.name.toLowerCase()} (${percent(topic1.n, b.n)}%)` : ""}.
+          {topic1 ? `. O assunto mais frequente é ${topic1.name.toLowerCase()} : ${n(topic1.n)} de ${n(b.n)} (${percent(topic1.n, b.n)}%)` : ""}.
         </p>
         <DerivedLabel>
           {slug.startsWith("distrito-")
@@ -143,7 +143,7 @@ export function NeighborhoodContent({ neighborhood: b }: { neighborhood: Neighbo
             {items.length === 1 ? "Ver a proposição" : `Ver as ${n(items.length)}`}
           </Link>
         </div>
-        <Feed items={recent.slice(0, 8)} members={d.members} />
+        <Feed items={recent.slice(0, 8)} members={d.members} mark={b.name} />
       </section>
       <Source d={d} />
     </>

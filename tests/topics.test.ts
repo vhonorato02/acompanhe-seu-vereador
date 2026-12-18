@@ -38,3 +38,21 @@ describe("topics: false positives from the real corpus", () => {
     expect(topicsOf("demora para agendar consultas na UBS")).toContain("saude");
   });
 });
+
+describe("topicsOf", () => {
+  it("does not read a street name as a subject", () => {
+    expect(topicsOf("Lombada na Rua Professora Idalina Cesar")).toEqual(["transito-e-transporte"]);
+  });
+
+  it("does not read a neighborhood name as a subject", () => {
+    expect(topicsOf("Capina no bairro Morumbi Água Preta", ["Morumbi Água Preta"])).toEqual(["limpeza-e-meio-ambiente"]);
+  });
+
+  it("ignores the department that receives a copy when the text has its own subject", () => {
+    expect(topicsOf("Com cópia à Secretaria de Meio Ambiente, informações sobre câmeras")).toEqual(["seguranca"]);
+  });
+
+  it("falls back to the department when nothing else names a subject", () => {
+    expect(topicsOf("À Secretaria de Saúde, informações sobre a fila")).toEqual(["saude"]);
+  });
+});

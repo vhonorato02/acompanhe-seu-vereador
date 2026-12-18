@@ -7,10 +7,11 @@ import { MEMBER_ALIASES } from "@/lib/content/aliases";
 import { displayLabel, recordTitle } from "@/lib/content/types";
 import { UI } from "@/lib/content/ui";
 import { normalizeText } from "@/lib/data/derive";
+import { splitMention } from "@/lib/data/mention";
 import { shortDate } from "@/lib/format";
 import type { EnactedMeasure, LegislativeRecord, CouncilMember } from "@/lib/data/types";
 
-export function Item({ r, bySlug }: { r: LegislativeRecord; bySlug: ReadonlyMap<string, CouncilMember> }) {
+export function Item({ r, bySlug, mark }: { r: LegislativeRecord; bySlug: ReadonlyMap<string, CouncilMember>; mark?: string }) {
   const members = r.memberAuthors.map((s) => bySlug.get(s)).filter((v): v is CouncilMember => v !== undefined);
 
   const known = new Set(members.flatMap((v) => [v.name, ...(MEMBER_ALIASES[v.slug] ?? [])].map(normalizeText)));
@@ -30,7 +31,13 @@ export function Item({ r, bySlug }: { r: LegislativeRecord; bySlug: ReadonlyMap<
         </time>
       </div>
       {r.card?.subject && <p className="item-subject">{r.card.subject}</p>}
-      <p className="item-summary">{r.summary ? displayLabel(r.summary) : <span className="soft">{UI.noSummary}</span>}</p>
+      <p className="item-summary">
+        {r.summary ? (
+          splitMention(summary, mark).map((part, k) => (k % 2 ? <mark key={k}>{part}</mark> : part))
+        ) : (
+          <span className="soft">{UI.noSummary}</span>
+        )}
+      </p>
       <div className="item-footer">
         {members.length > 0 && (
           <span className="avatars">
@@ -79,13 +86,13 @@ export function Item({ r, bySlug }: { r: LegislativeRecord; bySlug: ReadonlyMap<
   );
 }
 
-export function Feed({ items, members }: { items: readonly LegislativeRecord[]; members: readonly CouncilMember[] }) {
+export function Feed({ items, members, mark }: { items: readonly LegislativeRecord[]; members: readonly CouncilMember[]; mark?: string }) {
   const bySlug = new Map(members.map((v) => [v.slug, v]));
   return (
     <ul className="feed">
       {items.map((r) => (
         <li key={`${r.type}-${r.id}`}>
-          <Item r={r} bySlug={bySlug} />
+          <Item r={r} bySlug={bySlug} mark={mark} />
         </li>
       ))}
     </ul>

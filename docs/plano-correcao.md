@@ -34,4 +34,5 @@ Sem gasto, sem segredo exposto, sem dado inventado, sem apagar dado, sem desliga
 ## Andamento
 
 - 18/12: etapas 1, 2 e 3 feitas (dados, bairros, manifesto com versão, hash, contagem por tipo, mascarados e diferenças; conferência banco x manifesto). Etapa 5: desfecho, fonte, assunto curto e compartilhar no cartão feitos. typecheck, lint e 171 testes passando.
-- Próximo: etapa 4 (perfil, natureza das leis, entrada simples), resto da etapa 5 (lacunas, agrupamento, amostra), etapas 6 a 8.
+- 18/12: etapas 4 e 5 concluídas (aadd15b). Etapa 6: backup e restauração conferidos por hash e auditoria de dados pessoais (docs/operations.md). Etapa 7: axe, teclado, zoom e movimento reduzido no e2e; desempenho registrado em docs/operations.md.
+- Etapa 8: versão 1.0.0-rc.6; publicação e conferência no ar registradas no HANDOFF.md.

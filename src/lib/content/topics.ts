@@ -82,9 +82,22 @@ export const TOPICS: Topic[] = [
   },
 ];
 
-export function topicsOf(text: string): string[] {
+const STREET_NAME =
+  /\b(Rua|Avenida|Av\.|Travessa|Alameda|Rodovia|Estrada|Praça)\s+(?:(?:de|do|da|dos|das)\s+)?(?:\p{Lu}[\p{L}'.]*|\d+)(?:\s+(?:(?:de|do|da|dos|das|e)\s+)?\p{Lu}[\p{L}'.]*)*/gu;
+
+const DEPARTMENT_NAME =
+  /\b(Secretaria|Departamento|Subprefeitura)(?:\s+(?:Municipal|Estadual))?\s+(?:de|do|da)\s+\p{Lu}\p{L}*(?:(?:\s+(?:e|de|do|da))?\s+\p{Lu}\p{L}*)*/gu;
+
+const matching = (text: string) => {
   const t = normalizeText(text);
   return TOPICS.filter((topic) => topic.terms.test(t)).map((topic) => topic.slug);
+};
+
+export function topicsOf(text: string, places: readonly string[] = []): string[] {
+  let subject = text.replace(STREET_NAME, "$1");
+  for (const place of places) subject = subject.replaceAll(place, " ");
+  const found = matching(subject.replace(DEPARTMENT_NAME, "$1"));
+  return found.length > 0 ? found : matching(subject);
 }
 
 export function topic(slug: string): Topic | undefined {

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const ROUTES = [
   "/", "/vereadores", "/vereadores/marco-mayor", "/comparar?v=marco-mayor&v=ana-paula-goffi", "/bairros", "/proposicoes",
-  "/proposicoes?q=sabesp", "/normas", "/metodologia", "/como-funciona", "/dados", "/correcoes", "/sobre", "/privacidade", "/termos",
+  "/proposicoes?q=sabesp", "/normas", "/metodologia", "/como-funciona", "/dados", "/correcoes", "/sobre", "/privacidade", "/termos", "/lacunas", "/comecar",
 ];
 
 test.describe("accessibility (axe, WCAG 2.2 A/AA)", () => {
@@ -58,7 +58,7 @@ test.describe("accessibility (axe, WCAG 2.2 A/AA)", () => {
   });
 
   test("200% zoom: no horizontal scrolling", async ({ page }) => {
-    for (const route of ["/", "/vereadores/marco-mayor", "/proposicoes", "/comparar?v=marco-mayor&v=ana-paula-goffi"]) {
+    for (const route of ["/", "/vereadores/marco-mayor", "/proposicoes", "/comparar?v=marco-mayor&v=ana-paula-goffi", "/lacunas", "/comecar", "/bairros/araretama"]) {
       await page.goto(route);
       await page.evaluate(() => {
         document.documentElement.style.fontSize = "200%";
@@ -143,7 +143,7 @@ test.describe("accessibility (axe, WCAG 2.2 A/AA)", () => {
 test.describe("SEO, sharing and headers", () => {
   test("per-route metadata, absolute canonical and share image", async ({ page, request }) => {
     const titles = new Set<string>();
-    for (const route of ["/", "/vereadores", "/vereadores/marco-mayor", "/bairros", "/metodologia", "/dados"]) {
+    for (const route of ["/", "/vereadores", "/vereadores/marco-mayor", "/bairros", "/metodologia", "/dados", "/lacunas", "/comecar"]) {
       await page.goto(route);
       const title = await page.title();
       expect(title).toContain("Acompanhe seu Vereador");
@@ -153,7 +153,7 @@ test.describe("SEO, sharing and headers", () => {
       expect(await page.locator('meta[name="description"]').getAttribute("content")).toBeTruthy();
       expect(await page.locator('meta[property="og:image"]').first().getAttribute("content")).toMatch(/^https:\/\//);
     }
-    expect(titles.size).toBe(6);
+    expect(titles.size).toBe(8);
     expect(await page.locator('meta[name="color-scheme"]').getAttribute("content")).toBe("light dark");
     const og = await request.get("/opengraph-image");
     expect(og.headers()["content-type"]).toContain("image/png");
@@ -232,7 +232,7 @@ test.describe("SEO, sharing and headers", () => {
 });
 
 test.describe("screenshots per viewport", () => {
-  for (const route of ["/", "/vereadores/marco-mayor", "/comparar?v=marco-mayor&v=ana-paula-goffi", "/bairros", "/proposicoes?bairro=araretama", "/metodologia"]) {
+  for (const route of ["/", "/vereadores/marco-mayor", "/comparar?v=marco-mayor&v=ana-paula-goffi", "/bairros", "/proposicoes?bairro=araretama", "/metodologia", "/lacunas", "/comecar"]) {
     test(`screenshot ${route}`, async ({ page }, info) => {
       for (const schema of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme: schema, reducedMotion: "reduce" });

@@ -5,6 +5,28 @@ projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/): a
 versão principal muda quando um nome de campo, arquivo ou URL pública dos
 dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
 
+## 1.0.0-rc.6 (2026-12-18)
+
+### Correções de dados (ccf241a)
+
+- O perfil nomeia cada unidade: projetos que viraram lei e leis que citam projetos deixam de parecer o mesmo número (45 e 48). Há teste automático.
+- A lista de leis mostra cada norma uma vez e trata o substitutivo como relação. Homenagens saem dos assuntos de pedidos e as emendas impositivas ganham grupo próprio.
+- Bairros são conferidos com um gazetteer do OpenStreetMap, e o cartão mostra o trecho que motivou a classificação. Nomes de rua, bairro e secretaria não definem mais o assunto.
+- O manifesto informa versão do coletor, versão das regras, hash, contagem por tipo, ementas omitidas e diferenças para a coleta anterior.
+- O cartão traz desfecho ou ausência nomeada, fonte e compartilhamento com contexto.
+
+### Novidades (aadd15b)
+
+- Página /lacunas com o que os dados coletados não informam, e entrada guiada em /comecar, com uma pergunta por tela.
+- Leis separadas por natureza, pedidos repetidos agrupados, meses fora do padrão anotados e percentuais com denominador.
+- A metodologia publica a amostragem manual da classificação.
+- O conteúdo ganha altura mínima, e o rodapé deixa de se deslocar durante o carregamento (CLS de 0,100 para 0,000).
+
+### Verificação e reversão
+
+- Verifique com npm audit, npm run lint, npm run typecheck, npm test, npm run build, npm run test:e2e e npm run audit:production. No ar, confira versão e sha em /api/health e os campos novos em /dados/manifesto.json.
+- Para reverter, restaure a imagem anterior na VPS e reverta os commits desta versão. A tabela do PostgreSQL permanece intacta.
+
 ## 1.0.0-rc.5 (2026-12-18)
 
 - 12e152d atualiza Next.js, TypeScript, Playwright, tipos e tsx. O lint usa a árvore do Babel para preservar as regras com TypeScript 7. A leitura em produção fica restrita ao caminho conhecido da cópia do PostgreSQL.

@@ -101,3 +101,28 @@ Para forçar uma atualização, use `gh workflow run refresh-data.yml --ref main
 3. Na inicialização, a imagem inclui o conjunto validado. O processo insere a coleta em transação, relê a linha pela data e compara o SHA-256. Uma divergência impede a inicialização. A cópia de leitura em /tmp é recriada a cada início. Páginas pré-renderizadas e downloads pertencem à mesma imagem. A instância ativa continua atendendo sem consultar a Câmara ou o banco a cada visita. Reiniciar a versão nova exige banco disponível.
 4. Confira `SELECT collected_at, digest FROM public.collections ORDER BY collected_at DESC LIMIT 3;` e compare a data da versão ativa com execucao.coletadoEm em /dados/manifesto.json. Confira storage em /api/health e execute `npm run audit:production`. A existência de uma linha não comprova promoção.
 5. Antes de manutenção, guarde `pg_dump -Fc vereador` em arquivo restrito e valide com `pg_restore -l`. Para recuperação, restaure em banco separado e confira os hashes. Para reverter, volte à imagem anterior pelo procedimento acima. Mantenha a tabela e os backups. A imagem anterior à migração lê seu próprio arquivo e dispensa conexão.
+
+### Backup e restauração testados
+
+O timer `platform-backup` da VPS roda diariamente: `pg_dump` de cada banco do PostgreSQL compartilhado, papéis e snapshot restic (7 diários, 4 semanais, 6 mensais). A cópia fora da VPS depende de `RESTIC_REPOSITORY_OFFSITE`.
+
+Teste de 18/12/2026: `pg_dump -Fc vereador`, restauração em um contêiner `postgres:17-alpine` descartável e sem rede, e comparação de data, `digest` e SHA-256 recalculado do conteúdo. As 4 coletas restauradas ficaram idênticas à origem. O arquivo do teste está em `~/backups/vereador/` do usuário de operação, com permissão 600. Repita o teste após mudar o esquema ou a versão do PostgreSQL.
+
+## Auditoria amostral de dados pessoais
+
+Rode `npm run audit:heuristics` e leia cada ocorrência. Em 18/12/2026: nenhum CPF, e-mail ou paciente nomeado; 14 ementas com telefone, e as 5 conferidas citam o mesmo número impresso em placas de "proibido jogar lixo", sem ligação com morador.
+
+## Desempenho em celular fraco
+
+Medição de 18/12/2026, build local com o conjunto real, emulação de Galaxy S9+ com CPU 6 vezes mais lenta, 1,6 Mbit/s e 150 ms de latência, sem service worker. É uma execução única de laboratório; repita antes de comparar.
+
+| Página | LCP | CLS | TBT | Transferido |
+|---|---|---|---|---|
+| / | 2,4 s | 0 | 317 ms | 253 KB |
+| /comecar | 2,6 s | 0 | 351 ms | 312 KB |
+| /lacunas | 1,2 s | 0 | 248 ms | 289 KB |
+| /vereadores/marco-mayor | 1,3 s | 0 | 146 ms | 332 KB |
+| /bairros/araretama | 1,9 s | 0 | 324 ms | 242 KB |
+| /proposicoes | 1,4 s | 0 | 515 ms | 245 KB |
+
+O LCP ficou em até 2,6 s. O TBT passa de 200 ms na maioria das páginas e é o ponto a melhorar.

@@ -20,7 +20,7 @@ export function deriveFields(r: LegislativeRecord): DerivedData {
   const neighborhoods = neighborhoodsOf(r.summary);
   const group = groupOf(r.type);
   const v: DerivedData = {
-    topics: topicsOf(r.summary).filter((t) => group !== "pedidos" || t !== "homenagens"),
+    topics: topicsOf(r.summary, neighborhoods).filter((t) => group !== "pedidos" || t !== "homenagens"),
     neighborhoods,
     neighborhoodSlugs: neighborhoods.map(slugify),
     recipient: group === "pedidos" ? recipientOf(r.summary, r.type) : null,

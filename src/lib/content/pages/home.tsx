@@ -160,7 +160,7 @@ export function HomeContent() {
             <h3 id="h-topics">Assuntos mais pedidos</h3>
             {topic1 && (
               <p className="lede">
-                {topic1.name} aparece em {percent(topic1.n, p.requests.length)}% dos {n(p.requests.length)} pedidos. Um documento pode tratar
+                {topic1.name} aparece em {n(topic1.n)} de {n(p.requests.length)} pedidos ({percent(topic1.n, p.requests.length)}%). Um documento pode tratar
                 de mais de um assunto. <Link href="/metodologia#temas">Como os assuntos são definidos</Link>.
               </p>
             )}
@@ -175,7 +175,7 @@ export function HomeContent() {
             <DerivedLabel>Leitura automática do destinatário</DerivedLabel>
             <h3 id="h-recipients">A quem os pedidos se dirigem</h3>
             <p className="lede">
-              {percent(cityHall, totalRecipients)}% dos pedidos vão para a Prefeitura. Os demais seguem para concessionárias, órgãos estaduais
+              {n(cityHall)} de {n(totalRecipients)} pedidos ({percent(cityHall, totalRecipients)}%) vão para a Prefeitura. Os demais seguem para concessionárias, órgãos estaduais
               e a Mesa Diretora. <Link href="/metodologia#destinos">Como o destinatário é identificado</Link>.
             </p>
             <BarChart
@@ -206,7 +206,7 @@ export function HomeContent() {
                   <div className="funnel-bar" aria-hidden="true">
                     <span style={{ width: `${Math.max(1, enactedShare)}%` }} />
                   </div>
-                  <p className="small soft">citados como origem de uma norma publicada ({enactedShare}%)</p>
+                  <p className="small soft">citados como origem de uma norma publicada ({n(memberFunnel?.enacted ?? 0)} de {n(memberFunnel?.submitted ?? 0)}, {enactedShare}%)</p>
                 </div>
               </div>
             )}
@@ -225,7 +225,7 @@ export function HomeContent() {
           <article className="story" aria-labelledby="h-network">
             <h3 id="h-network">Quem assina junto</h3>
             <p className="lede">
-              {percent(singleAuthor, total)}% das proposições têm um só autor. Entre as demais,{" "}
+              {n(singleAuthor)} de {n(total)} proposições ({percent(singleAuthor, total)}%) têm um só autor. Entre as demais,{" "}
               {allPairs === possible ? "todos os pares possíveis de vereadores" : `${allPairs} dos ${possible} pares possíveis de vereadores`}{" "}
               já assinaram ao menos um documento juntos.
             </p>

@@ -58,6 +58,12 @@ não.
 | `execucao.duracaoMs`      | inteiro   | Duração da execução.                                                     |
 | `execucao.avisos`         | string[]  | Avisos da execução. Ver [collector.md](collector.md#avisos).             |
 | `totais.*`                | inteiro   | Tamanho de `proposicoes.json`, `normas.json` e `vereadores.json`.        |
+| `versoes.coletor`         | string    | Versão do portal que fez a coleta.                                       |
+| `versoes.regras`          | data      | Versão das regras de classificação.                                      |
+| `hash.algoritmo`, `hash.conjunto` | string | SHA-256 do conjunto coletado. Deve coincidir com `digest` em `/api/health` e com a linha gravada no banco. |
+| `porTipo`                 | objeto    | Quantidade de proposições e normas por `tipo`.                           |
+| `mascarados.ementasOmitidas` | inteiro | Ementas omitidas por proteção de dados.                                |
+| `diferencas`              | objeto ou null | Comparação com a publicação anterior: `anterior`, `novos`, `removidos`, `alterados` e `chavesRemovidas` (até 50). `null` sem publicação anterior. |
 
 Um manifesto com `"modo": "amostra"` não descreve a atividade real da Câmara.
 

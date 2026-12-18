@@ -26,9 +26,9 @@ test.describe("citizen journeys", () => {
     await card.click();
     await expect(page.getByRole("heading", { level: 1, name: name })).toBeVisible();
 
-    const total = number(await page.locator(".facts .fact strong a").first().textContent());
-    await page.locator(".facts .fact strong a").first().click();
-    await expect(page).toHaveURL(/\/proposicoes\?autor=/);
+    const total = number(await page.getByRole("link", { name: /^[\d.]+ documentos?$/ }).textContent());
+    await page.getByRole("link", { name: /^[\d.]+ documentos?$/ }).click();
+    await expect(page).toHaveURL(/\/proposicoes\?.*autor=/);
     expect(await listTotal(page)).toBe(total);
 
     if (total <= 300) expect(await listItems(page)).toBe(total);
@@ -77,11 +77,11 @@ test.describe("citizen journeys", () => {
     await page.goto("/proposicoes?conjunto=1");
     const profile = await page.locator(".feed .item-footer a").first().getAttribute("href");
     await page.goto(profile ?? "/");
-    const fact = page.locator(".fact", { hasText: /assinadas? com outro vereador/ });
-    const n = number(await fact.locator("strong a").textContent());
-    await fact.getByRole("link").click();
-    await expect(page).toHaveURL(/conjunto=1/);
-    await expect(page.getByText("Assinadas por mais de um vereador")).toBeVisible();
+    const partner = page.locator(".partners a").first();
+    const n = number(((await partner.locator(".p-num").textContent()) ?? "").split("docs")[0] ?? "");
+    expect(n).toBeGreaterThan(0);
+    await partner.click();
+    await expect(page).toHaveURL(/coautor=/);
     expect(await listTotal(page)).toBe(n);
     const items = page.locator(".feed > li");
     for (let i = 0; i < (await items.count()); i++) expect(await items.nth(i).locator(".item-footer a").count()).toBeGreaterThanOrEqual(2);

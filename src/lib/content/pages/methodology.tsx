@@ -138,7 +138,7 @@ export function MethodologyContent() {
       <p>
         Listas públicas de termos são comparadas com as ementas dos <strong>Pedidos</strong>, sem diferenciar acentos nem maiúsculas. Um
         pedido pode entrar em mais de um assunto (uma luminária de LED na rua conta em <em>Iluminação</em> e em <em>Ruas e asfalto</em>) ou
-        em nenhum. Nesta coleta, <strong>{percent(classified, pa.requests.length)}%</strong> dos {n(pa.requests.length)} pedidos têm ao menos
+        em nenhum. Nesta coleta, <strong>{n(classified)}</strong> de {n(pa.requests.length)} pedidos ({percent(classified, pa.requests.length)}%) têm ao menos
         um assunto.
       </p>
       <div className="accordions">
@@ -194,6 +194,26 @@ export function MethodologyContent() {
           </div>
         </details>
       </div>
+
+      <h3 id="precisao">Quanto essa leitura acerta</h3>
+      <p>
+        Em 18/12/2026 sorteamos 60 pedidos entre 16.415 e conferimos um a um. Quem conferiu foi um assistente de inteligência artificial,
+        não uma pessoa da equipe nem um auditor externo.
+      </p>
+      <ul>
+        <li>
+          <strong>Assuntos:</strong> 47 de 60 sem erro (78%). Em 10 entrou um assunto a mais e em 3 faltou um assunto. Com uma amostra desse
+          tamanho, o acerto real pode ficar entre cerca de 66% e 87%.
+        </li>
+        <li>
+          <strong>Bairros:</strong> os 31 pedidos que receberam bairro estavam certos. Em 3 o texto citava um local sem a palavra
+          “bairro” e ele ficou de fora.
+        </li>
+      </ul>
+      <p>
+        Os erros mais comuns vêm de palavras que aparecem no texto sem ser o pedido, como “placa”, “estrada” no nome de um lugar ou um
+        prédio usado como ponto de referência. Antes de tirar conclusão sobre um assunto, abra a lista e leia as ementas.
+      </p>
 
       <h3 id="destinos">Destinatários dos pedidos</h3>
       <p>

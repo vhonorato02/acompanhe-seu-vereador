@@ -1,7 +1,7 @@
 import { INSTITUTION } from "./content/institution";
 
 export const SITE = {
-  version: "1.0.0-rc.5",
+  version: "1.0.0-rc.6",
   ...INSTITUTION,
   city: INSTITUTION.postal.locality,
   url: "https://acompanhe-seu-vereador.vercel.app",

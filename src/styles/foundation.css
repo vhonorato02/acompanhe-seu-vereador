@@ -409,6 +409,7 @@ button,
   padding: 0 var(--gutter);
 }
 main.page {
+  min-height: 100svh;
   padding-top: 1.25rem;
   padding-bottom: 3rem;
 }
