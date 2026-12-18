@@ -5,6 +5,14 @@ projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/): a
 versão principal muda quando um nome de campo, arquivo ou URL pública dos
 dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
 
+## 1.0.0-rc.5 (2026-12-18)
+
+- 12e152d atualiza Next.js, TypeScript, Playwright, tipos e tsx. O lint usa a árvore do Babel para preservar as regras com TypeScript 7. A leitura em produção fica restrita ao caminho conhecido da cópia do PostgreSQL.
+- 7c0fe36 separa o distrito dos gráficos de bairros na capa e nos perfis. A pesquisa de locais encontra ambos. O extrator reconhece distrito sem a preposição, normaliza pontuação e evita juntar texto posterior ao nome. Uma ementa corrigida renova a classificação.
+- O coletor verifica mais uma página após a primeira inteiramente antiga. A nova chave de cache inicia uma leitura integral e preserva a chave anterior.
+- Verifique com npm ci, npm outdated, npm audit, npm run lint, npm run typecheck, npm test, npm run build e npm run audit:production. Em produção, confira o modo no manifesto e compare os filtros com as contagens em /bairros.
+- Para reverter, restaure a imagem anterior na VPS e reverta 7c0fe36 e 12e152d nessa ordem. O banco permanece intacto.
+
 ## 1.0.0-rc.4 (2026-12-18)
 
 ### Persistência na VPS (0cd6f71)
@@ -85,3 +93,4 @@ Primeira versão candidata.
   requisições em `/api/busca` e registro de erros sem dados pessoais.
 - Integração contínua com lint, tipos, testes unitários, build e testes de
   ponta a ponta com axe.
+
