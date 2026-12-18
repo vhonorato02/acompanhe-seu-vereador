@@ -5,6 +5,14 @@ projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/): a
 versão principal muda quando um nome de campo, arquivo ou URL pública dos
 dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
 
+## 1.0.0-rc.4 (2026-12-18)
+
+### Correção de segurança e atualização
+
+- Atualiza a dependência transitiva semver de 7.8.5 para 7.8.6 no lockfile, corrigindo GHSA-rfgr-cjwv-66j6, que interrompia o audit e impedia o refresh.
+- Verificação: `npm ci`, `npm audit --audit-level=moderate` e o workflow refresh-data; confirme também `execucao.coletadoEm` no manifesto público.
+- Reversão: reverta o commit desta versão. A versão anterior volta a falhar no audit enquanto o advisory estiver ativo.
+
 ## 1.0.0-rc.3 (2026-11-29)
 
 ### Novidades
