@@ -21,6 +21,17 @@ test.describe("accessibility (axe, WCAG 2.2 A/AA)", () => {
     }
   }
 
+  test("glossary links retain a usable touch target when panels open", async ({ page }) => {
+    await page.goto("/como-funciona");
+    for (const d of await page.locator("#tipos ~ .accordions details").all()) await d.evaluate((el) => ((el as HTMLDetailsElement).open = true));
+    const links = page.locator(".accordion-list-link");
+    expect(await links.count()).toBeGreaterThan(0);
+    for (const link of await links.all()) {
+      const box = await link.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
   test("keyboard: the skip link moves to the content and focus is visible", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");

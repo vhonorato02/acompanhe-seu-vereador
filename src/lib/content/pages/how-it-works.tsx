@@ -45,7 +45,7 @@ export function HowItWorksContent({ types }: { types: readonly { contract: strin
             <div className="accordion-body">
               <p>{g.explanation}</p>
               <p>
-                <Link href={listUrl("/proposicoes", { type: g.contract })}>Ver proposições deste tipo</Link>
+                <Link className="accordion-list-link" href={listUrl("/proposicoes", { type: g.contract })}>Ver proposições deste tipo</Link>
               </p>
             </div>
           </details>

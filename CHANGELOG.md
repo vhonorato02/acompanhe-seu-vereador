@@ -9,6 +9,8 @@ dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
 
 ### Correção de segurança e atualização
 
+- Amplia a área de toque dos links do glossário e remove a animação de abertura que interferia na auditoria de acessibilidade.
+
 - Atualiza a dependência transitiva semver de 7.8.5 para 7.8.6 no lockfile, corrigindo GHSA-rfgr-cjwv-66j6, que interrompia o audit e impedia o refresh.
 - Verificação: `npm ci`, `npm audit --audit-level=moderate` e o workflow refresh-data; confirme também `execucao.coletadoEm` no manifesto público.
 - Reversão: reverta o commit desta versão. A versão anterior volta a falhar no audit enquanto o advisory estiver ativo.
