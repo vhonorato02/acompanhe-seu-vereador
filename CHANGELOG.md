@@ -7,6 +7,12 @@ dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
 
 ## 1.0.0-rc.4 (2026-12-18)
 
+### Persistência na VPS (0cd6f71)
+
+- Docker e scripts/start-portal.mjs gravam e releem cada coleta no PostgreSQL. O SHA-256 deve coincidir com o arquivo da publicação. Isso preserva o histórico mesmo após a troca de imagem.
+- A publicação verifica o armazenamento em /api/health. As páginas passam a revalidar em 300 segundos. O modo offline foi preservado.
+- Para verificar e reverter sem perder o histórico, siga [Operação](docs/operations.md#persistência-e-recuperação).
+
 ### Correção de segurança e atualização
 
 - Amplia a área de toque dos links do glossário e remove a animação de abertura que interferia na auditoria de acessibilidade.

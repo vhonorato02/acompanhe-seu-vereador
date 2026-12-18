@@ -42,9 +42,7 @@ de commit são escritos em inglês.
 | npm        | a que acompanha o Node    | Instale somente com `npm ci`.                 |
 | Git        | qualquer versão recente   | `verify:tree` lê `git ls-files`.              |
 
-Não há banco de dados, armazenamento de objetos nem contêiner. Os dados vêm da
-API de dados abertos da Câmara e são gravados em arquivos simples durante o
-build.
+O desenvolvimento local usa arquivos da API da Câmara. Em produção, a VPS guarda cada coleta validada no PostgreSQL. Consulte [operação e recuperação](docs/operations.md).
 
 ## Início rápido
 

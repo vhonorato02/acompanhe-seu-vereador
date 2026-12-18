@@ -12,7 +12,7 @@ Para relatar uma vulnerabilidade, siga a
 ## Modelo de ameaças
 
 O portal é um site somente leitura, renderizado de forma estática. Não tem
-contas, login, formulários que alterem estado, banco de dados nem envio de
+contas, login, formulários que alterem estado nem envio de
 arquivos. Seus ativos são:
 
 - a chave da API da Câmara, usada só durante o build;
@@ -56,8 +56,8 @@ objeto precisa introduzir o controle na mesma mudança.
 | Autenticação multifator | Não há contas. | TOTP (RFC 6238) ou WebAuthn para toda conta administrativa, com códigos de recuperação guardados como hash. Sem SMS. |
 | Sessões | Não há cookies nem sessões. | Token aleatório de 256 bits guardado como hash; cookie `HttpOnly; Secure; SameSite=Lax; Path=/`; expiração por inatividade de 12 horas e absoluta de 7 dias para administradores; rotação no login; revogação no logout e na troca de senha. |
 | CSRF | Nenhuma rota altera estado; todo handler responde só a `GET`. | Cookies `SameSite` e checagem de `Origin` em toda requisição que altere estado. |
-| Injeção de SQL | Não há banco de dados. | Só consultas parametrizadas; identificadores dinâmicos de uma lista fixa permitida. |
-| Migrações | Não há banco de dados. Os formatos dos arquivos publicados são versionados com `SITE.version` e documentados em [data-format.md](data-format.md). | Migrações versionadas no repositório, cada uma com etapa de reversão testada; backup antes de aplicar em produção. |
+| Injeção de SQL | PostgreSQL na rede privada da VPS, com consultas parametrizadas e permissões SELECT e INSERT. | Só consultas parametrizadas; identificadores dinâmicos de uma lista fixa permitida. |
+| Migrações | A migração scripts/001-collections.sql é aditiva. Ver reversão em operations.md. Os formatos dos arquivos publicados são versionados com `SITE.version` e documentados em [data-format.md](data-format.md). | Migrações versionadas no repositório, cada uma com etapa de reversão testada; backup antes de aplicar em produção. |
 | Criptografia em repouso | Nada sensível é armazenado; todo dado publicado é registro público. | AES-256-GCM por campo para dados sensíveis, com a chave fora do armazenamento de dados. |
 | Envio de arquivos | Não existe. | Checagem de tipo pelo conteúdo, limite de tamanho, nomes gerados pelo servidor. |
 

@@ -10,5 +10,5 @@ novo registro cita o que ele substitui.
 | [0002](0002-installable-portal.md) | Portal instalável sem contas |
 | [0003](0003-scheduled-collection.md) | Coleta agendada no build |
 | [0004](0004-offline-fallback.md) | Página offline sem dados em cache (substituído por 0006) |
-| [0005](0005-single-hosting.md) | Hospedagem única sem banco de dados |
+| [0005](0005-single-hosting.md) | Hospedagem única sem banco de dados (histórico, substituído pela operação na VPS) |
 | [0006](0006-offline-reading.md) | Leitura offline das páginas visitadas, com aviso de cópia salva |

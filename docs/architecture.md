@@ -7,8 +7,7 @@ service worker e a organização do front-end. O coletor está descrito em
 
 ## Visão geral
 
-O portal é uma aplicação Next.js somente leitura. Não tem banco de dados, contas
-de usuário nem caminho de escrita. Todo o conteúdo vem de um único arquivo,
+O portal é uma aplicação Next.js somente leitura. Na VPS, o processo de inicialização grava e relê a coleta no PostgreSQL antes de abrir a porta. Não há escrita pelo visitante. Todo o conteúdo vem de um único arquivo,
 `data/generated/dataset.json`, que o coletor grava antes do `next build`. Por
 isso, páginas, downloads e respostas de API de uma mesma publicação sempre
 descrevem a mesma execução da coleta.
