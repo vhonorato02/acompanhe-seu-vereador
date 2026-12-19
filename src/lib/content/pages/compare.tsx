@@ -2,10 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageActions } from "@/components/PageActions";
 import { Source } from "@/lib/content/source";
+import { DistrictLine } from "@/lib/content/district";
 import { DerivedLabel } from "@/components/DerivedLabel";
 import { BarChart, ColumnChart, Proportion } from "@/components/charts/Charts";
 import { percent, percent1 } from "@/lib/data/analysis";
 import { memberOverview, panorama } from "@/lib/data/dashboard";
+import { peaks } from "@/lib/data/peaks";
+import { PEAKS, peakNotes } from "@/lib/content/peaks";
 import { listUrl } from "@/lib/data/query";
 import { monthYear, n } from "@/lib/format";
 import { SITE } from "@/lib/site";
@@ -22,6 +25,7 @@ const word = (x: number, one: string, many: string) => (x === 1 ? one : many);
 export function CompareContent({ selected }: { selected: string[] }) {
   const p = panorama();
   const { d } = p;
+  const batches = peakNotes(peaks(d.proposals));
   const href = (list: string[]) => (list.length ? `/comparar?${list.map((s) => `v=${s}`).join("&")}` : "/comparar");
   const data = selected.flatMap((slug) => {
     const v = d.members.find((m) => m.slug === slug);
@@ -109,7 +113,9 @@ export function CompareContent({ selected }: { selected: string[] }) {
                 title={`Proposições de ${v.name} por mês`}
                 href={(month) => listUrl("/proposicoes", { author: v.slug, pub: month })}
                 maxScale={maxMonth}
+                annotations={batches}
               />
+              {x.monthly.some((m) => batches[m.month]) && <p className="small soft">* {PEAKS.marker}</p>}
               <h3>Tipos</h3>
               <Proportion parts={x.groups.map((g) => ({ slug: g.slug as "pedidos", name: g.name, n: g.n }))} />
               <DerivedLabel className="before-heading">Leitura automática do texto</DerivedLabel>
@@ -123,6 +129,7 @@ export function CompareContent({ selected }: { selected: string[] }) {
                     key: t.slug,
                     name: t.name,
                     n: percent1(t.n, x.requests.length),
+                    note: `${n(t.n)} de ${n(x.requests.length)} pedidos`,
                     href: listUrl("/proposicoes", t.filter),
                   }))}
                 />
@@ -131,6 +138,7 @@ export function CompareContent({ selected }: { selected: string[] }) {
               )}
               <DerivedLabel className="before-heading">Bairros citados no texto</DerivedLabel>
               <h3>Bairros mais citados</h3>
+              <DistrictLine author={v.slug} />
               {x.neighborhoods.length > 0 ? (
                 <BarChart
                   title={`Bairros citados por ${v.name}`}

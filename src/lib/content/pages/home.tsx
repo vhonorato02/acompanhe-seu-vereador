@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SearchBox } from "@/components/SearchBox";
+import { DistrictSummary } from "@/lib/content/district";
 import { Source } from "@/lib/content/source";
 import { BarChart, ColumnChart, Proportion } from "@/components/charts/Charts";
 import { NetworkChart } from "@/components/charts/NetworkChart";
@@ -8,7 +9,7 @@ import { MemberPortrait } from "@/components/MemberPortrait";
 import { percent } from "@/lib/data/analysis";
 import { peaks } from "@/lib/data/peaks";
 import { START } from "@/lib/content/start";
-import { shortDate } from "@/lib/format";
+import { PEAKS, peakLine, peakNotes } from "@/lib/content/peaks";
 import { panorama } from "@/lib/data/dashboard";
 import { listUrl } from "@/lib/data/query";
 import { formatCollectionDate, monthName, monthYear, n } from "@/lib/format";
@@ -18,6 +19,7 @@ export function HomeContent() {
   const p = panorama();
   const { d } = p;
   const total = d.proposals.length;
+  const batches = peaks(d.proposals);
   const requests = p.groups.find((g) => g.slug === "pedidos")?.n ?? 0;
   const bills = p.groups.find((g) => g.slug === "projetos")?.n ?? 0;
   const inTen = total ? Math.round((requests / total) * 10) : 0;
@@ -98,8 +100,9 @@ export function HomeContent() {
             <h2 id="t-neighborhoods">Bairros mais citados</h2>
             <Link href="/bairros">Ver bairros e distritos</Link>
           </div>
-          <p className="lede section-lede">Cada proposição conta uma vez por bairro citado. Entram só os nomes conferidos no OpenStreetMap. Os distritos aparecem em seção própria na lista completa.</p>
+          <p className="lede section-lede">Cada proposição conta uma vez por bairro citado. Entram só os nomes conferidos no OpenStreetMap. O distrito de Moreira César aparece logo abaixo, à parte.</p>
           <DerivedLabel>Leitura automática do texto da ementa</DerivedLabel>
+          <DistrictSummary />
           <BarChart
             title="Bairros mais citados"
             twoColumns
@@ -118,7 +121,7 @@ export function HomeContent() {
         <article className="story" aria-labelledby="h-requests">
           <h3 id="h-requests">{inTen} em cada 10 proposições são pedidos à Prefeitura, a órgãos públicos ou a concessionárias</h3>
           <p className="lede">
-            Indicações e requerimentos pedem serviços ou informações. Projetos propõem regras para a cidade e somam {n(bills)} registros.{" "}
+            São {n(requests)} de {n(total)}. Indicações e requerimentos pedem serviços ou informações. Projetos propõem regras para a cidade e somam {n(bills)} registros.{" "}
             <Link href="/como-funciona#tipos">Entenda cada tipo</Link>.
           </p>
           <Proportion
@@ -138,19 +141,24 @@ export function HomeContent() {
               data={p.monthly}
               stacked
               title="Proposições publicadas por mês"
+              annotations={peakNotes(batches)}
               href={(month) => listUrl("/proposicoes", { pub: month })}
             />
-            <h4>Meses fora do padrão</h4>
-            <ul className="gap-list">
-              {peaks(d.proposals).map((k) => (
-                <li key={k.month}>
-                  <Link href={listUrl("/proposicoes", { pub: k.month })}>
-                    {monthYear(k.month)}: {n(k.total)} documentos, {n(k.onDay)} publicados em {shortDate(k.day)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <p className="small soft">A data é a da publicação no sistema da Câmara. Os dados coletados não explicam o motivo do acúmulo.</p>
+            {batches.length > 0 && (
+              <>
+                <h4>{PEAKS.title} (*)</h4>
+                <ul className="gap-list">
+                  {batches.map((k) => (
+                    <li key={k.month}>
+                      <Link href={listUrl("/proposicoes", { pub: k.month })}>{peakLine(k)}</Link>
+                    </li>
+                  ))}
+                </ul>
+                <p className="small soft">
+                  {PEAKS.rule(batches[0]?.usual ?? 0)} {PEAKS.date}
+                </p>
+              </>
+            )}
           </article>
         )}
 

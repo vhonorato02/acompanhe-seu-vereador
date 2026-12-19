@@ -23,6 +23,15 @@
     gap: 1.25rem;
   }
 }
+.two-columns.uneven {
+  align-items: start;
+}
+.two-columns + .story {
+  margin-top: 1.25rem;
+}
+.two-columns > .story {
+  margin-top: 0;
+}
 .derived-label {
   display: inline-flex;
   align-items: flex-start;

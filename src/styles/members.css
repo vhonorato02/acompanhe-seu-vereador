@@ -48,6 +48,15 @@
   object-fit: cover;
   object-position: 50% 15%;
 }
+.portrait-initials {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
 .portrait-name {
   margin-top: 0.65rem;
   font-weight: 600;

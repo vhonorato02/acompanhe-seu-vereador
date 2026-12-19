@@ -103,18 +103,8 @@
 .panel h3 {
   margin-bottom: 0.5rem;
 }
-.total-large {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.total-large a {
-  font-size: clamp(2.5rem, 2rem + 2.5vw, 3.5rem);
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  text-decoration: none;
-  align-self: flex-start;
+.total-line a {
+  font-weight: 700;
 }
 .months {
   display: grid;

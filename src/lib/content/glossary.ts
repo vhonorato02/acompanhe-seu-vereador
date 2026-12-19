@@ -65,6 +65,18 @@ export const GLOSSARY: GlossaryEntry[] = [
       "Quando o prefeito discorda de um projeto aprovado, ele pode recusá-lo no todo ou em parte. A Câmara então vota se mantém ou derruba o veto.",
   },
   {
+    contract: "Emenda-Impositiva-Individual--Geral-",
+    short: "Indica onde gastar parte do orçamento",
+    explanation:
+      "O vereador propõe, no orçamento, o destino de uma parte do dinheiro público. Os dados coletados trazem o documento da emenda. Não dizem se o valor foi pago.",
+  },
+  {
+    contract: "Emenda-Impositiva-Individual--Saude-",
+    short: "Indica onde gastar parte do orçamento da saúde",
+    explanation:
+      "É a emenda ao orçamento com destino na saúde. Os dados coletados trazem o documento da emenda. Não dizem se o valor foi pago.",
+  },
+  {
     contract: "Propostas-de-Emenda-a-Lei-Organica",
     short: "Muda a Lei Orgânica do município",
     explanation:
@@ -80,6 +92,8 @@ export const TYPE_ORDER = [
   "Projetos-de-Lei-Ordinaria",
   "Projetos-de-Lei-Complementar",
   "Emendas",
+  "Emenda-Impositiva-Individual--Geral-",
+  "Emenda-Impositiva-Individual--Saude-",
   "Requerimentos",
   "Indicacoes",
   "Indicacoes-de-Projetos-de-Lei",

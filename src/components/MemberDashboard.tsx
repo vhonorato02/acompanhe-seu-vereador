@@ -13,12 +13,14 @@ export function MemberDashboard({
   windows,
   labels,
   explanations,
+  batches = {},
 }: {
   slug: string;
   name: string;
   windows: YearRange[];
   labels: Record<string, string>;
   explanations: Record<string, string>;
+  batches?: Record<number, string>;
 }) {
   const years = windows.filter((r) => r.year !== null);
   const [selected, setSelected] = useState<number | null>(years.at(-1)?.year ?? null);
@@ -46,12 +48,9 @@ export function MemberDashboard({
 
       <div className="panel-grid">
         <div className="panel">
-        <div className="total-large">
-          <Link href={listUrl("/proposicoes", f)}>{n(current.total)}</Link>
-          <span className="soft">
-            {MEMBER_DASHBOARD.total(current.total, selected)}
-          </span>
-        </div>
+        <p className="total-line">
+          <Link href={listUrl("/proposicoes", f)}>{n(current.total)}</Link> {MEMBER_DASHBOARD.total(current.total, selected)}
+        </p>
 
         {selected === null && (
           <p className="small soft space-top-sm">{MEMBER_DASHBOARD.pickYear}</p>
@@ -80,6 +79,7 @@ export function MemberDashboard({
               ))}
             </div>
             <p className="small soft space-top-xs">{MEMBER_DASHBOARD.monthHint}</p>
+            {batches[selected] && <p className="small soft">{batches[selected]}</p>}
           </>
         )}
       </div>

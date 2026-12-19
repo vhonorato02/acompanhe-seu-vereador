@@ -13,6 +13,7 @@ const FOOTER_LINKS = [
   { href: "/como-funciona", label: "Como funciona" },
   { href: "/metodologia", label: "Metodologia" },
   { href: "/dados", label: "Dados abertos" },
+  { href: "/lacunas", label: "O que não dá para saber" },
   { href: "/correcoes", label: "Correções" },
   { href: "/sobre", label: "Sobre" },
   { href: "/privacidade", label: "Privacidade" },

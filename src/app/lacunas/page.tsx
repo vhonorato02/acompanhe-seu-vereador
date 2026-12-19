@@ -5,5 +5,6 @@ import { panorama } from "@/lib/data/dashboard";
 export const metadata: Metadata = { ...GAPS, alternates: { canonical: "/lacunas" } };
 
 export default function Gaps() {
-  return <GapsContent requests={panorama().requests} />;
+  const { d } = panorama();
+  return <GapsContent records={d.proposals} members={d.members} />;
 }

@@ -2,6 +2,7 @@ import { GAZETTEER_SOURCE } from "@/lib/content/gazetteer";
 import Link from "next/link";
 import { Toc } from "@/components/Toc";
 import { RECIPIENTS } from "@/lib/content/categories";
+import { ClassificationQuality } from "@/lib/content/quality";
 import { EXCLUDED_NEIGHBORHOODS, NEIGHBORHOOD_VARIANTS } from "@/lib/content/neighborhoods";
 import { TOPICS } from "@/lib/content/topics";
 import { MIN_MEMBER_NEIGHBORHOOD, MIN_NEIGHBORHOOD, percent } from "@/lib/data/analysis";
@@ -196,23 +197,10 @@ export function MethodologyContent() {
       </div>
 
       <h3 id="precisao">Quanto essa leitura acerta</h3>
+      <ClassificationQuality />
       <p>
-        Em 18/12/2026 sorteamos 60 pedidos entre 16.415 e conferimos um a um. Quem conferiu foi um assistente de inteligência artificial,
-        não uma pessoa da equipe nem um auditor externo.
-      </p>
-      <ul>
-        <li>
-          <strong>Assuntos:</strong> 47 de 60 sem erro (78%). Em 10 entrou um assunto a mais e em 3 faltou um assunto. Com uma amostra desse
-          tamanho, o acerto real pode ficar entre cerca de 66% e 87%.
-        </li>
-        <li>
-          <strong>Bairros:</strong> os 31 pedidos que receberam bairro estavam certos. Em 3 o texto citava um local sem a palavra
-          “bairro” e ele ficou de fora.
-        </li>
-      </ul>
-      <p>
-        Os erros mais comuns vêm de palavras que aparecem no texto sem ser o pedido, como “placa”, “estrada” no nome de um lugar ou um
-        prédio usado como ponto de referência. Antes de tirar conclusão sobre um assunto, abra a lista e leia as ementas.
+        <strong>Bairros:</strong> em uma conferência separada, de 18/12/2026, com 60 pedidos sorteados e lidos por inteligência artificial, os 31
+        que receberam bairro estavam certos e em 3 o texto citava um local sem a palavra “bairro”, que ficou de fora.
       </p>
 
       <h3 id="destinos">Destinatários dos pedidos</h3>

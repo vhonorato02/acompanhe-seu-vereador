@@ -133,3 +133,60 @@ select {
   max-width: 70ch;
   margin-block: .75rem;
 }
+.district-note {
+  overflow-wrap: anywhere;
+}
+.district-note h3 {
+  margin: 0.25rem 0 0;
+}
+.district-note .district-tag {
+  margin: 0;
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+.district-count {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.district-proof {
+  margin: 0.75rem 0;
+}
+.district-proof blockquote {
+  margin: 0 0 0.25rem;
+  max-width: 70ch;
+}
+.district-proof figcaption {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.district-proof figcaption a {
+  text-decoration: underline;
+}
+.district-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+.district-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.quality-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-small);
+}
+.quality-table caption {
+  text-align: start;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.quality-table th,
+.quality-table td {
+  padding: 0.5rem 0.625rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}

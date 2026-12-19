@@ -55,10 +55,7 @@
   }
   dialog.sheet,
   dialog.sheet::backdrop {
-    transition-property: opacity, background-color, display, overlay !important;
-    transition-duration: 0.1s !important;
-    transition-timing-function: ease-out !important;
-    transition-behavior: allow-discrete !important;
+    transition: none !important;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

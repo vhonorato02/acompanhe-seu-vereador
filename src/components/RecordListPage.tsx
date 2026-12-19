@@ -35,7 +35,12 @@ export function RecordListPage({
   searchParams: Record<string, string | string[] | undefined>;
   intro: React.ReactNode;
 }) {
-  const types = d.types.filter((t) => t.group === group);
+  const size = (contract: string) => records.filter((r) => r.type === contract).length;
+  const types = d.types
+    .filter((t) => t.group === group)
+    .map((t) => ({ t, total: size(t.contract) }))
+    .sort((a, b) => b.total - a.total)
+    .map(({ t }) => t);
   const f = readFilters(searchParams, new Set(types.map((t) => t.contract)), new Set(d.members.map((v) => v.slug)));
   const { page, ...filter } = f;
   const ctx = context(d);

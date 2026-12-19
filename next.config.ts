@@ -26,15 +26,25 @@ const securityHeaders = [
   ...(process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: csp }] : []),
 ];
 
+const STATIC_PAGES = [
+  "/",
+  "/bairros/:path*",
+  "/vereadores/:path*",
+  "/:page(como-funciona|correcoes|dados|lacunas|metodologia|offline|privacidade|sobre|termos)",
+];
+
 const config: NextConfig = {
   ...(process.env.STANDALONE_BUILD === "1" ? { output: "standalone" as const } : {}),
   poweredByHeader: false,
-  expireTime: 360,
   agentRules: false,
   outputFileTracingIncludes: { "/**": ["./data/generated/**"] },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      ...STATIC_PAGES.map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "s-maxage=300, stale-while-revalidate=60" }],
+      })),
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" }] },
     ];

@@ -1,0 +1,681 @@
+{
+ "rulesVersion": "2026-12-19",
+ "seed": "validacao-2026-12-19",
+ "reviewedOn": "2026-12-19",
+ "sample": 365,
+ "random": 200,
+ "exact": {
+  "hits": 162,
+  "total": 200,
+  "value": 0.81,
+  "low": 0.75,
+  "high": 0.858
+ },
+ "previousExact": {
+  "hits": 137,
+  "total": 200,
+  "value": 0.685,
+  "low": 0.618,
+  "high": 0.745
+ },
+ "byType": [
+  {
+   "name": "Indicacoes",
+   "hits": 102,
+   "total": 126,
+   "value": 0.81,
+   "low": 0.732,
+   "high": 0.869
+  },
+  {
+   "name": "Indicacoes-de-Projetos-de-Lei",
+   "hits": 1,
+   "total": 1,
+   "value": 1,
+   "low": 0.207,
+   "high": 1
+  },
+  {
+   "name": "Requerimentos",
+   "hits": 59,
+   "total": 73,
+   "value": 0.808,
+   "low": 0.703,
+   "high": 0.882
+  }
+ ],
+ "byPeriod": [
+  {
+   "name": "2025-1",
+   "hits": 42,
+   "total": 52,
+   "value": 0.808,
+   "low": 0.681,
+   "high": 0.892
+  },
+  {
+   "name": "2025-2",
+   "hits": 29,
+   "total": 41,
+   "value": 0.707,
+   "low": 0.555,
+   "high": 0.824
+  },
+  {
+   "name": "2026-1",
+   "hits": 46,
+   "total": 55,
+   "value": 0.836,
+   "low": 0.717,
+   "high": 0.911
+  },
+  {
+   "name": "2026-2",
+   "hits": 45,
+   "total": 52,
+   "value": 0.865,
+   "low": 0.747,
+   "high": 0.933
+  }
+ ],
+ "byMember": [
+  {
+   "name": "ana-paula-goffi",
+   "hits": 21,
+   "total": 24,
+   "value": 0.875,
+   "low": 0.69,
+   "high": 0.957
+  },
+  {
+   "name": "carlos-moura-magrao",
+   "hits": 11,
+   "total": 12,
+   "value": 0.917,
+   "low": 0.646,
+   "high": 0.985
+  },
+  {
+   "name": "felipinho-cesar",
+   "hits": 17,
+   "total": 19,
+   "value": 0.895,
+   "low": 0.686,
+   "high": 0.971
+  },
+  {
+   "name": "gari-abencoado",
+   "hits": 12,
+   "total": 15,
+   "value": 0.8,
+   "low": 0.548,
+   "high": 0.93
+  },
+  {
+   "name": "gilson-nagrin",
+   "hits": 2,
+   "total": 4,
+   "value": 0.5,
+   "low": 0.15,
+   "high": 0.85
+  },
+  {
+   "name": "marco-mayor",
+   "hits": 13,
+   "total": 14,
+   "value": 0.929,
+   "low": 0.685,
+   "high": 0.987
+  },
+  {
+   "name": "norberto-moraes",
+   "hits": 18,
+   "total": 23,
+   "value": 0.783,
+   "low": 0.581,
+   "high": 0.903
+  },
+  {
+   "name": "professor-everton",
+   "hits": 8,
+   "total": 10,
+   "value": 0.8,
+   "low": 0.49,
+   "high": 0.943
+  },
+  {
+   "name": "professor-felipe-guimaraes",
+   "hits": 20,
+   "total": 32,
+   "value": 0.625,
+   "low": 0.453,
+   "high": 0.771
+  },
+  {
+   "name": "renato-cebola",
+   "hits": 29,
+   "total": 35,
+   "value": 0.829,
+   "low": 0.673,
+   "high": 0.919
+  },
+  {
+   "name": "rogerio-ramos",
+   "hits": 11,
+   "total": 12,
+   "value": 0.917,
+   "low": 0.646,
+   "high": 0.985
+  }
+ ],
+ "categories": [
+  {
+   "slug": "ruas-e-asfalto",
+   "name": "Ruas e asfalto",
+   "precision": {
+    "hits": 46,
+    "total": 53,
+    "value": 0.868,
+    "low": 0.752,
+    "high": 0.935
+   },
+   "recall": {
+    "hits": 33,
+    "total": 34,
+    "value": 0.971,
+    "low": 0.851,
+    "high": 0.995
+   },
+   "randomPrecision": {
+    "hits": 33,
+    "total": 38,
+    "value": 0.868,
+    "low": 0.727,
+    "high": 0.942
+   },
+   "previousPrecision": {
+    "hits": 33,
+    "total": 49,
+    "value": 0.673,
+    "low": 0.534,
+    "high": 0.788
+   },
+   "previousRecall": {
+    "hits": 33,
+    "total": 34,
+    "value": 0.971,
+    "low": 0.851,
+    "high": 0.995
+   },
+   "falsePositive": {
+    "key": "Indicacoes:145987",
+    "text": "com cópia à Subprefeitura de Moreira César e aos departamentos competentes solicito com Urgência, a implantação de uma placa de sinalização \"Proibido Parar e Estacionar ônibus e caminhão\" em toda a extensão da rua, e permitir o estacionamento dos automóveis apenas em um lado da via da rua Paulo de Carvalho e Takao Domoto com a Paulo carvalho, no Jardim Carlota. Moradores e comerciantes relatam a dificuldade de transitar na rua por ter muitos carros estacionados, inclusive as oficinas de automóveis tem deixado os carros pernoitarem na calçada gerando um transtorno ainda maior aos pedestres os colocando em risco, onde tem que disputar espaço com carro, motos e ciclistas"
+   },
+   "falseNegative": {
+    "key": "Requerimentos:153500",
+    "text": "Solicitando informações acerca da existência de prazo e cronograma para manutenção e recuperação das vias dos Acessos 3, 5 e 6, no bairro Lago Azul."
+   }
+  },
+  {
+   "slug": "iluminacao",
+   "name": "Iluminação",
+   "precision": {
+    "hits": 22,
+    "total": 23,
+    "value": 0.957,
+    "low": 0.79,
+    "high": 0.992
+   },
+   "recall": {
+    "hits": 8,
+    "total": 10,
+    "value": 0.8,
+    "low": 0.49,
+    "high": 0.943
+   },
+   "randomPrecision": {
+    "hits": 8,
+    "total": 8,
+    "value": 1,
+    "low": 0.676,
+    "high": 1
+   },
+   "previousPrecision": {
+    "hits": 9,
+    "total": 11,
+    "value": 0.818,
+    "low": 0.523,
+    "high": 0.949
+   },
+   "previousRecall": {
+    "hits": 9,
+    "total": 10,
+    "value": 0.9,
+    "low": 0.596,
+    "high": 0.982
+   },
+   "falsePositive": {
+    "key": "Indicacoes:142201",
+    "text": "Indico ao Excelentíssimo Senhor Prefeito Municipal, Ricardo Alberto Pereira Piorino, com cópia à Secretaria competente, a instalação de decoração iluminada natalina na Praça Dom Pedro II, localizada no bairro Santana."
+   },
+   "falseNegative": {
+    "key": "Requerimentos:152716",
+    "text": "À EDP São Paulo, venho, por meio deste, solicitar a realização de estudos técnicos, vistoria e a adoção das providências cabíveis para a manutenção do poste nº 09687, localizado na Rodovia Professor Manoel César Ribeiro, próximo ao Posto BR, no bairro Cidade Nova, o qual se encontra inclinado e apresenta risco de queda."
+   }
+  },
+  {
+   "slug": "limpeza-e-meio-ambiente",
+   "name": "Limpeza e meio ambiente",
+   "precision": {
+    "hits": 66,
+    "total": 70,
+    "value": 0.943,
+    "low": 0.862,
+    "high": 0.978
+   },
+   "recall": {
+    "hits": 52,
+    "total": 52,
+    "value": 1,
+    "low": 0.931,
+    "high": 1
+   },
+   "randomPrecision": {
+    "hits": 52,
+    "total": 55,
+    "value": 0.945,
+    "low": 0.851,
+    "high": 0.981
+   },
+   "previousPrecision": {
+    "hits": 51,
+    "total": 55,
+    "value": 0.927,
+    "low": 0.827,
+    "high": 0.971
+   },
+   "previousRecall": {
+    "hits": 51,
+    "total": 52,
+    "value": 0.981,
+    "low": 0.899,
+    "high": 0.997
+   },
+   "falsePositive": {
+    "key": "Indicacoes:147876",
+    "text": "Indico ao Excelentíssimo Senhor Prefeito, Ricardo Alberto Pereira Piorino, com cópia à Secretaria competente, a limpeza das bocas de lobo do Bairro Água Preta."
+   },
+   "falseNegative": null
+  },
+  {
+   "slug": "agua-esgoto-drenagem",
+   "name": "Água, esgoto e drenagem",
+   "precision": {
+    "hits": 23,
+    "total": 25,
+    "value": 0.92,
+    "low": 0.75,
+    "high": 0.978
+   },
+   "recall": {
+    "hits": 10,
+    "total": 13,
+    "value": 0.769,
+    "low": 0.497,
+    "high": 0.918
+   },
+   "randomPrecision": {
+    "hits": 10,
+    "total": 10,
+    "value": 1,
+    "low": 0.722,
+    "high": 1
+   },
+   "previousPrecision": {
+    "hits": 11,
+    "total": 12,
+    "value": 0.917,
+    "low": 0.646,
+    "high": 0.985
+   },
+   "previousRecall": {
+    "hits": 11,
+    "total": 13,
+    "value": 0.846,
+    "low": 0.578,
+    "high": 0.957
+   },
+   "falsePositive": {
+    "key": "Indicacoes:131500",
+    "text": "Ao executivo municipal, com cópia aos departamentos competentes, solicito analise e Manutenção da caixa D'água da escola Franco Montoro no Crispim que encontra-se descoberta."
+   },
+   "falseNegative": {
+    "key": "Indicacoes:132828",
+    "text": "Indicação ao Excelentíssimo Senhor Prefeito, Ricardo Alberto Pereira Piorino, com cópia ao departamento competente, para que seja realizada a pintura e a devida identificação da valeta de escoamento localizada próximo ao nº 191, na Avenida Athayde Marques, no Parque São Domingos."
+   }
+  },
+  {
+   "slug": "transito-e-transporte",
+   "name": "Trânsito e transporte",
+   "precision": {
+    "hits": 40,
+    "total": 45,
+    "value": 0.889,
+    "low": 0.765,
+    "high": 0.952
+   },
+   "recall": {
+    "hits": 27,
+    "total": 29,
+    "value": 0.931,
+    "low": 0.78,
+    "high": 0.981
+   },
+   "randomPrecision": {
+    "hits": 27,
+    "total": 30,
+    "value": 0.9,
+    "low": 0.744,
+    "high": 0.965
+   },
+   "previousPrecision": {
+    "hits": 26,
+    "total": 32,
+    "value": 0.813,
+    "low": 0.647,
+    "high": 0.911
+   },
+   "previousRecall": {
+    "hits": 26,
+    "total": 29,
+    "value": 0.897,
+    "low": 0.736,
+    "high": 0.964
+   },
+   "falsePositive": {
+    "key": "Indicacoes:141646",
+    "text": "com cópia à Secretaria de Mobilidade e Trânsito, bem como, à Secretaria de Obras e Planejamento, solicito providências, para que seja realizada a instalação de placas com nome das ruas do bairro Residencial Veredas."
+   },
+   "falseNegative": {
+    "key": "Indicacoes:138560",
+    "text": "com cópia aos Departamentos Competentes, solicito estudos, informações e providências para que seja feita a pintura amarela da calçada rebaixada do prédio, localizado à Rua Severino da Silva Lopes, nº 235, Jardim Mariana, pois a mesma foi pintada de branco e os moradores estão tendo problemas com carros estacionados em frente às suas garagens."
+   }
+  },
+  {
+   "slug": "saude",
+   "name": "Saúde",
+   "precision": {
+    "hits": 27,
+    "total": 32,
+    "value": 0.844,
+    "low": 0.682,
+    "high": 0.931
+   },
+   "recall": {
+    "hits": 15,
+    "total": 18,
+    "value": 0.833,
+    "low": 0.608,
+    "high": 0.942
+   },
+   "randomPrecision": {
+    "hits": 15,
+    "total": 17,
+    "value": 0.882,
+    "low": 0.657,
+    "high": 0.967
+   },
+   "previousPrecision": {
+    "hits": 14,
+    "total": 19,
+    "value": 0.737,
+    "low": 0.512,
+    "high": 0.882
+   },
+   "previousRecall": {
+    "hits": 14,
+    "total": 18,
+    "value": 0.778,
+    "low": 0.548,
+    "high": 0.91
+   },
+   "falsePositive": {
+    "key": "Indicacoes:147064",
+    "text": "com cópia aos Departamentos competentes, indicando a necessidade de fiscalização e adoção de providências em imóvel localizado na Rua Araçatuba no bairro Maricá, onde há acúmulo de materiais recicláveis de forma inadequada, caracterizando possível risco à saúde pública.\n\nMunícipes relatam que o local vem sendo utilizado para armazenamento de grande quantidade de materiais recicláveis, popularmente caracterizado como um “lixão”, o que tem gerado preocupação na vizinhança"
+   },
+   "falseNegative": {
+    "key": "Requerimentos:130477",
+    "text": "Reiterando o requerimento nº 2914/2021, ao Executivo Municipal, com cópia ao Departamento Competente, solicitando informações sobre as tratativas para Construção de um CER (Centro Especializado de Reabilitação) no distrito de Moreira César."
+   }
+  },
+  {
+   "slug": "educacao",
+   "name": "Educação",
+   "precision": {
+    "hits": 18,
+    "total": 26,
+    "value": 0.692,
+    "low": 0.5,
+    "high": 0.835
+   },
+   "recall": {
+    "hits": 6,
+    "total": 7,
+    "value": 0.857,
+    "low": 0.487,
+    "high": 0.974
+   },
+   "randomPrecision": {
+    "hits": 6,
+    "total": 11,
+    "value": 0.545,
+    "low": 0.28,
+    "high": 0.787
+   },
+   "previousPrecision": {
+    "hits": 6,
+    "total": 16,
+    "value": 0.375,
+    "low": 0.185,
+    "high": 0.614
+   },
+   "previousRecall": {
+    "hits": 6,
+    "total": 7,
+    "value": 0.857,
+    "low": 0.487,
+    "high": 0.974
+   },
+   "falsePositive": {
+    "key": "Indicacoes:148555",
+    "text": "Com cópia às Secretarias Municipais competentes, solicito providências para a realização do serviço de roçada e limpeza na praça ao lado da Escola Estadual Professora Eloyna Salgado Ribeiro, no Bairro do Morumbi."
+   },
+   "falseNegative": {
+    "key": "Requerimentos:147407",
+    "text": "ao Executivo Municipal, com cópia à Secretaria de Educação, solicitando informações acerca da aquisição de medalhas personalizadas destinadas à premiação relacionada ao Selo Ouro de Alfabetização, no valor aproximado de R$ 46.560,00."
+   }
+  },
+  {
+   "slug": "esporte-lazer-cultura",
+   "name": "Esporte, lazer e cultura",
+   "precision": {
+    "hits": 23,
+    "total": 38,
+    "value": 0.605,
+    "low": 0.447,
+    "high": 0.744
+   },
+   "recall": {
+    "hits": 13,
+    "total": 14,
+    "value": 0.929,
+    "low": 0.685,
+    "high": 0.987
+   },
+   "randomPrecision": {
+    "hits": 13,
+    "total": 23,
+    "value": 0.565,
+    "low": 0.368,
+    "high": 0.744
+   },
+   "previousPrecision": {
+    "hits": 12,
+    "total": 21,
+    "value": 0.571,
+    "low": 0.365,
+    "high": 0.755
+   },
+   "previousRecall": {
+    "hits": 12,
+    "total": 14,
+    "value": 0.857,
+    "low": 0.601,
+    "high": 0.96
+   },
+   "falsePositive": {
+    "key": "Indicacoes:153508",
+    "text": "ndico, nos termos regimentais, ao Excelentíssimo Senhor Prefeito Ricardo Piorino, por intermédio da Secretaria Municipal de Meio Ambiente, que sejam realizados estudos e adotadas as providências necessárias para a instalação de uma grade ou outro dispositivo de proteção no muro localizado nos fundos do banheiro feminino do Parque da Cidade."
+   },
+   "falseNegative": {
+    "key": "Requerimentos:141097",
+    "text": "Ao Executivo Municipal, com cópia ao departamento competente, solicitando esclarecimentos sobre a execução da emenda parlamentar de 2024 n° 066/2024, referente à implantação da Academia da Melhor Idade no bairro Jardim Regina."
+   }
+  },
+  {
+   "slug": "assistencia-social",
+   "name": "Assistência social",
+   "precision": {
+    "hits": 12,
+    "total": 16,
+    "value": 0.75,
+    "low": 0.505,
+    "high": 0.898
+   },
+   "recall": {
+    "hits": 1,
+    "total": 4,
+    "value": 0.25,
+    "low": 0.046,
+    "high": 0.699
+   },
+   "randomPrecision": {
+    "hits": 1,
+    "total": 1,
+    "value": 1,
+    "low": 0.207,
+    "high": 1
+   },
+   "previousPrecision": {
+    "hits": 3,
+    "total": 5,
+    "value": 0.6,
+    "low": 0.231,
+    "high": 0.882
+   },
+   "previousRecall": {
+    "hits": 3,
+    "total": 4,
+    "value": 0.75,
+    "low": 0.301,
+    "high": 0.954
+   },
+   "falsePositive": {
+    "key": "Requerimentos:145750",
+    "text": "Ao Excelentíssimo Senhor Prefeito Municipal, com cópia à Secretaria de Educação, solicitando providências urgentes em relação à Escola Yonne Aparecida Arantes Moreira, diante da ausência de intérprete de Libras para atendimento a aluno com deficiência auditiva."
+   },
+   "falseNegative": {
+    "key": "Requerimentos:143188",
+    "text": "À Secretaria de Estado da Saúde de São Paulo, solicitando informações e providências quanto à possibilidade de inclusão do Município de Pindamonhangaba no cronograma de atendimento da Carreta DIA – Diagnóstico Itinerante do Autismo."
+   }
+  },
+  {
+   "slug": "seguranca",
+   "name": "Segurança",
+   "precision": {
+    "hits": 22,
+    "total": 25,
+    "value": 0.88,
+    "low": 0.7,
+    "high": 0.958
+   },
+   "recall": {
+    "hits": 10,
+    "total": 10,
+    "value": 1,
+    "low": 0.722,
+    "high": 1
+   },
+   "randomPrecision": {
+    "hits": 10,
+    "total": 10,
+    "value": 1,
+    "low": 0.722,
+    "high": 1
+   },
+   "previousPrecision": {
+    "hits": 10,
+    "total": 18,
+    "value": 0.556,
+    "low": 0.337,
+    "high": 0.754
+   },
+   "previousRecall": {
+    "hits": 10,
+    "total": 10,
+    "value": 1,
+    "low": 0.722,
+    "high": 1
+   },
+   "falsePositive": {
+    "key": "Requerimentos:144245",
+    "text": "Ao Executivo Municipal, com cópia ao Departamento Competentes, Requeiro, na forma regimental, que sejam prestadas informações acerca da possibilidade legal, orçamentária e administrativa de convocação de candidatos aprovados além das vagas previstas no edital do concurso público da Guarda Civil Municipal (GCM), realizado em 2023, considerando o atual cenário da segurança pública no município."
+   },
+   "falseNegative": null
+  },
+  {
+   "slug": "animais",
+   "name": "Animais",
+   "precision": {
+    "hits": 14,
+    "total": 16,
+    "value": 0.875,
+    "low": 0.64,
+    "high": 0.965
+   },
+   "recall": {
+    "hits": 1,
+    "total": 1,
+    "value": 1,
+    "low": 0.207,
+    "high": 1
+   },
+   "randomPrecision": {
+    "hits": 1,
+    "total": 1,
+    "value": 1,
+    "low": 0.207,
+    "high": 1
+   },
+   "previousPrecision": {
+    "hits": 1,
+    "total": 1,
+    "value": 1,
+    "low": 0.207,
+    "high": 1
+   },
+   "previousRecall": {
+    "hits": 1,
+    "total": 1,
+    "value": 1,
+    "low": 0.207,
+    "high": 1
+   },
+   "falsePositive": {
+    "key": "Requerimentos:136126",
+    "text": "Ao Deputado Estadual Jorge Wilson Xerife do Consumidor, solicitando a viabilidade de destinação de recursos financeiros, no montante de R$ 700.000,00 (setecentos mil reais), para viabilizar a aquisição de uma Unidade Móvel de Atendimento Veterinário para o município de Pindamonhangaba/SP."
+   },
+   "falseNegative": null
+  }
+ ]
+}

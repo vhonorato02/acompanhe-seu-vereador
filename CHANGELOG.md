@@ -5,6 +5,38 @@ projeto segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/): a
 versão principal muda quando um nome de campo, arquivo ou URL pública dos
 dados abertos muda (ver [docs/data-format.md](docs/data-format.md)).
 
+## 1.0.0-rc.7 (2026-12-19)
+
+### Correções de dados
+
+- Regras de assunto 2026-12-19: nome de lugar, secretaria ou ponto de referência deixa de definir o assunto do pedido. Na validação, os pedidos sem nenhum erro de assunto passaram de 137 para 162 em 200 (68,5% para 81%).
+- A cobertura caiu de 14.724 para 14.341 dos 16.518 pedidos. A revocação piorou em iluminação, água e assistência social. Os números por assunto estão em [docs/classificacao.md](docs/classificacao.md).
+- Natureza das leis refeita, com homenagem, tributo, patrimônio e utilidade pública à parte. As leis sem natureza identificada caíram de 153 para 11.
+- O cartão diz a ausência certa para cada tipo: pedido, sugestão de projeto, moção, emenda e emenda impositiva.
+- Meses fora do padrão agora são os que têm um dia com mais de 1,5 vez o dia mais cheio de um mês comum. A observação acompanha o gráfico e a tabela.
+- Pedidos repetidos contam todos os bairros e assuntos da ementa, e não só o primeiro.
+
+### Novidades
+
+- Moreira César aparece na capa e no perfil, com rótulo de distrito, contagem, denominador, trecho de um documento e caminho para a lista. Continua fora da comparação de bairros, com o motivo à vista.
+- A metodologia publica precisão, revocação e erro por assunto, com denominador, e separa cobertura de precisão. Traz exemplos de acerto indevido e de falta.
+- Conjunto dourado com 885 pedidos rotulados e teste que impede a regra de piorar.
+- /lacunas mostra, por vereador, quantos documentos estão sem desfecho, com link para a lista. Inclui tempo de mandato e papel na coautoria.
+- O manifesto ganha `hash.conteudo`, que só muda quando um documento muda, e `licenca`.
+
+### Ajustes
+
+- O perfil demorava até 5 segundos para abrir. O servidor refazia os 11 perfis ao mesmo tempo, porque a capa os carrega antes do clique. As páginas agora são geradas uma vez por publicação. O prazo do cache público não mudou: 300 segundos.
+- O total bruto do perfil virou uma linha de texto que avisa que a soma não mede o mandato. Percentuais de assunto mostram o denominador.
+- O cartão mostra a data de publicação com rótulo e a data da coleta. O texto compartilhado leva data, desfecho e fonte.
+- Emendas impositivas e tipos raros ganham nome legível. Siglas e nomes próprios ficam corretos nas ementas em maiúsculas.
+- Movimento reduzido desliga a transição da gaveta de filtros. O link da prova do distrito ganha sublinhado.
+
+### Verificação e reversão
+
+- Verifique com npm audit, npm run lint, npm run typecheck, npm test, npm run build, npm run test:e2e e npm run audit:production. No ar, confira versão e sha em /api/health e `versoes.regras` 2026-12-19 no manifesto.
+- Para reverter, restaure a imagem anterior na VPS e reverta o commit desta versão. A tabela do PostgreSQL permanece intacta.
+
 ## 1.0.0-rc.6 (2026-12-18)
 
 ### Correções de dados (ccf241a)

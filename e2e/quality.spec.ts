@@ -68,6 +68,43 @@ test.describe("accessibility (axe, WCAG 2.2 A/AA)", () => {
     }
   });
 
+  test("400% zoom (320 px wide): content reflows without horizontal scrolling @cross", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    for (const route of ["/", "/vereadores/marco-mayor", "/proposicoes", "/lacunas", "/metodologia", "/bairros", "/normas", "/comecar"]) {
+      await page.goto(route);
+      const remainder = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(remainder, route).toBeLessThanOrEqual(1);
+      const cut = await page.locator(".item-date").evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().right > window.innerWidth).length);
+      expect(cut, `${route}: dates cut at the edge`).toBe(0);
+    }
+  });
+
+  test("reduced motion: no animation or transition runs longer than an instant @cross", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const route of ["/", "/vereadores/marco-mayor", "/proposicoes"]) {
+      await page.goto(route);
+      const moving = await page.evaluate(() => {
+        const seconds = (list: string) => Math.max(...list.split(",").map((v) => (v.trim().endsWith("ms") ? parseFloat(v) / 1000 : parseFloat(v))));
+        return [...document.querySelectorAll("body *")]
+          .filter((el) => {
+            const s = getComputedStyle(el);
+            return (s.animationName !== "none" && seconds(s.animationDuration) > 0.02) || seconds(s.transitionDuration) > 0.02;
+          })
+          .map((el) => `${el.tagName}.${el.getAttribute("class") ?? ""}`)
+          .slice(0, 5);
+      });
+      expect(moving, route).toEqual([]);
+    }
+  });
+
+  test("static pages never rebuild on a visit and stay at most five minutes in a shared cache", async ({ request }) => {
+    for (const route of ["/", "/vereadores", "/vereadores/marco-mayor", "/bairros/araretama", "/lacunas", "/metodologia"]) {
+      const res = await request.get(route);
+      expect(res.headers()["cache-control"], route).toBe("s-maxage=300, stale-while-revalidate=60");
+      expect(res.headers()["x-nextjs-cache"], route).toBe("HIT");
+    }
+  });
+
   test("official council member photos render in original colors (no grayscale filter)", async ({ page, request }) => {
     await page.goto("/");
     const leaves = await page.locator('link[rel="stylesheet"]').evaluateAll((els) =>

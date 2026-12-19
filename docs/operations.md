@@ -39,7 +39,14 @@ Na VPS, consulte sudo site versoes vereador. Use o comando de rollback da plataf
 
 ## Troca da chave da API da Câmara
 
-Atualize o segredo CAMARA_API_TOKEN no repositório, dispare uma coleta e confira a data no manifesto. A credencial é necessária somente durante a coleta.
+Troque a cada 12 meses e sempre que houver suspeita de vazamento. O segredo atual foi gravado em 30/11/2026. A credencial é usada somente durante a coleta.
+
+1. Obtenha a chave nova na API da Câmara e mantenha a antiga ativa.
+2. Execute `gh secret set CAMARA_API_TOKEN` e cole o valor quando o comando pedir. Não passe o valor como argumento, nem em arquivo, issue ou chat.
+3. Execute `gh workflow run refresh-data.yml --ref main`. Confira o run verde e a data nova em `execucao.coletadoEm` no manifesto.
+4. Revogue a chave antiga só depois disso e atualize a data acima. Se a coleta falhar, o site segue com a última publicação.
+
+`gh secret list` mostra nomes e datas, sem os valores.
 
 ## Auditorias
 
@@ -94,6 +101,12 @@ Execute `npm ci` e `npm audit --audit-level=moderate`. Consulte o advisory e `np
 
 Para forçar uma atualização, use `gh workflow run refresh-data.yml --ref main`. Consulte o run, incluindo quality, publish e deploy. Compare `execucao.coletadoEm` no manifesto público antes e depois; sucesso do workflow sozinho não garante que os dados avançaram. Verifique os totais e a integridade com `npm run audit:production` após garantir que o cache desse comando corresponde à publicação atual.
 
+## Cache das páginas
+
+As páginas estáticas são geradas uma vez por publicação e não são refeitas durante as visitas. `next.config.ts` envia `s-maxage=300, stale-while-revalidate=60` ao cache do Caddy, então uma publicação nova aparece para todos em cerca de cinco minutos.
+
+Até a rc.6, o Next.js refazia cada página a cada 300 segundos. Abrir a capa depois de uma pausa refazia os 11 perfis juntos. Em 19/12/2026, dez perfis pedidos ao mesmo tempo no ar levaram de 0,8 s a 5,0 s.
+
 ## Persistência e recuperação
 
 1. Na VPS, provisione o banco e o papel vereador na rede privada. Aplique como administrador `psql -v ON_ERROR_STOP=1 -d vereador -f scripts/001-collections.sql`. Injete DATABASE_URL somente no serviço. Não exponha a porta do PostgreSQL.
@@ -104,9 +117,11 @@ Para forçar uma atualização, use `gh workflow run refresh-data.yml --ref main
 
 ### Backup e restauração testados
 
-O timer `platform-backup` da VPS roda diariamente: `pg_dump` de cada banco do PostgreSQL compartilhado, papéis e snapshot restic (7 diários, 4 semanais, 6 mensais). A cópia fora da VPS depende de `RESTIC_REPOSITORY_OFFSITE`.
+O timer `platform-backup` da VPS roda diariamente: `pg_dump` de cada banco do PostgreSQL compartilhado, papéis e snapshot restic (7 diários, 4 semanais, 6 mensais). A mesma rotina envia o snapshot para o repositório externo e, uma vez por semana, confere a integridade dos dois.
 
 Teste de 18/12/2026: `pg_dump -Fc vereador`, restauração em um contêiner `postgres:17-alpine` descartável e sem rede, e comparação de data, `digest` e SHA-256 recalculado do conteúdo. As 4 coletas restauradas ficaram idênticas à origem. O arquivo do teste está em `~/backups/vereador/` do usuário de operação, com permissão 600. Repita o teste após mudar o esquema ou a versão do PostgreSQL.
+
+Teste de 19/12/2026, a partir da cópia fora da VPS: o `vereador.dump` das 03:17 foi lido do repositório externo (10.006.123 bytes, idêntico ao arquivo local) e restaurado em outro contêiner descartável e sem rede. As 6 coletas conferem em data, `digest` e SHA-256 recalculado do conteúdo.
 
 ## Auditoria amostral de dados pessoais
 

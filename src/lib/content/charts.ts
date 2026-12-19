@@ -1,3 +1,5 @@
+import { n } from "@/lib/format";
+
 export const proposalWord = (total: number) => (total === 1 ? "proposição" : "proposições");
 
 export const NETWORK = {
@@ -16,6 +18,9 @@ export const CHART = {
   in: "em",
   month: "Mês",
   total: "Total",
+  remark: "Observação",
+  batchMark: "*",
+  ofTotal: (total: number) => `Porcentagens sobre ${n(total)} ${total === 1 ? "documento" : "documentos"}.`,
   lessThanOne: "menos de 1%",
   showMore: (hidden: number) => `Mostrar mais ${hidden}`,
   asTable: "Ver como tabela",

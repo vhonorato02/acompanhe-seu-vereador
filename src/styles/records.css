@@ -18,7 +18,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
 }
 .item-name {
   display: inline-flex;
@@ -147,6 +148,12 @@
   list-style: none;
   padding: 0;
   margin-top: 0.75rem;
+}
+.gap-list + p,
+.table-scroll + p,
+p + .feed,
+.section + .story {
+  margin-top: 1rem;
 }
 .gap-list li {
   padding: 0.6rem 0;

@@ -5,7 +5,7 @@ export const MEMBER_DASHBOARD = {
   period: "Período",
   all: "Tudo",
   total: (total: number, year: number | null) =>
-    `${proposalWord(total)}${year === null ? " na legislatura" : ` em ${year}`}, com autoria ou coautoria`,
+    `${proposalWord(total)}${year === null ? " na legislatura" : ` em ${year}`}, com autoria ou coautoria. Soma tipos de peso diferente e não mede o mandato.`,
   pickYear: "Selecione um ano acima para acompanhar a frequência mês a mês.",
   byMonth: (year: number) => `Por mês de publicação em ${year}`,
   month: (month: string, total: string, count: number) => `${month}: ${total} ${proposalWord(count)}`,

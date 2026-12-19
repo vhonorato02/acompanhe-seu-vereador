@@ -18,13 +18,15 @@ export function repeatedRequests(records: readonly LegislativeRecord[], base: Fi
   const seen = new Map<string, { topic: string; place: string; recipient: string; n: number }>();
   for (const r of records) {
     const f = deriveFields(r);
-    const place = f.neighborhoods.find(isKnownPlace);
-    const topic = f.topics[0];
-    if (f.group !== "pedidos" || !place || !topic || !f.recipient) continue;
-    const key = `${topic}|${place}|${f.recipient}`;
-    const hit = seen.get(key);
-    if (hit) hit.n += 1;
-    else seen.set(key, { topic, place, recipient: f.recipient, n: 1 });
+    if (f.group !== "pedidos" || !f.recipient) continue;
+    for (const place of f.neighborhoods.filter(isKnownPlace)) {
+      for (const topic of f.topics) {
+        const key = `${topic}|${slugify(place)}|${f.recipient}`;
+        const hit = seen.get(key);
+        if (hit) hit.n += 1;
+        else seen.set(key, { topic, place, recipient: f.recipient, n: 1 });
+      }
+    }
   }
   return [...seen.values()]
     .filter((c) => c.n >= MIN_REPEATED)

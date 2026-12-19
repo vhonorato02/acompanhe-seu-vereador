@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  contentDigest,
   publicManifest,
   publicMeasure,
   publicMember,
@@ -57,5 +58,20 @@ describe("public data mappers", () => {
       run: dataset.run,
       totals: { proposals: 1, measures: 1, members: 1 },
     });
+  });
+
+  it("declares the license of the derived data", () => {
+    expect(publicManifest(dataset).licenca).toMatchObject({ nome: "CC BY 4.0" });
+  });
+
+  it("keeps the content hash when only the run or the order changes, and moves it when a record changes", () => {
+    const other: EnactedMeasure = { ...measure, id: "lei-2" };
+    const content = contentDigest([measure, other]);
+    expect(contentDigest([other, measure])).toBe(content);
+    expect(contentDigest([measure, { ...other, summary: "Outra ementa." }])).not.toBe(content);
+    const later = { ...dataset, run: { ...dataset.run, collectedAt: "2026-03-03T00:00:00.000Z" } };
+    const [before, after] = [publicManifest(dataset).hash, publicManifest(later).hash];
+    expect(after.conteudo).toBe(before.conteudo);
+    expect(after.conjunto).not.toBe(before.conjunto);
   });
 });

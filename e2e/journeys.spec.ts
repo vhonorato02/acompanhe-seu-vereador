@@ -41,7 +41,7 @@ test.describe("citizen journeys", () => {
     await page.goto("/");
     const column = page.locator("#h-pace ~ figure .columns a.col").last();
     const label = (await column.getAttribute("aria-label")) ?? "";
-    const expected = number(label.split(":")[1] ?? "");
+    const expected = number(label.match(/:\s*([\d.]+)/)?.[1] ?? "");
     await column.click();
     await expect(page).toHaveURL(/pub=\d{4}-\d{2}/);
     expect(await listTotal(page)).toBe(expected);
@@ -54,7 +54,7 @@ test.describe("citizen journeys", () => {
     await expect(buttons.last()).toHaveText("Tudo");
     await buttons.first().click();
     await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
-    const link = page.locator(".total-large a");
+    const link = page.locator(".total-line a");
     const total = number(await link.textContent());
     await expect(link).toHaveAttribute("href", /ano=\d{4}/);
     await link.click();
@@ -73,12 +73,44 @@ test.describe("citizen journeys", () => {
     expect(await listTotal(page)).toBe(n);
   });
 
+  test("profile: the law sentence splits the cited bills and the parts add up to the total", async ({ page }) => {
+    test.slow();
+    await page.goto("/vereadores");
+    const profiles = await page.locator('main a[href^="/vereadores/"]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("href")!))]);
+    expect(profiles.length).toBeGreaterThanOrEqual(11);
+    let checked = 0;
+    for (const profile of profiles) {
+      await page.goto(profile);
+      const text = (await page.locator('article[aria-labelledby="t-laws"] .lede').textContent()) ?? "";
+      const parts = /ementa ([\d.]+) projetos? de autoria ou coautoria de .+: (?:([\d.]+) de lei ordinária e ([\d.]+) de outros tipos|todos de lei ordinária)/.exec(text);
+      if (!parts) continue;
+      const total = number(parts[1]!);
+      const ordinary = parts[2] ? number(parts[2]) : total;
+      expect(ordinary + number(parts[3] ?? "0"), profile).toBe(total);
+      const fact = page.locator(".fact", { hasText: "origem de" }).locator("span a");
+      if ((await fact.count()) > 0) expect(number(await fact.textContent()), profile).toBe(ordinary);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  test("gaps: the number of each councillor opens the list with the same total", async ({ page }) => {
+    await page.goto("/lacunas");
+    const links = page.locator("table td a");
+    expect(await links.count()).toBeGreaterThanOrEqual(11);
+    const targets = await links.evaluateAll((els) => els.slice(0, 6).map((e) => ({ href: e.getAttribute("href")!, n: e.textContent })));
+    for (const target of targets) {
+      await page.goto(target.href);
+      expect(await listTotal(page), target.href).toBe(number(target.n));
+    }
+  });
+
   test("coauthorship: the number leads to the jointly signed proposals", async ({ page }) => {
     await page.goto("/proposicoes?conjunto=1");
     const profile = await page.locator(".feed .item-footer a").first().getAttribute("href");
     await page.goto(profile ?? "/");
     const partner = page.locator(".partners a").first();
-    const n = number(((await partner.locator(".p-num").textContent()) ?? "").split("docs")[0] ?? "");
+    const n = number(((await partner.locator(".p-num").textContent()) ?? "").split("documento")[0] ?? "");
     expect(n).toBeGreaterThan(0);
     await partner.click();
     await expect(page).toHaveURL(/coautor=/);
@@ -171,6 +203,21 @@ test.describe("citizen journeys", () => {
     expect(await listTotal(page)).toBe(n);
   });
 
+  test("home shows the district apart from the neighborhood ranking, with proof and the same list @cross", async ({ page }) => {
+    await page.goto("/");
+    const note = page.locator(".district-note");
+    await expect(note).toBeVisible();
+    await expect(note.getByRole("heading", { name: "Distrito de Moreira César" })).toBeVisible();
+    await expect(note.locator("mark")).toContainText(/moreira c[eé]sar/i);
+    await expect(note.locator("figcaption a")).toHaveAttribute("href", OFFICIAL);
+    await expect(page.locator("section[aria-labelledby='t-neighborhoods'] .bars", { hasText: "Distrito" })).toHaveCount(0);
+    const link = note.locator(".district-count");
+    const n = number(await link.textContent());
+    await link.click();
+    await expect(page).toHaveURL(/bairro=distrito-de-moreira-cesar/);
+    expect(await listTotal(page)).toBe(n);
+  });
+
   test("recipient and bill-to-law funnel lead to lists with the same number", async ({ page }) => {
     await page.goto("/");
     const bar = page.locator("#h-recipients ~ figure .bars a").first();
@@ -217,7 +264,7 @@ test.describe("open data matches the site", () => {
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     const rows = csv.trim().split("\r\n");
     expect(rows[0]).toBe("id;tipo;titulo;numero;ano;data_publicacao;autoria;ementa;link_oficial");
-    for (const l of rows.slice(1)) expect(l).not.toMatch(/(^|;)"?[=+@-]/);
+    expect(rows.slice(1).filter((l) => /(^|;)"?[=+@-]/.test(l))).toEqual([]);
 
     await page.goto("/proposicoes");
     expect(await listTotal(page)).toBe(manifest.totais.proposicoes);

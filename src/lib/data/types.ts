@@ -32,6 +32,7 @@ export interface LegislativeRecord {
 export interface CardNote {
   subject: string;
   outcome: string;
+  collectedAt: string;
   relation?: string;
   law?: { title: string; link: string };
 }

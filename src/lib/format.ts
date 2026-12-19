@@ -7,10 +7,12 @@ const dateTime = new Intl.DateTimeFormat("pt-BR", {
 const number = new Intl.NumberFormat("pt-BR");
 
 export function publicationDate(value: string): string {
-  const [d] = value.split(" ");
-  if (!d) return value;
-  const [a, m, day] = d.split("-");
+  const [a, m, day] = value.slice(0, 10).split("-");
   return `${day}/${m}/${a}`;
+}
+
+export function collectionDay(iso: string): string {
+  return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(iso));
 }
 
 export function shortDate(value: string): string {

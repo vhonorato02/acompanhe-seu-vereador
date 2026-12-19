@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import { PageActions } from "@/components/PageActions";
 import { Source } from "@/lib/content/source";
+import { DistrictLine } from "@/lib/content/district";
 import { BarChart } from "@/components/charts/Charts";
 import { DerivedLabel } from "@/components/DerivedLabel";
 import { JsonLd } from "@/components/JsonLd";
@@ -14,7 +15,9 @@ import { GLOSSARY } from "@/lib/content/glossary";
 import { SHORT_LABELS } from "@/lib/content/types";
 import { MemberGaps, RepeatedRequests } from "@/lib/content/gaps";
 import { NATURE } from "@/lib/content/nature";
+import { batchYears } from "@/lib/content/peaks";
 import { byNature } from "@/lib/data/nature";
+import { peaks } from "@/lib/data/peaks";
 import { lawUnits, percent, percent1 } from "@/lib/data/analysis";
 import { memberOverview, panorama } from "@/lib/data/dashboard";
 import { yearRanges } from "@/lib/data/profile";
@@ -60,7 +63,8 @@ function coauthorOutcome(records: readonly LegislativeRecord[], enacted: Readonl
   const bills = joint.filter((r) => r.type === "Projetos-de-Lei-Ordinaria" || r.type === "Projetos-de-Lei-Complementar");
   const withLaw = new Set(enacted.map((e) => e.bill.id));
   const became = bills.filter((r) => withLaw.has(r.id)).length;
-  return `${n(joint.length)} docs · ${n(bills.length)} PL · ${n(became)} com lei`;
+  const outcome = bills.length === 0 ? "nenhum projeto de lei" : `${plural(bills.length, "projeto de lei", "projetos de lei")}, ${n(became)} com lei publicada`;
+  return `${plural(joint.length, "documento", "documentos")}: ${outcome}`;
 }
 
 export function MemberContent({ member: v }: { member: CouncilMember }) {
@@ -174,7 +178,7 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
       </section>
 
       <div className="section">
-        <MemberDashboard slug={v.slug} name={v.name} windows={yearRanges(d.proposals, v.slug)} labels={SHORT_LABELS} explanations={explanations} />
+        <MemberDashboard slug={v.slug} name={v.name} windows={yearRanges(d.proposals, v.slug)} labels={SHORT_LABELS} explanations={explanations} batches={batchYears(peaks(d.proposals))} />
       </div>
 
       <div className="two-columns section">
@@ -197,7 +201,7 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
               key: t.slug,
               name: t.name,
               n: percent1(t.n, x.requests.length),
-              note: plural(t.n, "pedido", "pedidos"),
+              note: `${n(t.n)} de ${n(x.requests.length)} pedidos`,
               href: listUrl("/proposicoes", t.filter),
             }))}
           />
@@ -211,6 +215,7 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
               ? `${neighborhood1.name} aparece em ${plural(neighborhood1.n, "proposição", "proposições")}.`
               : "Nenhum bairro citado com frequência."}
           </p>
+          <DistrictLine author={v.slug} />
           <BarChart
             title="Bairros mais citados"
             visible={6}
@@ -222,11 +227,11 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
       <RepeatedRequests records={x.records} author={v.slug} />
       <MemberGaps name={v.name} records={x.records} />
 
-      <div className="two-columns">
+      <div className="two-columns uneven">
         <article className="story" aria-labelledby="h-network">
           <h2 id="h-network">Com quem assina junto</h2>
-          <p className="lede">Vereadores que dividiram autoria com {v.name}. Os dados coletados não informam o papel de cada um na autoria. Em projetos de lei, o número
-            diz quantos viraram lei.</p>
+          <p className="lede">Vereadores que dividiram autoria com {v.name}. Os dados coletados não informam o papel de cada um na autoria. Papel ausente é lacuna da fonte,
+            e assinar junto não indica aliança.</p>
           {partners.length > 0 ? (
             <ul className="partners">
               {partners.slice(0, 5).map((q) => {
@@ -253,7 +258,7 @@ export function MemberContent({ member: v }: { member: CouncilMember }) {
           <h2 id="t-laws">Projetos que viraram lei</h2>
           <p className="lede">
             {laws.length > 0
-              ? `${plural(laws.length, "lei desta legislatura cita", "leis desta legislatura citam")} na ementa ${plural(units.bills, "projeto", "projetos")} de autoria ou coautoria de ${v.name}: ${n(units.ordinary)} de lei ordinária e ${n(units.bills - units.ordinary)} de outros tipos.`
+              ? `${plural(laws.length, "lei desta legislatura cita", "leis desta legislatura citam")} na ementa ${plural(units.bills, "projeto", "projetos")} de autoria ou coautoria de ${v.name}: ${units.bills === units.ordinary ? "todos de lei ordinária" : `${n(units.ordinary)} de lei ordinária e ${n(units.bills - units.ordinary)} de outros tipos`}.`
               : `Até a última atualização, nenhuma lei desta legislatura cita um projeto de ${v.name}.`}
           </p>
           {laws.length > 0 && (

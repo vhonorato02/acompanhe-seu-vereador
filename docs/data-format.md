@@ -60,7 +60,9 @@ não.
 | `totais.*`                | inteiro   | Tamanho de `proposicoes.json`, `normas.json` e `vereadores.json`.        |
 | `versoes.coletor`         | string    | Versão do portal que fez a coleta.                                       |
 | `versoes.regras`          | data      | Versão das regras de classificação.                                      |
-| `hash.algoritmo`, `hash.conjunto` | string | SHA-256 do conjunto coletado. Deve coincidir com `digest` em `/api/health` e com a linha gravada no banco. |
+| `hash.algoritmo`, `hash.conjunto` | string | SHA-256 do conjunto coletado. Deve coincidir com `digest` em `/api/health` e com a linha gravada no banco. Muda a cada coleta, porque inclui a data da execução. |
+| `hash.conteudo`           | string    | SHA-256 só dos registros, em ordem fixa. Igual entre duas coletas quando nenhum documento mudou. |
+| `licenca.nome`, `licenca.url` | string | Licença dos dados organizados pelo portal.                              |
 | `porTipo`                 | objeto    | Quantidade de proposições e normas por `tipo`.                           |
 | `mascarados.ementasOmitidas` | inteiro | Ementas omitidas por proteção de dados.                                |
 | `diferencas`              | objeto ou null | Comparação com a publicação anterior: `anterior`, `novos`, `removidos`, `alterados` e `chavesRemovidas` (até 50). `null` sem publicação anterior. |

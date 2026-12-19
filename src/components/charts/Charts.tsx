@@ -40,11 +40,13 @@ export function ColumnChart({
   maxScale?: number;
 }) {
   const max = maxScale ?? Math.max(1, ...data.map((d) => d.total));
+  const annotated = data.some((d) => annotations[d.month]);
   return (
     <figure className="chart">
       <div className="columns" style={{ height }} role="list" aria-label={title}>
         {data.map((d) => {
-          const label = `${monthLabel(d.month, true)}: ${n(d.total)} ${CHART.proposals(d.total)}`;
+          const note = annotations[d.month];
+          const label = `${monthLabel(d.month, true)}: ${n(d.total)} ${CHART.proposals(d.total)}${note ? `, ${note}` : ""}`;
           const content = (
             <>
               <span className="col-stack" style={{ height: `${pct(d.total, max)}%` }}>
@@ -56,7 +58,7 @@ export function ColumnChart({
                     )
                   : <span className="seg" style={{ flexGrow: 1, background: "var(--g1)" }} />}
               </span>
-              {annotations[d.month] && <span className="col-note">{annotations[d.month]}</span>}
+              {note && <span className="col-note" aria-hidden="true">{CHART.batchMark}</span>}
               <span className="tooltip" aria-hidden="true">
                 <strong>{n(d.total)}</strong> {CHART.in} {monthLabel(d.month, true)}
               </span>
@@ -82,8 +84,13 @@ export function ColumnChart({
       {stacked && <Legend />}
       <DataTable
         title={title}
-        columns={stacked ? [CHART.month, CHART.total, ...GROUPS.map((g) => g.name)] : [CHART.month, CHART.total]}
-        rows={data.map((d) => [monthLabel(d.month, true), d.total, ...(stacked ? GROUPS.map((g) => d.byGroup[g.slug]) : [])])}
+        columns={[CHART.month, CHART.total, ...(stacked ? GROUPS.map((g) => g.name) : []), ...(annotated ? [CHART.remark] : [])]}
+        rows={data.map((d) => [
+          monthLabel(d.month, true),
+          d.total,
+          ...(stacked ? GROUPS.map((g) => d.byGroup[g.slug]) : []),
+          ...(annotated ? [annotations[d.month] ?? ""] : []),
+        ])}
       />
     </figure>
   );
@@ -132,6 +139,7 @@ export function Proportion({
           return <li key={p.slug}>{href ? <Link href={href(p.slug)}>{body}</Link> : body}</li>;
         })}
       </ul>
+      <p className="small soft">{CHART.ofTotal(total)}</p>
     </figure>
   );
 }

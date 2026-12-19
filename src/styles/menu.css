@@ -80,12 +80,6 @@ dialog.sheet[open]::backdrop {
     -webkit-backdrop-filter: blur(0px);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  dialog.sheet,
-  dialog.sheet::backdrop {
-    transition-duration: 0.1s;
-  }
-}
 .sheet-handle {
   width: 2.25rem;
   height: 4px;

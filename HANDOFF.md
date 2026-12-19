@@ -40,3 +40,13 @@ Plano e auditoria: docs/plano-correcao.md. Mudanças: CHANGELOG.md. Operação: 
 **Depende de fonte que não publica:** voto, presença, execução e pagamento de emenda, custo de gabinete, resposta da Prefeitura e se o pedido foi atendido. Aparecem como lacuna em /lacunas.
 
 **Fora do commit:** .gitignore tem alteração local anterior a esta missão.
+
+## Pedido de 18/12 à noite (rc.7): "deixa a catalogação dos dados mais impecável , a apresentação dos dados mais clara"
+
+1. Ajuste finito: amostra de classificação maior, estratificada, com precisão, revocação e erro por categoria; conjunto dourado.
+2. Ajuste finito: Moreira César visível na home como distrito, fora do ranking de bairros.
+3. Bloco 1, correção objetiva: 45 × 48, leis duplicadas, homenagens, bairros, meses anômalos, preposições, pipeline, manifesto, denominador, precisão publicada, cartão.
+4. Bloco 2, tese: manchete do perfil, média da Câmara, bairro, coautoria, tipos separados, leis por natureza, entrada para TEA, TDAH e celular fraco.
+5. Bloco 3, fonte e lacuna: desfecho no cartão, pedidos repetidos, lacunas por vereador e tema, página de lacunas.
+6. Engenharia: idempotência, identidade, versões, diff, backup e restauração, formato aberto, licença, observabilidade, idade, token, LGPD, borda, desempenho, acessibilidade.
+7. Entrega: testes, build com dado real, main, changelog, deploy, manifesto, banco, QA e handoff. Conferência mecânica delegada a subagente barato.

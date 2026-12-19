@@ -15,6 +15,8 @@ const TYPE_ALIASES: Array<[RegExp, string]> = [
   [/^(veto|vetos)$/, "Vetos"],
 ];
 
+const GENERIC = /^(proposicao|proposicoes|preposicao|preposicoes)$/;
+
 export interface SearchQuery {
   text: string;
   type?: string;
@@ -43,6 +45,7 @@ export function parseQuery(q: string): SearchQuery {
   }
   const remainder: string[] = [];
   for (const p of rest.split(" ").filter(Boolean)) {
+    if (GENERIC.test(p)) continue;
     const t = TYPE_ALIASES.find(([re]) => re.test(p));
     if (t && out.type === undefined) out.type = t[1];
     else if (/^\d{1,5}$/.test(p) && out.number === undefined) out.number = Number(p);

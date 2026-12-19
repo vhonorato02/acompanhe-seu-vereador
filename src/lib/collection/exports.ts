@@ -43,7 +43,7 @@ export function publicType(t: RecordType) {
   return { contract: t.contract, titulo: t.title, grupo: PUBLIC_GROUP[t.group] };
 }
 
-export const RULES_VERSION = "2026-12-18";
+export const RULES_VERSION = "2026-12-19";
 
 export function datasetDigest(serialized: string): string {
   return createHash("sha256").update(serialized).digest("hex");
@@ -55,6 +55,10 @@ export function recordKey(r: LegislativeRecord): string {
 
 export function fingerprint(r: LegislativeRecord): string {
   return datasetDigest(JSON.stringify([r.title, r.number, r.year, r.summary, r.authorship, r.publishedAt, r.link]));
+}
+
+export function contentDigest(records: readonly LegislativeRecord[]): string {
+  return datasetDigest(records.map((r) => `${recordKey(r)} ${fingerprint(r)}`).sort().join("\n"));
 }
 
 export function diffAgainst(
@@ -94,7 +98,8 @@ export function publicManifest(d: Dataset) {
     },
     totais: { proposicoes: d.proposals.length, normas: d.measures.length, vereadores: d.members.length },
     versoes: { coletor: SITE.version, regras: RULES_VERSION },
-    hash: { algoritmo: "sha256", conjunto: datasetDigest(JSON.stringify(d)) },
+    hash: { algoritmo: "sha256", conjunto: datasetDigest(JSON.stringify(d)), conteudo: contentDigest(all) },
+    licenca: { nome: SITE.dataLicense.name, url: SITE.dataLicense.url },
     porTipo: countByType(all),
     mascarados: { ementasOmitidas: all.filter((r) => r.summary === WITHHELD_SUMMARY).length },
     diferencas: diff

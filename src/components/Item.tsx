@@ -8,7 +8,7 @@ import { displayLabel, recordTitle } from "@/lib/content/types";
 import { UI } from "@/lib/content/ui";
 import { normalizeText } from "@/lib/data/derive";
 import { splitMention } from "@/lib/data/mention";
-import { shortDate } from "@/lib/format";
+import { collectionDay, shortDate } from "@/lib/format";
 import type { EnactedMeasure, LegislativeRecord, CouncilMember } from "@/lib/data/types";
 
 export function Item({ r, bySlug, mark }: { r: LegislativeRecord; bySlug: ReadonlyMap<string, CouncilMember>; mark?: string }) {
@@ -19,6 +19,8 @@ export function Item({ r, bySlug, mark }: { r: LegislativeRecord; bySlug: Readon
   const title = recordTitle(r.type, r.number, r.year, r.title);
   const summary = r.summary ? displayLabel(r.summary) : UI.noSummary;
   const also = (r as Partial<EnactedMeasure>).alsoPublished ?? [];
+  const source = CARD.provenance(r.id, r.card && collectionDay(r.card.collectedAt));
+  const outcome = r.card?.law ? `${r.card.outcome}: ${r.card.law.title}.` : r.card?.outcome;
   return (
     <article className="item">
       <div className="item-header">
@@ -27,7 +29,7 @@ export function Item({ r, bySlug, mark }: { r: LegislativeRecord; bySlug: Readon
           <Icon name="external" size={14} />
         </a>
         <time className="item-date" dateTime={r.publishedAt.replace(" ", "T")}>
-          {shortDate(r.publishedAt)}
+          {CARD.published} {shortDate(r.publishedAt)}
         </time>
       </div>
       {r.card?.subject && <p className="item-subject">{r.card.subject}</p>}
@@ -74,13 +76,13 @@ export function Item({ r, bySlug, mark }: { r: LegislativeRecord; bySlug: Readon
         </p>
       )}
       <p className="item-provenance">
-        <span>{CARD.provenance(r.id)}</span>
+        <span>{source}</span>
         {also.map((a) => (
           <a key={a.id} href={a.link}>
             {CARD.alsoPublished}
           </a>
         ))}
-        <ShareRecord title={title} text={[summary, r.card?.outcome].filter(Boolean).join(" ")} url={r.link} />
+        <ShareRecord title={title} text={CARD.share(summary, shortDate(r.publishedAt), outcome, source)} url={r.link} />
       </p>
     </article>
   );
